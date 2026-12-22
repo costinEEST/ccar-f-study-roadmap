@@ -48,10 +48,15 @@ guide=../pdfs/exam-guide-v1.2.pdf
 url='https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf'
 sum=61dd1d423343aa63a46ee2a536d9f3fcb7b0ffd7f0753782d24fcf6968608900
 sha() { if command -v shasum >/dev/null; then shasum -a 256 "$1"; else sha256sum "$1"; fi | cut -d' ' -f1; }
-if [ -e "$guide" ]; then echo "ok      exam guide v1.2"
-elif curl -fsSL -o "$tmp/guide.pdf" "$url" && [ "$(sha "$tmp/guide.pdf")" = "$sum" ] && mv "$tmp/guide.pdf" "$guide"
+good() { [ -f "$1" ] && [ "$(sha "$1")" = "$sum" ]; }
+if good "$guide"; then echo "ok      exam guide v1.2"
+elif [ -e "$guide" ]; then echo "BROKEN  exam guide v1.2 differs from the official file: move it away, then run this again" >&2; failed=1
+elif curl -fsSL -o "$tmp/guide.pdf" "$url" && good "$tmp/guide.pdf" && mv "$tmp/guide.pdf" "$guide"
 then echo "saved   exam guide v1.2"
 else echo "FAILED  exam guide v1.2: download it from $url" >&2; failed=1
 fi
+
+# Tells the pages that they can open the local guide instead of the online one
+if good "$guide"; then echo 'window.localGuide = true;' > ../pdfs/ready.js; else rm -f ../pdfs/ready.js; fi
 
 exit "$failed"

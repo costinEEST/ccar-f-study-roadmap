@@ -875,6 +875,12 @@ uv run scenarios/scenario_1_customer_support/simulation.py  # an offline scenari
     $('#scent').innerHTML = rows(scen.map(([n, p, d, w, f, e]) => [G(p, n), d, w, `${L('dip', `scenarios/${f}/SCENARIO_GUIDE.md`, 'guide')}, ${e}`]));
     $('#vert').innerHTML = rows(Object.values(R).map(([d, o, h]) => [`<a href="https://github.com/${o}/${d}/tree/${h}">${o}/${d}</a>`, `<code>${h}</code>`]));
     document.querySelectorAll('a[data-g]').forEach(a => a.href = V12 + '#page=' + a.dataset.g);
+    // run then() if scripts/setup.sh has saved the guide in pdfs/, which only happens in a local copy
+    const withLocalGuide = then => {
+      if (location.hostname.endsWith('.github.io')) return;
+      const s = document.createElement('script'); s.src = 'pdfs/ready.js'; s.onload = () => { if (window.localGuide) then('pdfs/exam-guide-v1.2.pdf') }; document.head.append(s);
+    };
+    withLocalGuide(file => document.querySelectorAll('a').forEach(a => { if (a.href.startsWith(V12)) a.href = file + a.hash }));
     document.querySelectorAll('a[data-r]').forEach(a => a.outerHTML = L(a.dataset.r, a.dataset.p, a.textContent));
 
     // ---- saved progress: s-<step>: boolean, lv: {task: 0-3}, mocks: [...], miss: [...]
@@ -887,9 +893,11 @@ uv run scenarios/scenario_1_customer_support/simulation.py  # an offline scenari
       const o = {}; if (!x || typeof x !== 'object' || Array.isArray(x)) x = {};
       for (const k in x) if (/^s-[\w-]+$/.test(k) && x[k] === true) o[k] = true;
       o.lv = {}; for (const t of tasks) { const k = t.slice(0, 3), v = x.lv?.[k]; if ([1, 2, 3].includes(v)) o.lv[k] = v }
-      const day = d => /^\d{4}-\d\d-\d\d$/.test(d);
-      o.mocks = (Array.isArray(x.mocks) ? x.mocks : []).filter(m => m && day(m.d) && frac(m.a)).map(m => ({ d: m.d, k: Object.hasOwn(SETS, m.k) ? m.k : 'other', n: String(m.n ?? ''), a: m.a, m: Number.isInteger(m.m) && m.m > 0 ? m.m : 0, by: [0, 1, 2, 3, 4].map(i => frac(m.by?.[i]) ? m.by[i] : ''), timed: !!m.timed, unseen: !!m.unseen }));
-      o.miss = (Array.isArray(x.miss) ? x.miss : []).filter(m => m && day(m.d) && m.t in TP).map(m => ({ d: m.d, t: m.t, s: String(m.s ?? ''), c: String(m.c ?? '') }));
+      const text = v => typeof v === 'string' ? v : '';
+      const day = d => /^\d{4}-\d\d-\d\d$/.test(text(d)) && !isNaN(Date.parse(d));
+      const score = v => frac(text(v)) ? v.trim() : '';
+      o.mocks = (Array.isArray(x.mocks) ? x.mocks : []).filter(m => m && day(m.d) && score(m.a)).map(m => ({ d: m.d, k: Object.hasOwn(SETS, text(m.k)) ? m.k : 'other', n: text(m.n), a: score(m.a), m: Number.isInteger(m.m) && m.m > 0 ? m.m : 0, by: [0, 1, 2, 3, 4].map(i => score(m.by?.[i])), timed: m.timed === true, unseen: m.unseen === true }));
+      o.miss = (Array.isArray(x.miss) ? x.miss : []).filter(m => m && day(m.d) && Object.hasOwn(TP, text(m.t))).map(m => ({ d: m.d, t: m.t, s: text(m.s), c: text(m.c) }));
       return o
     };
     const load = () => { try { st = clean(JSON.parse(localStorage.getItem(KEY))) } catch { st = clean({}) } };

@@ -46,6 +46,7 @@ PDFS = {
         r"Question\s+(\d+)\b(.*?)Correct",
     ),
 }
+OPTIONAL = "Purcell"
 # A different count means that a file's format changed and the patterns here need a look.
 EXPECTED = {f"utkarsh1agarwal {n}": 60 for n in range(1, 7)} | {
     "paullarionov main": 60,
@@ -189,12 +190,20 @@ def commit(repo: str) -> str:
 
 def main() -> None:
     questions = load()
+    # Only Purcell's PDF is optional, because it has to be downloaded by hand.
+    skipped = [OPTIONAL] if not (ROOT / "pdfs" / PDFS[OPTIONAL][0]).exists() else []
     counts = Counter(q.group for q in questions)
     wrong = [
         f"{g}: {counts[g]}, expected {n}"
         for g, n in EXPECTED.items()
-        if counts[g] not in (0, n)
+        if counts[g] != n and g not in skipped
     ]
+    if wrong:
+        sys.exit(
+            "Stopped, duplicates.md was not changed. Unexpected number of questions in "
+            + "; ".join(wrong)
+            + ".\nRun ./scripts/setup.sh. If a set really changed, update EXPECTED and the patterns."
+        )
     pairs = matches(questions)
     groups: defaultdict[tuple[str, str], list[tuple[float, Question, Question]]]
     groups = defaultdict(list)
@@ -211,11 +220,8 @@ def main() -> None:
         ),
         "",
     ]
-    if wrong:
-        out += [
-            "**Question counts changed, check the patterns:** " + "; ".join(wrong),
-            "",
-        ]
+    if skipped:
+        out += [f"**Not included, because the PDF is missing:** {OPTIONAL}.", ""]
     out += [
         "| Set | Other set | Questions matched | In the other set |",
         "|---|---|---|---|",
@@ -238,8 +244,6 @@ def main() -> None:
     ]
     (ROOT / "duplicates.md").write_text("\n".join(out) + "\n", encoding="utf-8")
     print(f"{len(questions)} questions, {len(pairs)} matches. Saved to duplicates.md")
-    if wrong:
-        sys.exit("Question counts changed: " + "; ".join(wrong))
 
 
 if __name__ == "__main__":

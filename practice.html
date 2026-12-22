@@ -176,7 +176,13 @@
     </form>
   </main>
   <script>
-    const G12 = 'https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf';
+    let G12 = 'https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf';
+    // run then() if scripts/setup.sh has saved the guide in pdfs/, which only happens in a local copy
+    const withLocalGuide = then => {
+      if (location.hostname.endsWith('.github.io')) return;
+      const s = document.createElement('script'); s.src = 'pdfs/ready.js'; s.onload = () => { if (window.localGuide) then('pdfs/exam-guide-v1.2.pdf') }; document.head.append(s);
+    };
+    withLocalGuide(file => { G12 = file });
     const CC = 'https://code.claude.com/docs/en/', PF = 'https://platform.claude.com/docs/en/';
     const PAGE = { '3.1': 12, '3.6': 15, '5.1': 20 };
     const DOC = { perm: [CC + 'permissions', 'Permissions'], hook: [CC + 'hooks-guide', 'Hooks guide'], mem: [CC + 'memory', 'Memory'], cli: [CC + 'cli-reference', 'CLI reference'], head: [CC + 'headless', 'Headless mode'], rev: [CC + 'code-review-customize', 'Customize Code Review'], ctx: [PF + 'build-with-claude/context-windows', 'Context windows'], edit: [PF + 'build-with-claude/context-editing', 'Context editing'], tool: [PF + 'agents-and-tools/tool-use/tool-search-tool', 'Tool search'] };

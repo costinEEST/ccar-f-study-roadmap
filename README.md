@@ -28,7 +28,7 @@ cd ccar-f-study-roadmap
 ./scripts/setup.sh
 ```
 
-Then open `roadmap.html` in a browser.
+Then open `roadmap.html` in a browser. Links to the exam guide and the study repositories now open your downloaded files, so they also work offline.
 
 `setup.sh` puts about 230 MB into `repos/` and `pdfs/`. Git ignores both folders. If a download is interrupted, run it again.
 
