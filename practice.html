@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>CCAR-F practice questions</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#fbfaf7, #191817);
+      --card: light-dark(#fff, #232220);
+      --ink: light-dark(#22201d, #ece9e2);
+      --dim: light-dark(#625d55, #aba599);
+      --line: light-dark(#dedad1, #3b3935);
+      --acc: light-dark(#a8472a, #ef9a7c);
+      --code: light-dark(#f0ede5, #302e2b);
+      --ok: light-dark(#1d6b3a, #83cf9d);
+      --no: light-dark(#a02622, #f39a94);
+    }
+
+    html {
+      accent-color: var(--acc)
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.55 system-ui, sans-serif
+    }
+
+    main {
+      max-width: 52rem;
+      margin-inline: auto;
+      padding: 1.5rem 1.25rem 5rem
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      line-height: 1.2;
+      margin: .5rem 0
+    }
+
+    h2 {
+      font-size: 1.3rem;
+      margin: 2.5rem 0 .5rem
+    }
+
+    a {
+      color: var(--acc);
+      text-underline-offset: .15em
+    }
+
+    code {
+      background: var(--code);
+      padding: .08em .3em;
+      border-radius: 4px;
+      font-size: .88em;
+      overflow-wrap: anywhere
+    }
+
+    .dim {
+      color: var(--dim)
+    }
+
+    fieldset {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card);
+      margin: 1.25rem 0;
+      padding: .4rem 1.1rem 1rem;
+      min-width: 0
+    }
+
+    legend {
+      font-weight: 600;
+      padding-inline: .4rem
+    }
+
+    fieldset p {
+      margin: .3rem 0 .6rem
+    }
+
+    .o {
+      display: grid;
+      grid-template-columns: 1.4rem 1fr;
+      gap: .6rem;
+      padding: .65rem 0;
+      border-top: 1px solid var(--line)
+    }
+
+    .o input {
+      width: 1.15rem;
+      height: 1.15rem;
+      margin: .2rem 0 0
+    }
+
+    .why {
+      display: block;
+      font-size: .92rem;
+      color: var(--dim)
+    }
+
+    .tag {
+      font-weight: 600
+    }
+
+    .good .tag {
+      color: var(--ok)
+    }
+
+    .bad .tag {
+      color: var(--no)
+    }
+
+    button {
+      font: inherit;
+      padding: .65rem 1.1rem;
+      min-height: 48px;
+      border-radius: 8px;
+      border: 1px solid var(--acc);
+      background: var(--card);
+      color: var(--acc);
+      cursor: pointer
+    }
+
+    button.main {
+      background: var(--acc);
+      color: var(--bg)
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--acc);
+      outline-offset: 2px
+    }
+
+    .row {
+      display: flex;
+      gap: .75rem;
+      flex-wrap: wrap;
+      align-items: center
+    }
+
+    table {
+      border-collapse: collapse
+    }
+
+    th,
+    td {
+      text-align: start;
+      padding: .35rem 1.2rem .35rem 0;
+      border-bottom: 1px solid var(--line)
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <p><a href="roadmap.html#new">← Roadmap</a></p>
+    <h1 id="h">26 practice questions on often missed topics</h1>
+    <p>Original questions, written in December 2026 from exam guide v1.2 and the current Claude docs. They cover only some topics in tasks 3.1, 3.6 and 5.1 that other sets may miss, so use them as a drill, not as a readiness score. One answer each;
+      the order of the options changes on every attempt.</p>
+    <p class="dim">At exam pace, 26 questions take 52 minutes. Answers and reasons appear after you submit.</p>
+    <div id="res" role="status" tabindex="-1"></div>
+    <form id="f" aria-labelledby="h">
+      <div id="qs"></div>
+      <p id="err" role="alert"></p>
+      <div class="row"><button class="main" type="submit" id="go">Check my answers</button><button type="button"
+          id="again" hidden>Try again</button></div>
+    </form>
+  </main>
+  <script>
+    const G12 = 'https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf';
+    const CC = 'https://code.claude.com/docs/en/', PF = 'https://platform.claude.com/docs/en/';
+    const PAGE = { '3.1': 12, '3.6': 15, '5.1': 20 };
+    const DOC = { perm: [CC + 'permissions', 'Permissions'], hook: [CC + 'hooks-guide', 'Hooks guide'], mem: [CC + 'memory', 'Memory'], cli: [CC + 'cli-reference', 'CLI reference'], head: [CC + 'headless', 'Headless mode'], rev: [CC + 'code-review-customize', 'Customize Code Review'], ctx: [PF + 'build-with-claude/context-windows', 'Context windows'], edit: [PF + 'build-with-claude/context-editing', 'Context editing'], tool: [PF + 'agents-and-tools/tool-use/tool-search-tool', 'Tool search'] };
+    // The first option in each list is the correct one; options are shuffled when shown.
+    const Q = [
+      {
+        t: '3.1', k: 'Rules and hooks', d: 'mem', s: 'Your team likes early returns and small functions. Reviewers accept exceptions when a longer function reads better. Everyone who clones the repository should get this guidance in every session. Where should it go?', o: [
+          ['In the project CLAUDE.md, described as a preference with its exceptions', 'It is shared guidance that needs judgment. CLAUDE.md loads in every session, and Claude can weigh the exceptions.'],
+          ['In a PostToolUse hook that rejects edits with functions over a set length', 'A hook applies a fixed test every time, so the exceptions your reviewers accept would fail too.'],
+          ['In a skill in the repository that describes the style and when to break it', 'It is shared, but it loads only when invoked or judged relevant, not in every session.'],
+          ['In ~/.claude/CLAUDE.md, with a README note asking everyone to copy it over', 'User-level files aren’t shared through the repository, so people will miss it or drift apart.']]
+      },
+      {
+        t: '3.1', k: 'Rules and hooks', d: 'perm', s: 'Claude’s file tools must never open the <code>.env</code> file in a repository, for anyone on the team. What is the simplest setup that enforces this?', o: [
+          ['A Read deny rule for the file in .claude/settings.json', 'A fixed ban on a known path is what a deny rule is for. The project file shares it with the team.'],
+          ['A PreToolUse hook script that checks each path and blocks this one', 'It can work, but you would write and maintain code for something one rule already does.'],
+          ['An ask rule for the file, so that a developer has to confirm each read', 'The read still happens whenever someone approves it. The requirement is never.'],
+          ['An entry for the file in .gitignore, plus a warning in CLAUDE.md', 'Ignoring a file keeps it out of commits, not out of the Read tool, and the warning isn’t enforcement.']]
+      },
+      {
+        t: '3.1', k: 'Rules and hooks', d: 'hook', s: 'CLAUDE.md gives the exact formatter command and says to run it after every edit. Claude does so in most sessions, but CI still finds unformatted files each week. What should you change?', o: [
+          ['Add a PostToolUse hook on Edit and Write that runs the formatter', 'An action that must happen every time belongs in a hook. It runs without Claude having to decide.'],
+          ['Add an example to CLAUDE.md of an edit followed by the formatter command', 'Examples can raise the rate, but it still depends on Claude choosing to do it.'],
+          ['Move the command to a skill, so its instructions load when they are needed', 'A skill is still guidance, and now it also has to be picked at the right moment.'],
+          ['Add an allow rule for the command, so approval prompts never interrupt it', 'It removes a prompt, but nothing makes the command run.']]
+      },
+      {
+        t: '3.1', k: 'Rules and hooks', d: 'perm', s: 'Project settings deny <code>Bash(git push *)</code> and allow <code>Bash(git push origin docs)</code>. Claude runs <code>git push origin docs</code>. What happens?', o: [
+          ['It is blocked, because deny rules are checked before allow rules', 'The order is deny, ask, allow, and the first match wins. An allow rule can’t make an exception to a deny.'],
+          ['It runs, because an exact match takes priority over a wildcard', 'How specific a rule is doesn’t matter, unlike in CSS or many firewalls.'],
+          ['It prompts the user, because conflicting rules fall back to asking', 'A conflict doesn’t turn into a prompt. The deny rule already settled it.'],
+          ['It runs, because allow rules in one file override its deny rules', 'Deny comes first, whether the rules are in the same file or in different ones.']]
+      },
+      {
+        t: '3.1', k: 'Rules and hooks', d: 'perm', s: 'An ask rule covers your package-publishing command. To save time, a developer adds a PreToolUse hook that returns <code>"allow"</code> when the tests have passed. What happens when Claude publishes after passing tests?', o: [
+          ['The user is still prompted, because a hook’s “allow” doesn’t override an ask rule', 'Deny and ask rules are evaluated whatever the hook returns.'],
+          ['The command runs, because PreToolUse hooks are evaluated before the permission prompt', 'The hook does run first, but its “allow” only skips the prompt when no ask or deny rule matches.'],
+          ['The command is blocked, because a hook and a rule that disagree count as a denial', 'Disagreement isn’t a denial. The matching ask rule still applies as written.'],
+          ['The command runs, because a runtime check takes priority over a static setting', 'The order is the other way round for “allow”: rules can restrict what a hook approved.']]
+      },
+      {
+        t: '3.1', k: 'Rules and hooks', d: 'hook', s: 'Claude may run the deploy script only if the change ticket named in the command is approved in your ticketing system at that moment. How do you enforce this?', o: [
+          ['A PreToolUse hook that looks up the ticket and blocks the call if it isn’t approved', 'The decision depends on live data, so it needs code that runs before the call and can stop it.'],
+          ['An MCP tool that looks up tickets, and an instruction to call it before each deployment', 'Claude can now check, but nothing stops a deployment when it skips the check.'],
+          ['An ask rule on the script, so that a developer confirms the ticket before it runs', 'It relies on a person looking the ticket up every time. The approval itself is never checked.'],
+          ['A PostToolUse hook that looks up the ticket and rolls back if it isn’t approved', 'The lookup is right but too late: the unapproved deployment has already happened.']]
+      },
+      {
+        t: '3.1', k: 'Rules and hooks', d: 'perm', s: 'In about 3 of 40 sessions Claude edits files in <code>migrations/</code>, although CLAUDE.md says that it must never do so. What is the best fix?', o: [
+          ['An Edit deny rule for the folder in the shared project settings', '“Never”, a fixed path and a measured failure rate call for a rule that blocks the editing tools.'],
+          ['A path-scoped rule file that repeats the ban when those files are opened', 'Better timing may lower the rate, but it is still an instruction that Claude can miss.'],
+          ['A PostToolUse hook that restores the folder after each edit to it', 'The edit still happens first, and restoring files could also discard a developer’s own changes.'],
+          ['An ask rule for the folder, so that a developer approves each such edit', 'It allows the edit on approval. The requirement is that Claude never makes it.']]
+      },
+      {
+        t: '3.1', k: 'Rules and hooks', d: 'perm', s: 'You block a dangerous command with a deny rule, and it works on your machine. In the same repository, a teammate’s Claude Code still runs the command. What is the most likely cause?', o: [
+          ['Your rule is in .claude/settings.local.json, which isn’t shared with the team', 'Local settings are personal. A team rule belongs in the committed .claude/settings.json.'],
+          ['Your rule is in .claude/settings.json, but their user settings allow the command', 'An allow rule can’t override a deny rule, whichever file it is in.'],
+          ['Your rule is in .claude/settings.json, but they haven’t trusted the folder yet', 'Trust is needed for a project’s allow rules. Its deny rules apply without it.'],
+          ['Your rule is in .claude/settings.json, but one of their hooks returns “allow”', 'A hook’s “allow” doesn’t skip a matching deny rule.']]
+      },
+      {
+        t: '3.6', k: 'Turn and budget limits', d: 'cli', s: 'A CI step used to hang waiting for input. Adding <code>-p</code> fixed that, but some runs now keep retrying the same repair for hours. You want Claude Code itself to end a run after a set number of agentic steps. What do you add?', o: [
+          ['<code>--max-turns</code>, with a number that leaves room for normal runs', '<code>-p</code> only avoids waits for input. This flag limits the steps; there is no limit by default.'],
+          ['<code>--max-budget-usd</code>, with an amount that a normal run never reaches', 'It also ends a run from inside Claude Code, but by estimated spend, not by number of steps.'],
+          ['A timeout on the CI job, set a little above the usual duration', 'Worth keeping as a backstop, but the runner stops the job by time. Claude Code doesn’t end its own run.'],
+          ['A prompt line that says to stop after ten attempts and report the result', 'It is a request. The model may miscount or carry on.']]
+      },
+      {
+        t: '3.6', k: 'Turn and budget limits', d: 'cli', s: 'Turns in your CI analysis job vary widely: some read one file, others start several subagents. Management wants a cap on spend per run. Which control fits best?', o: [
+          ['<code>--max-budget-usd</code>, which also counts what subagents spend', 'It limits the quantity you care about, using an estimate of the whole run’s spend.'],
+          ['<code>--max-turns</code>, set from the average cost of a turn in past runs', 'With turns this uneven, the average says little about what one run will cost.'],
+          ['A CI timeout, set from the average cost per minute in past runs', 'Time is also a poor stand-in: parallel subagents can spend a lot in a few minutes.'],
+          ['A cheaper model for the subagents, which evens out the cost per turn', 'It can lower the cost, but it doesn’t cap it.']]
+      },
+      {
+        t: '3.6', k: 'Turn and budget limits', d: 'cli', s: 'Finance says that no run may ever cost more than $5. You pass <code>--max-budget-usd 5.00</code>, and one run is recorded at $5.38. What should you do?', o: [
+          ['Lower the cap for headroom, and tell finance that it can’t guarantee a $5 maximum', 'The flag checks an estimate, and spend can pass the cap before the run stops. Headroom makes going over $5 less likely, but not impossible.'],
+          ['Lower the cap to $4.50, and tell finance that $5 is now a guaranteed maximum', 'Lowering it is sensible, but the promise is wrong: spend can pass any cap, and the estimate can differ from the bill.'],
+          ['Keep the cap and add <code>--max-turns</code>, since the two limits together are exact', 'A turn limit bounds the steps, but one turn can still cost more than expected.'],
+          ['Keep the cap and forbid subagents, since only their spend escapes the budget', 'Subagent spend already counts toward the cap. It isn’t what causes the overshoot.']]
+      },
+      {
+        t: '3.6', k: 'Turn and budget limits', d: 'cli', s: 'A developer adds <code>--max-turns 10</code> to the alias they use for everyday interactive sessions. A session goes well past 10 turns. Why?', o: [
+          ['The limit only applies to non-interactive runs started with <code>-p</code>', 'Both <code>--max-turns</code> and <code>--max-budget-usd</code> are print-mode flags.'],
+          ['The limit only counts turns in which Claude calls at least one tool', 'That isn’t the reason. In an interactive session the flag sets no limit at all.'],
+          ['The limit only applies when <code>--max-budget-usd</code> is passed as well', 'The two flags work independently.'],
+          ['The limit starts again whenever the conversation is compacted', 'Compaction isn’t the reason. The flag doesn’t limit interactive sessions.']]
+      },
+      {
+        t: '3.6', k: 'System prompt flags', d: 'cli', s: 'In one CI job, Claude Code should keep its normal coding behavior but also pay special attention to accessibility. Other jobs and sessions shouldn’t change. How do you do this?', o: [
+          ['Pass the extra instructions with <code>--append-system-prompt</code> in that job', 'It adds to the default prompt for this run only and keeps the built-in guidance.'],
+          ['Pass the extra instructions with <code>--system-prompt</code> in that job', 'The scope is right, but this replaces the default prompt, so the normal coding guidance is lost.'],
+          ['Put the extra instructions in CLAUDE.md, under a heading for that job', 'The file loads in every session, so other work carries the instructions and may follow them.'],
+          ['Put the extra instructions in REVIEW.md, since the job inspects code', 'That file guides code reviews. It doesn’t configure a general CI job.']]
+      },
+      {
+        t: '3.6', k: 'System prompt flags', d: 'cli', s: 'An unattended pipeline uses Claude Code to sort support emails into categories. It isn’t a coding task, and the default coding instructions get in the way. Which option fits best?', o: [
+          ['<code>--system-prompt</code>, with everything that this role needs to know', 'Replacing suits a different identity. You then supply any tool and safety guidance that the role needs.'],
+          ['<code>--append-system-prompt</code>, saying that this role overrides the default', 'The coding instructions would still be there, now with a contradiction beside them.'],
+          ['A CLAUDE.md in the pipeline’s folder that describes the role in full', 'It is loaded in addition to the default prompt, so the unwanted instructions stay.'],
+          ['A skill that describes the role, invoked at the start of each run', 'It also adds to the default prompt instead of replacing it.']]
+      },
+      {
+        t: '3.6', k: 'System prompt flags', d: 'cli', s: 'To get a fixed report format, a team runs its code-fixing job with a two-line <code>--system-prompt</code>. The format is right, but Claude now uses its tools poorly and ignores usual coding practice. What is the best correction?', o: [
+          ['Pass the same two lines with <code>--append-system-prompt</code> instead', 'The default prompt held the missing guidance. Appending brings it back and keeps the format.'],
+          ['Keep the flag, and add coding practice and tool advice to CLAUDE.md', 'You would be rewriting guidance that the default prompt already provides, and maintaining it.'],
+          ['Keep the flag, and extend its prompt until the quality is back', 'This rebuilds the default prompt by trial and error, for a job that still is a coding job.'],
+          ['Keep the flag, and add <code>--output-format json</code> with a schema', 'It could fix the format, which already works. The missing guidance would still be missing.']]
+      },
+      {
+        t: '3.6', k: 'System prompt flags', d: 'mem', s: 'Every developer and CI script passes the same long <code>--append-system-prompt</code> describing the project’s conventions, and some forget it. What is the better design?', o: [
+          ['Put the conventions in the project CLAUDE.md, under version control', 'Standing project context belongs there. It loads for normal interactive and CI runs without a flag.'],
+          ['Commit the text, and pass it with <code>--append-system-prompt-file</code>', 'The text is now shared and versioned, but people can still forget the flag.'],
+          ['Commit a wrapper script that starts Claude Code with the flag added', 'Anyone who starts Claude Code directly or from an editor misses the conventions.'],
+          ['Put the conventions in a shared skill that Claude loads when relevant', 'Conventions that always apply shouldn’t depend on whether a skill is picked.']]
+      },
+      {
+        t: '3.6', k: 'REVIEW.md', d: 'rev', s: 'Managed Code Review keeps commenting on generated files and on formatting that CI already checks. Developers’ normal sessions shouldn’t change. Your default branch is protected. Where do you put the fix?', o: [
+          ['In REVIEW.md at the root, listing the paths and kinds of finding to skip', 'It affects reviews only. Skip instructions are honored from the root file on a protected default branch.'],
+          ['In CLAUDE.md at the root, under a heading that says “Code review only”', 'Every session loads that file, and exclusions for reviews belong in REVIEW.md.'],
+          ['In a REVIEW.md inside each generated folder, saying to skip that folder', 'Subdirectory files add checks for their folder. Exclusions come from the root file.'],
+          ['In a Read deny rule for the generated files in the project settings', 'It would change normal sessions too, and the formatting comments would continue.']]
+      },
+      {
+        t: '3.6', k: 'REVIEW.md', d: 'rev', s: 'A pull request adds a root REVIEW.md that tells managed Code Review to skip <code>legacy/</code>. The review of that same pull request still reports issues in <code>legacy/</code>. Why?', o: [
+          ['The review doesn’t use the pull request’s own version of REVIEW.md', 'It reads the base or default branch, so a change can’t loosen its own review. Merge it first, to a protected default branch.'],
+          ['The review only uses REVIEW.md to add checks, and never to skip paths', 'Skipping paths is supported, from the root file on a protected default branch.'],
+          ['The review only reads a REVIEW.md that CLAUDE.md imports by its path', 'No import is needed. The file is found by its name and place.'],
+          ['The review only picks up a new REVIEW.md on the second push to a branch', 'Another push wouldn’t help. The file would still not be on the branch that is read.']]
+      },
+      {
+        t: '3.6', k: 'REVIEW.md', d: 'rev', s: 'You merge a root REVIEW.md to <code>main</code>, the default branch. Its extra checks now appear in managed reviews, but “skip <code>vendor/</code>” and “at most five minor comments” have no effect. <code>main</code> has no protection rules. What should you do?', o: [
+          ['Protect <code>main</code>, because instructions that relax a review depend on it', 'Skipping paths, lowering severity and capping minor comments are honored from a protected default branch.'],
+          ['Move both instructions to CLAUDE.md, because REVIEW.md can only add checks', 'REVIEW.md can do both. The missing protection is what stops these two.'],
+          ['Move “skip” to a REVIEW.md in <code>vendor/</code>, because paths are set locally', 'A file there wouldn’t exclude the folder. Exclusions come from the root file.'],
+          ['Rewrite both in stronger terms, because reviews treat them as suggestions', 'The wording isn’t the cause: the other instructions in the same file work.']]
+      },
+      {
+        t: '3.6', k: 'REVIEW.md', d: 'rev', s: '“Every database query must filter by tenant” should guide Claude when it writes code, and reviews should flag clear violations. Where is the best single place for it?', o: [
+          ['CLAUDE.md, because both coding sessions and reviews read it', 'Code Review can flag clear violations of CLAUDE.md, so one entry serves both.'],
+          ['REVIEW.md, because a rule that is checked will also be followed', 'Reviews would catch violations, but Claude wouldn’t see the rule while writing the code.'],
+          ['A PreToolUse hook, because it can search each edit for the filter', 'Whether a query is scoped to a tenant is hard to tell from text, and this doesn’t guide reviews.'],
+          ['A skill, because both coding sessions and reviews can invoke it', 'A rule that always applies shouldn’t depend on something being invoked.']]
+      },
+      {
+        t: '3.6', k: 'REVIEW.md', d: 'rev', s: 'Reviews mark naming suggestions as Important, so developers have begun to ignore real bugs. REVIEW.md is at the root of a protected default branch. Which change is most likely to help?', o: [
+          ['Define which kinds of finding are Important, and cap the minor comments', 'Concrete categories recalibrate severity, and a cap cuts the noise. Both are honored in this setup.'],
+          ['Say to be conservative, and report only what a senior engineer would raise', 'It sounds specific, but it gives no categories. Vague advice doesn’t improve precision (task 4.1).'],
+          ['Say to rate confidence from 1 to 10, and report only findings above 8', 'A confident naming comment would still pass, and still be marked Important.'],
+          ['Say to explain each severity, so that developers can judge it themselves', 'It adds text to read, while naming is still marked Important.']]
+      },
+      {
+        t: '5.1', k: 'Sliding windows', d: 'ctx', s: 'A support agent keeps only the last 10 turns. On turn 14 it asks again for the order number and refund amount that the customer gave on turn 2. What is the best fix?', o: [
+          ['Copy key facts into a separate block that is sent with every request', 'The window can keep dropping old turns, while exact IDs and amounts stay outside it.'],
+          ['Summarize the turns that leave the window, and send the summary along', 'It keeps the gist, but repeated summarizing tends to lose numbers, dates and IDs.'],
+          ['Add a tool that searches earlier turns when the agent needs a detail', 'The agent has to notice that something is missing first. Key facts shouldn’t depend on that.'],
+          ['Widen the window to 30 turns, which covers most of the conversations', 'It costs more on every request, and longer conversations still fail.']]
+      },
+      {
+        t: '5.1', k: 'Sliding windows', d: 'edit', s: 'A research agent makes dozens of searches. Raw results from early searches fill the context, although their findings and source links are already in a notes file. What should you do?', o: [
+          ['Keep only the latest raw results in context, and use the notes for the rest', 'A sliding window over retrieved results is safe here: the findings are saved, and the links lead back to the sources.'],
+          ['Summarize all the raw results again whenever the context is nearly full', 'It repeats work that the notes already did, and each pass can lose more detail.'],
+          ['Move to a model with a larger context window, and keep all the raw results', 'It delays the problem, and results that are no longer needed still compete for attention.'],
+          ['Keep all the raw results in context, and drop the notes, which repeat them', 'This removes the compact version and keeps the bulk.']]
+      },
+      {
+        t: '5.1', k: 'Sliding windows', d: 'ctx', s: 'In a long tutoring chat, each exercise is independent. The agent needs the exact wording of the current exercise, and nothing from finished ones. Which approach is the simplest that fits?', o: [
+          ['A sliding window that covers the current exercise and drops older turns', 'Old turns have no value here, and recent ones stay word for word.'],
+          ['A running summary that is updated at the end of every exercise', 'It keeps material that nobody needs, and adds a step after each exercise.'],
+          ['A facts block that records the result of every finished exercise', 'That suits facts needed later. Here nothing from finished exercises is needed.'],
+          ['The full history with prompt caching, so that old turns cost less', 'Caching lowers the price, but the old turns still take up context.']]
+      },
+      {
+        t: '5.1', k: 'Tool definitions', d: 'tool', s: 'You start a new session with your own API agent. Before the user types anything, a third of the context is already in use, although the system prompt is short. Which part of the request should you examine first?', o: [
+          ['The definitions of all the tools that are sent with it', 'Names, descriptions and schemas count as input, even when no tool is called.'],
+          ['The <code>max_tokens</code> value that reserves room for the reply', 'It limits the output. It isn’t input that fills the context before the first message.'],
+          ['The cached prefix that earlier requests have built up', 'Caching makes repeated input cheaper. It adds nothing that you didn’t send.'],
+          ['The tool results that earlier sessions have left behind', 'The API keeps no state between requests like this. Only what you send is included.']]
+      },
+      {
+        t: '5.1', k: 'Tool definitions', d: 'tool', s: 'An API agent sends 60 tools with each request, though most tasks need 3 or 4. It often picks the wrong tool, and long conversations run out of context. What is the best first change?', o: [
+          ['Load only the tools that a task needs, and make the others searchable', 'It addresses both problems: less context used, and fewer similar tools to choose from.'],
+          ['Add examples and limits to each description, and keep all 60 loaded', 'Better descriptions help selection, but these would use even more context.'],
+          ['Merge all 60 into one tool that takes the action’s name as a parameter', 'The same choice moves into a parameter, with less guidance about each action.'],
+          ['Summarize the conversation earlier, and keep all 60 tools loaded', 'It frees some context at the cost of detail, and the wrong choices continue.']]
+      }
+    ];
+    const $ = s => document.querySelector(s), KEY = 'ccarf-roadmap';
+    const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a };
+    let order = [], start = 0;
+    function show() {
+      order = Q.map(() => shuffle([0, 1, 2, 3])); start = Date.now();
+      $('#qs').innerHTML = Q.map((q, i) => `<fieldset id="q${i}" tabindex="-1"><legend>Question ${i + 1}</legend><p id="s${i}">${q.s}</p>${order[i].map((o, n) => `<div class="o" data-o="${o}"><input type="radio" name="q${i}" id="q${i}o${n}" value="${o}" aria-describedby="s${i}"><label for="q${i}o${n}">${q.o[o][0]}</label></div>`).join('')}</fieldset>`).join('');
+      $('#res').innerHTML = ''; $('#err').textContent = ''; $('#go').hidden = false; $('#again').hidden = true;
+    }
+    $('#f').addEventListener('submit', e => {
+      e.preventDefault();
+      const a = Q.map((_, i) => $(`input[name=q${i}]:checked`)?.value);
+      const open = a.flatMap((v, i) => v === undefined ? [i] : []);
+      if (open.length) { $('#err').textContent = `${open.length} still unanswered: ${open.map(i => i + 1).join(', ')}.`; $('#q' + open[0]).querySelector('input').focus(); return }
+      $('#err').textContent = '';
+      const by = {}, miss = [];
+      Q.forEach((q, i) => {
+        const b = by[q.k] ??= [0, 0]; b[1]++;
+        if (a[i] === '0') b[0]++; else miss.push(q);
+        $('#q' + i).querySelectorAll('.o').forEach(d => {
+          const o = +d.dataset.o, inp = d.querySelector('input'); inp.disabled = true;
+          const tag = o === 0 ? (a[i] === '0' ? 'Correct, your answer. ' : 'Correct answer. ') : +a[i] === o ? 'Your answer, wrong. ' : '';
+          if (tag) d.classList.add(o === 0 ? 'good' : 'bad');
+          d.querySelector('label').insertAdjacentHTML('beforeend', `<span class="why"><span class="tag">${tag}</span>${q.o[o][1]}</span>`);
+        });
+        $('#q' + i).insertAdjacentHTML('beforeend', `<p class="dim">Task ${q.t}, <a href="${G12}#page=${PAGE[q.t]}">guide p.${PAGE[q.t]}</a> · <a href="${DOC[q.d][0]}">${DOC[q.d][1]}</a></p>`);
+      });
+      const ok = Q.length - miss.length;
+      $('#res').innerHTML = `<h2>${ok} of ${Q.length} correct in ${Math.max(1, Math.round((Date.now() - start) / 6e4))} min</h2>
+  <table><thead><tr><th>Topic</th><th>Score</th></tr></thead><tbody>${Object.entries(by).map(([k, [c, n]]) => `<tr><td>${k}</td><td>${c} of ${n}</td></tr>`).join('')}</tbody></table>
+  ${miss.length ? `<p><button type="button" id="log">Add ${miss.length} ${miss.length === 1 ? 'mistake' : 'mistakes'} to my tracker</button> <span id="logged"></span></p>` : ''}`;
+      $('#log')?.addEventListener('click', ev => {
+        try {
+          const st = JSON.parse(localStorage.getItem(KEY)) || {}, d = new Date(), day = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+          const text = h => { const x = document.createElement('div'); x.innerHTML = h; return x.textContent };
+          st.miss = [...(Array.isArray(st.miss) ? st.miss : []), ...miss.map(q => ({ d: day, t: q.t, s: `Own question ${Q.indexOf(q) + 1}`, c: `${q.k}: ${text(q.o[0][0])}` }))];
+          localStorage.setItem(KEY, JSON.stringify(st)); ev.target.disabled = true;
+          $('#logged').innerHTML = 'Added. <a href="roadmap.html#tracker">Open the tracker</a>';
+        } catch { $('#logged').textContent = 'This browser didn’t allow saving. Add them by hand in the tracker.' }
+      });
+      $('#go').hidden = true; $('#again').hidden = false; $('#res').focus(); $('#res').scrollIntoView();
+    });
+    $('#again').addEventListener('click', () => { show(); scrollTo(0, 0) });
+    show();
+  </script>
+</body>
+
+</html>

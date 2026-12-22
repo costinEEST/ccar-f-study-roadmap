@@ -1,0 +1,8 @@
+# Other people's work: downloaded by scripts/setup.sh or by hand, never committed
+/repos/
+/pdfs/
+
+.venv/
+__pycache__/
+.ruff_cache/
+.DS_Store

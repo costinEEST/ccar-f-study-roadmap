@@ -1,0 +1,85 @@
+# CCAR-F study roadmap
+
+A study plan for the **Claude Certified Architect – Foundations** exam (CCAR-F), based on the official exam guide v1.2 (December 2026). It picks the most useful free material, puts it in order, and tracks whether you are ready to book.
+
+This is an unofficial project, not affiliated with Anthropic. It contains no real exam questions.
+
+> **Check first that you can register.** The exam is only open to people whose company is in the Claude Partner Network, using a company email address. See the [eligibility page](https://anthropic-partners.skilljar.com/page/certification-eligibility).
+
+## What's here
+
+| File | What it is |
+|---|---|
+| `roadmap.html` | The 5-week plan (about 52 hours, or a 10-day version), all 30 task statements, the six scenarios, and a readiness tracker |
+| `practice.html` | 26 original questions on guide topics that other practice sets may miss, with a reason for every option |
+| `duplicates.md` | Which practice sets share questions, so that you don't count the same mock twice |
+| `scripts/setup.sh` | Downloads the study repositories and the exam guide |
+| `scripts/check_duplicates.py` | Compares the practice sets and writes `duplicates.md` |
+
+## Start
+
+You need Git, and [uv](https://docs.astral.sh/uv/getting-started/installation/) for anything in Python.
+
+```bash
+git clone https://github.com/costinEEST/ccar-f-study-roadmap.git
+cd ccar-f-study-roadmap
+./scripts/setup.sh
+```
+
+Then open `roadmap.html` in a browser. GitHub shows HTML files as source code, so open your local copy.
+
+`setup.sh` puts about 230 MB into `repos/` and `pdfs/`. Git ignores both folders. You can skip it: each link to a study repository also has a GitHub version. If a download is interrupted, run it again.
+
+Your progress is saved only in the browser you use. Export it from the tracker now and then.
+
+## Python
+
+There are two separate setups.
+
+**The exercises** are in dip4k's repository, which has its own environment:
+
+```bash
+cd repos/claude_cert_architect_foundation_prep
+uv sync
+uv run pytest
+```
+
+Its README says the tests need no API key. The ten examples that call the Claude API do need one, and calls cost money. The roadmap lists which ones. These commands come from that repository's docs and haven't been tested here yet.
+
+**The duplicate check** uses the environment of this repository. For the full comparison, first save Matthew Purcell's [practice questions](https://www.linkedin.com/posts/purcellmatthew_ccar-f-practice-exam-questions-v2-ugcPost-7491707994921938944-FhH5) as `pdfs/purcell-practice-questions-v2.pdf`; without that file, his set is skipped.
+
+```bash
+uv sync
+uv run scripts/check_duplicates.py
+```
+
+If you change the script, run `uv run ruff check`, `uv run ruff format --check` and `uv run ty check`.
+
+## Sources
+
+The study material belongs to its authors and isn't copied here. Check each project's own license.
+
+**Official**
+
+- [Certification page](https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification) and [FAQ](https://anthropic-partners.skilljar.com/page/faq-certifications)
+- [Exam guide v1.2 (PDF)](https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf)
+
+**Used in the plan**
+
+- [vkorost/claude-certified-architect-guide](https://github.com/vkorost/claude-certified-architect-guide): the main text, also [readable online](https://books.vladimir.org/books/claude-certified-architect/)
+- [dip4k/claude_cert_architect_foundation_prep](https://github.com/dip4k/claude_cert_architect_foundation_prep): Python examples and drills
+- [utkarsh1agarwal/claude-architect-exam-guide](https://github.com/utkarsh1agarwal/claude-architect-exam-guide): mock exams
+- [paullarionov/claude-certified-architect](https://github.com/paullarionov/claude-certified-architect): study guide and a mock exam
+- [preporato/claude-certification-guide](https://github.com/preporato/claude-certification-guide): the first diagnostic test
+- [ilouhmam2/ccar-f-claude-certified-architect-study-guide](https://github.com/ilouhmam2/ccar-f-claude-certified-architect-study-guide): patterns in wrong answers
+- [argami/ccarflashcards](https://github.com/argami/ccarflashcards) and [argami/ccarf-rpg](https://github.com/argami/ccarf-rpg): flashcards and a quiz game
+- Matthew Purcell: [60 practice questions](https://www.linkedin.com/posts/purcellmatthew_ccar-f-practice-exam-questions-v2-ugcPost-7491707994921938944-FhH5) and a [3-page quick reference](https://www.linkedin.com/posts/purcellmatthew_ccar-f-exam-quick-reference-ugcPost-7491711563893039104-Q1VM)
+
+**Not reviewed yet**
+
+- [Study These 10 Topics First](https://www.youtube.com/watch?v=Sj-gkbIDhio), a video by Manifold AI Learning, with a [companion page](https://resources.nachiketh.in/videos/claude-certified-architect-foundations-ccar-f-top-10-topics-december-v1-2-update)
+- [Full course, 9+ hours](https://www.youtube.com/watch?v=OVqSHuqN34k), a video by sthithapragna
+
+## How it was made
+
+The pages, questions and scripts were written with Claude Code and reviewed with Codex, against exam guide v1.2 and the public Claude documentation. If something disagrees with the official guide, trust the guide.
