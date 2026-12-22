@@ -644,7 +644,7 @@ uv run scenarios/scenario_1_customer_support/simulation.py  # an offline scenari
           The tracker takes the few shared questions out of your mock scores.</li>
       </ul>
       <p>This finds similar wording. The same idea in different words can slip through. Every match is in <a
-          href="duplicates.md">duplicates.md</a>; after updating a repo, run <code>uv run scripts/check_duplicates.py</code> to
+          href="https://github.com/costinEEST/ccar-f-study-roadmap/blob/main/duplicates.md">duplicates.md</a>; after updating a repo, run <code>uv run scripts/check_duplicates.py</code> to
         redo it.</p>
     </div>
     <div class="tw" tabindex="0" role="region" aria-label="Practice question sets">
@@ -719,10 +719,13 @@ uv run scenarios/scenario_1_customer_support/simulation.py  # an offline scenari
       pre: ['claude-certification-guide', 'preporato', 'eab02948a33b5d15408486716f25d7d88d38d3cd'], ilouh: ['ccar-f-claude-certified-architect-study-guide', 'ilouhmam2', '11524579c6f2566b699c5ea6024fa46f71dfcd20'],
       fc: ['ccarflashcards', 'argami', 'c6792b3f5589b7e1470dbc50379111f0d9e870d6'], rpg: ['ccarf-rpg', 'argami', 'f1eedbcd42e6281198a5224bd427bda98eaafd77']
     };
+    // the published site has no repos/ folder, so there each link goes straight to GitHub
+    const ONLINE = location.hostname.endsWith('.github.io');
     // link into repos/ (after scripts/setup.sh) plus a GitHub link at the same commit, because browsers show local .md files as plain text
     const L = (r, p, t) => {
       const [d, o, h] = R[r]; const dir = !/\.\w+(#|$)/.test(p);
-      return `<a href="repos/${d}/${p}">${t}</a> <a class="gh" href="https://github.com/${o}/${d}/${dir ? 'tree' : 'blob'}/${h}/${p}" aria-label="${t} on GitHub">GitHub↗</a>`
+      const web = `https://github.com/${o}/${d}/${dir ? 'tree' : 'blob'}/${h}/${p}`;
+      return ONLINE ? `<a href="${web}">${t}</a>` : `<a href="repos/${d}/${p}">${t}</a> <a class="gh" href="${web}" aria-label="${t} on GitHub">GitHub↗</a>`
     };
     const G = (p, t) => `<a href="${V12}#page=${p}">${t}</a>`;
     const X = (u, t) => `<a href="${u}">${t}</a>`;

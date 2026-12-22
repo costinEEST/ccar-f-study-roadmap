@@ -6,6 +6,8 @@ This is an unofficial project, not affiliated with Anthropic. It contains no rea
 
 > **Check first that you can register.** The exam is only open to people whose company is in the Claude Partner Network, using a company email address. See the [eligibility page](https://anthropic-partners.skilljar.com/page/certification-eligibility).
 
+**Open it online: [the roadmap](https://costineest.github.io/ccar-f-study-roadmap/roadmap.html) and [the practice questions](https://costineest.github.io/ccar-f-study-roadmap/practice.html).**
+
 ## What's here
 
 | File | What it is |
@@ -16,9 +18,9 @@ This is an unofficial project, not affiliated with Anthropic. It contains no rea
 | `scripts/setup.sh` | Downloads the study repositories and the exam guide |
 | `scripts/check_duplicates.py` | Compares the practice sets and writes `duplicates.md` |
 
-## Start
+## Run it locally
 
-You need Git, and [uv](https://docs.astral.sh/uv/getting-started/installation/) for anything in Python.
+The online version is enough for studying. Get a local copy to run the exercises or read the study material offline. You need Git, and [uv](https://docs.astral.sh/uv/getting-started/installation/) for anything in Python.
 
 ```bash
 git clone https://github.com/costinEEST/ccar-f-study-roadmap.git
@@ -26,11 +28,11 @@ cd ccar-f-study-roadmap
 ./scripts/setup.sh
 ```
 
-Then open `roadmap.html` in a browser. GitHub shows HTML files as source code, so open your local copy.
+Then open `roadmap.html` in a browser.
 
-`setup.sh` puts about 230 MB into `repos/` and `pdfs/`. Git ignores both folders. You can skip it: each link to a study repository also has a GitHub version. If a download is interrupted, run it again.
+`setup.sh` puts about 230 MB into `repos/` and `pdfs/`. Git ignores both folders. If a download is interrupted, run it again.
 
-Your progress is saved only in the browser you use. Export it from the tracker now and then.
+Your progress is saved only in the browser you use, and separately for the online and local versions. Export it from the tracker now and then, or to move it.
 
 ## Python
 
