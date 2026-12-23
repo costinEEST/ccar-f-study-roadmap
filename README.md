@@ -12,7 +12,7 @@ This is an unofficial project, not affiliated with Anthropic. It contains no rea
 
 | File | What it is |
 |---|---|
-| `roadmap.html` | The 5-week plan (about 52 hours, or a 10-day version), all 30 task statements, the six scenarios, and a readiness tracker |
+| `roadmap.html` | The 5-week plan (about 52 hours, or a 10-day version), all 30 task statements, the six scenarios, a one-page review, and a readiness tracker |
 | `practice.html` | 26 original questions on guide topics that other practice sets may miss, with a reason for every option |
 | `duplicates.md` | Which practice sets share questions, so that you don't count the same mock twice |
 | `scripts/setup.sh` | Downloads the study repositories and the exam guide |
@@ -59,11 +59,11 @@ If you change the script, run `uv run ruff check`, `uv run ruff format --check` 
 
 ## Sources
 
-The study material belongs to its authors and isn't copied here. Check each project's own license.
+The study material belongs to its authors. Only the one-page review is adapted from another project, under its MIT license: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Everything else is only linked. Check each project's own license.
 
 **Official**
 
-- [Certification page](https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification) and [FAQ](https://anthropic-partners.skilljar.com/page/faq-certifications)
+- [Certification page](https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification), [FAQ](https://anthropic-partners.skilljar.com/page/faq-certifications) and [exam policies](https://anthropic-partners.skilljar.com/page/policies-certifications)
 - [Exam guide v1.2 (PDF)](https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf)
 
 **Used in the plan**
@@ -76,6 +76,8 @@ The study material belongs to its authors and isn't copied here. Check each proj
 - [ilouhmam2/ccar-f-claude-certified-architect-study-guide](https://github.com/ilouhmam2/ccar-f-claude-certified-architect-study-guide): patterns in wrong answers
 - [argami/ccarflashcards](https://github.com/argami/ccarflashcards) and [argami/ccarf-rpg](https://github.com/argami/ccarf-rpg): flashcards and a quiz game
 - Matthew Purcell: [60 practice questions](https://www.linkedin.com/posts/purcellmatthew_ccar-f-practice-exam-questions-v2-ugcPost-7491707994921938944-FhH5) and a [3-page quick reference](https://www.linkedin.com/posts/purcellmatthew_ccar-f-exam-quick-reference-ugcPost-7491711563893039104-Q1VM)
+
+- [Amey Thakur, CLAUDE-CERTIFICATIONS](https://github.com/Amey-Thakur/CLAUDE-CERTIFICATIONS): the basis of the one-page review, plus 95 practice questions, also [online](https://amey-thakur.github.io/CLAUDE-CERTIFICATIONS/). `setup.sh` downloads only the question file, for the duplicate check
 
 **Not reviewed yet**
 

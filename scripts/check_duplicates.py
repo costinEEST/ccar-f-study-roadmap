@@ -31,6 +31,9 @@ PAUL = "claude-certified-architect"
 PREPORATO = "claude-certification-guide"
 DIP4K = "claude_cert_architect_foundation_prep"
 MINE = "own questions"
+# One file saved by setup.sh, at this commit of Amey-Thakur/CLAUDE-CERTIFICATIONS
+THAKUR = "thakur-question-bank.json"
+THAKUR_COMMIT = "e921bd2084dfcf1b6f77cb0ef95cb0975ed332df"
 # set name: (file in pdfs/, first page, last page, question pattern)
 PDFS = {
     "Purcell": (
@@ -52,6 +55,8 @@ EXPECTED = {f"utkarsh1agarwal {n}": 60 for n in range(1, 7)} | {
     "paullarionov main": 60,
     "paullarionov practical": 60,
     "preporato": 30,
+    "Thakur practice": 50,
+    "Thakur mocks": 45,
     "dip4k bank": 385,
     "Purcell": 60,
     "official samples": 12,
@@ -130,6 +135,14 @@ def load() -> list[Question]:
         found.append(
             Question("preporato", str(i), " ".join([q["stem"], *q["options"].values()]))
         )
+
+    if (REPOS / THAKUR).exists():
+        for q in json.loads(read(REPOS / THAKUR))["questions"]:
+            if q["exam"] == "architect-foundations":
+                group = "practice" if q["source"] == "practice" else "mocks"
+                number = q["id"].removeprefix("architect-foundations-")
+                body = " ".join([q["question"], *q["options"].values()])
+                found.append(Question(f"Thakur {group}", number, body))
 
     for path in sorted((REPOS / DIP4K / "practice_exam_bank_300").glob("set_*.md")):
         for number, body in re.findall(
@@ -242,6 +255,7 @@ def main() -> None:
     out += [
         f"- `{repo}` at `{commit(repo)}`" for repo in (UTKARSH, PAUL, PREPORATO, DIP4K)
     ]
+    out.append(f"- `Amey-Thakur/CLAUDE-CERTIFICATIONS` at `{THAKUR_COMMIT}`")
     (ROOT / "duplicates.md").write_text("\n".join(out) + "\n", encoding="utf-8")
     print(f"{len(questions)} questions, {len(pairs)} matches. Saved to duplicates.md")
 

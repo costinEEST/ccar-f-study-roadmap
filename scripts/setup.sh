@@ -1,6 +1,6 @@
 #!/bin/sh
 # Downloads the study repositories, at the exact commits the roadmap was written against, into repos/,
-# and the official exam guide v1.2 into pdfs/.
+# with Amey Thakur's question file, and the official exam guide v1.2 into pdfs/.
 # Safe to run again after an interruption: a repository only appears here once it is complete.
 # Existing folders are never changed. The exit status is 0 only if everything is in place. To update one:
 #   git -C <folder> fetch --depth 1 origin HEAD && git -C <folder> checkout FETCH_HEAD
@@ -44,19 +44,28 @@ get vkorost/claude-certified-architect-guide f388d9ec4388ea4ad6bc194e3963fd82c36
 get paullarionov/claude-certified-architect 221aea1895058c10f609b064ebb8843455016adb
 get dip4k/claude_cert_architect_foundation_prep cdcd5e59f25d5added97507dfad5579f0138d2be
 
-guide=../pdfs/exam-guide-v1.2.pdf
-url='https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf'
-sum=61dd1d423343aa63a46ee2a536d9f3fcb7b0ffd7f0753782d24fcf6968608900
 sha() { if command -v shasum >/dev/null; then shasum -a 256 "$1"; else sha256sum "$1"; fi | cut -d' ' -f1; }
-good() { [ -f "$1" ] && [ "$(sha "$1")" = "$sum" ]; }
-if good "$guide"; then echo "ok      exam guide v1.2"
-elif [ -e "$guide" ]; then echo "BROKEN  exam guide v1.2 differs from the official file: move it away, then run this again" >&2; failed=1
-elif curl -fsSL -o "$tmp/guide.pdf" "$url" && good "$tmp/guide.pdf" && mv "$tmp/guide.pdf" "$guide"
-then echo "saved   exam guide v1.2"
-else echo "FAILED  exam guide v1.2: download it from $url" >&2; failed=1
-fi
+good() { [ -f "$1" ] && [ "$(sha "$1")" = "$2" ]; } # good <file> <sha256>
+
+save() { # save <name> <file> <sha256> <url>
+  if good "$2" "$3"; then echo "ok      $1"
+  elif [ -e "$2" ]; then echo "BROKEN  $1 differs from the expected file: move $2 away, then run this again" >&2; failed=1
+  elif curl -fsSL -o "$tmp/download" "$4" && good "$tmp/download" "$3" && mv "$tmp/download" "$2"
+  then echo "saved   $1"
+  else echo "FAILED  $1: download it from $4" >&2; failed=1
+  fi
+}
+
+# Only the question file: the whole repository is 60 MB. The commit is also in check_duplicates.py.
+save "Amey Thakur's questions" thakur-question-bank.json b7efce9ab91e8bdcac45cbdd01a68c164f575bd17a2b76a4d48638fe8ad01871 \
+  https://raw.githubusercontent.com/Amey-Thakur/CLAUDE-CERTIFICATIONS/e921bd2084dfcf1b6f77cb0ef95cb0975ed332df/question-bank.json
+
+guide=../pdfs/exam-guide-v1.2.pdf
+sum=61dd1d423343aa63a46ee2a536d9f3fcb7b0ffd7f0753782d24fcf6968608900
+save "exam guide v1.2" "$guide" "$sum" \
+  'https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf'
 
 # Tells the pages that they can open the local guide instead of the online one
-if good "$guide"; then echo 'window.localGuide = true;' > ../pdfs/ready.js; else rm -f ../pdfs/ready.js; fi
+if good "$guide" "$sum"; then echo 'window.localGuide = true;' > ../pdfs/ready.js; else rm -f ../pdfs/ready.js; fi
 
 exit "$failed"

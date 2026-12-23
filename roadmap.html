@@ -374,7 +374,7 @@
       <nav aria-label="Sections">
         <a href="#facts">Exam</a><a href="#setup">Setup</a><a href="#plan">Plan</a><a href="#tracker">Tracker</a><a
           href="#domains">Domains</a><a href="#scenarios">Scenarios</a><a href="#new">Often missed</a><a
-          href="#drift">Exam vs docs</a><a href="#practice">Practice</a><a href="#lib">Library</a>
+          href="#drift">Exam vs docs</a><a href="#review">Review</a><a href="#practice">Practice</a><a href="#lib">Library</a>
       </nav>
       <span class="p"><progress id="pg" value="0" max="1" aria-label="Steps done"></progress><span
           id="pt"></span></span>
@@ -420,6 +420,16 @@
             <td>Wait 14, then 30, then 90 days. Four attempts at most in 12 months.</td>
           </tr>
           <tr>
+            <th>Rescheduling</th>
+            <td>Free until 1 hour before an online exam, or 48 hours before a test center exam. After that you lose the
+              fee. <a href="https://anthropic-partners.skilljar.com/page/policies-certifications#rescheduling">Policy</a></td>
+          </tr>
+          <tr>
+            <th>Appeals</th>
+            <td><strong>You have 14 days</strong>: from your exam date to dispute a result, or from the notice of a
+              decision, such as an invalidated result. <a href="#after">What you can appeal</a></td>
+          </tr>
+          <tr>
             <th>Where</th>
             <td>Pearson VUE, online or at a test center, in English or Japanese. Your ID must match your profile name
               exactly.</td>
@@ -436,7 +446,7 @@
     <p>Links: <a
         href="https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification">certification
         page</a> · <a href="https://anthropic-partners.skilljar.com/page/faq-certifications">FAQ</a> · <a
-        href="https://www.pearsonvue.com/us/en/anthropic.html">Pearson VUE</a></p>
+        href="https://www.pearsonvue.com/us/en/anthropic.html">Pearson VUE</a> · <a href="https://anthropic-partners.skilljar.com/page/policies-certifications">exam policies</a></p>
 
     <h2 id="setup">Set up the code</h2>
     <p>You need <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> for the Python examples and <a
@@ -630,10 +640,53 @@ uv run scenarios/scenario_1_customer_support/simulation.py  # an offline scenari
       </table>
     </div>
 
+    <h2 id="review">One-page review</h2>
+    <p>For the last day. Adapted from <a href="https://github.com/Amey-Thakur/CLAUDE-CERTIFICATIONS/blob/e921bd2084dfcf1b6f77cb0ef95cb0975ed332df/architect-foundations/cheat-sheet.md">Amey Thakur's cheat sheet</a> (MIT license), then checked against
+      guide v1.2 and changed where they differ. Cover the middle column and say each rule aloud.</p>
+    <div class="tw" tabindex="0" role="region" aria-label="One-page review">
+      <table>
+        <thead>
+          <tr>
+            <th>Topic</th>
+            <th>Remember</th>
+            <th>Guide</th>
+          </tr>
+        </thead>
+        <tbody id="revt"></tbody>
+      </table>
+    </div>
+    <h3>On the day</h3>
+    <ul>
+      <li><strong>Online exam only:</strong> rerun the system test on the computer and network you will use, then close
+        the apps on <a href="https://anthropic-partners.skilljar.com/page/computer-and-network-setup">Anthropic's
+          list</a>. Windows and macOS have different lists: the Windows one includes Chrome, Edge, Zoom and the Claude
+        app. At a test center, the computer is provided.</li>
+      <li>Read each scenario carefully once before its questions. They all build on it.</li>
+      <li>One way to split the 120 minutes: about 70 for a first pass, flagging anything that takes over 90 seconds, 30
+        for the flagged questions, and 20 to check.</li>
+      <li>Stuck? Move on. A later question about the same scenario may remind you of what you need.</li>
+      <li>Find the constraint in the question, such as cost, reliability or safety, and drop the options that don't
+        address it. Answer every question.</li>
+    </ul>
+    <h3 id="after">After the exam</h3>
+    <ul>
+      <li><strong>A pass isn't final at once.</strong> Pearson and Anthropic review results first, and the badge comes
+        after that.</li>
+      <li><strong>You can appeal within 14 days</strong> by opening a case with Pearson support. Keep the case number.
+        Appeals cover invalidated results, suspensions and revocations. They also cover a failed result you believe
+        should have been a pass, because of a faulty question for example.</li>
+      <li><strong>Disputing a question doesn't change your score.</strong> If a faulty question affected your result, you get a free
+        retake.</li>
+      <li><strong>Reporting a faulty question is separate.</strong> Anyone can do it, and it never affects your result.
+        But don't discuss exam questions anywhere else: they are confidential.</li>
+    </ul>
+    <p>Source: <a href="https://anthropic-partners.skilljar.com/page/policies-certifications#appeals">Anthropic's certification policies</a>, checked on 23 December 2026. Don't confuse
+      the two periods: 14 days is also the wait before your first retake.</p>
+
     <h2 id="practice">Practice questions, in the order to use them</h2>
     <p>Save the full timed mocks for the end: a set you have already seen no longer tells you whether you're ready.</p>
     <div class="warn">
-      <p><strong>Some sets overlap.</strong> A comparison of the wording of all 967 questions in these sets, including the 12 official samples, found:</p>
+      <p><strong>Some sets overlap.</strong> A comparison of the wording of all 1,062 questions in these sets, including the 12 official samples, found:</p>
       <ul>
         <li><strong>utkarsh1agarwal exams 1, 2 and 3 share many questions.</strong> 19 questions in exam 1 have a close
           match in exam 2, 11 in exam 1 have one in exam 3, and 15 in exam 2 have one in exam 3. Count only the first of
@@ -642,6 +695,7 @@ uv run scenarios/scenario_1_customer_support/simulation.py  # an offline scenari
           readiness.</li>
         <li>Purcell, paullarionov's main set, preporato and the dip4k bank have almost no matches with the other sets.
           The tracker takes the few shared questions out of your mock scores.</li>
+        <li>Amey Thakur's 95 questions have no close match with any other set, but four of the practice questions closely match one in the mocks.</li>
       </ul>
       <p>This finds similar wording. The same idea in different words can slip through. Every match is in <a
           href="https://github.com/costinEEST/ccar-f-study-roadmap/blob/main/duplicates.md">duplicates.md</a>; after updating a repo, run <code>uv run scripts/check_duplicates.py</code> to
@@ -764,9 +818,9 @@ uv run scenarios/scenario_1_customer_support/simulation.py  # an offline scenari
       ['Week 5: finish', [
         ['m3', `Timed mocks 3 and 4: ${X(MOCK, 'utkarsh1agarwal player')}, exam 2, then a hard-mode exam (4, 5 or 6). Skip exams 1 and 3: they <a href="#practice">share questions with exam 2</a>.`, 360],
         ['gate', `Book when you score 80% or more on two different unseen mocks within 120 minutes each, with no domain below 70%, and all 30 tasks are at "Mastered". The <a href="#tracker">tracker</a> checks this. It is this plan’s threshold, not an official one.`, 10],
-        ['mem', `Memorize the pure facts: ${X('https://www.linkedin.com/posts/purcellmatthew_ccar-f-exam-quick-reference-ugcPost-7491711563893039104-Q1VM', 'Matthew Purcell’s 3-page quick reference')} and ${L('ut', 'study-guide/cheat-sheet.md', 'cheat sheet')}. Correct the import depth using the <a href="#drift">differences table</a>.`, 90],
+        ['mem', `Memorize the pure facts: ${X('https://www.linkedin.com/posts/purcellmatthew_ccar-f-exam-quick-reference-ugcPost-7491711563893039104-Q1VM', 'Matthew Purcell’s 3-page quick reference')}, the <a href="#review">one-page review</a> and ${L('ut', 'study-guide/cheat-sheet.md', 'cheat sheet')}. Correct the import depth using the <a href="#drift">differences table</a>.`, 90],
         ['recheck', `Reopen the certification page and confirm the guide is still v1.2.`, 5],
-        ['day', `Run ${X(AC + 'page/computer-and-network-setup', 'the system check')}, check your ID name, clear your desk. Aim for about 90 seconds a question on the first pass, and flag the rest.`, 30]]]];
+        ['day', `Check your ID name and reread <a href="#review">the tips for the day</a>. For an online exam, also run ${X(AC + 'page/computer-and-network-setup', 'the system test')} and clear your desk. Aim for about 90 seconds a question on the first pass, and flag the rest.`, 30]]]];
 
     const doms = [
       ['1. Agentic architecture and orchestration (27%)', '1-agentic-architecture', [CC + 'agent-sdk/agent-loop', CC + 'agent-sdk/subagents', CC + 'agent-sdk/hooks', CC + 'agent-sdk/sessions'], [
@@ -847,7 +901,27 @@ uv run scenarios/scenario_1_customer_support/simulation.py  # an offline scenari
       [X('https://www.linkedin.com/posts/purcellmatthew_ccar-f-practice-exam-questions-v2-ugcPost-7491707994921938944-FhH5', 'Matthew Purcell v2 (PDF)'), '60', 'Timed mock 1. Covers all six scenarios.'],
       [L('pl', 'exams/ccar-f/practice.en.md', 'paullarionov') + ' · ' + X('https://claude-guides.com/practice/#/ccar-f', 'online'), '60 + 60', 'Timed mock 2. The second set, the ' + X('https://claude-guides.com/practice/#/ccar-f-practical', 'practical test') + ', contains the official samples, so use it only as a drill.'],
       [L('ut', 'mock-exam/exam-2-questions.md', 'utkarsh1agarwal') + ' · ' + X(MOCK, 'online player'), '6 × 60', 'Final mocks: exam 2, then 4, 5 or 6 (hard mode). Exams 1–3 overlap, so use 1 and 3 only as extra drills.'],
+      [X('https://github.com/Amey-Thakur/CLAUDE-CERTIFICATIONS/blob/e921bd2084dfcf1b6f77cb0ef95cb0975ed332df/architect-foundations/practice-questions.md', 'Amey Thakur: practice') + ', ' + [1, 2, 3].map(n => X(`https://github.com/Amey-Thakur/CLAUDE-CERTIFICATIONS/blob/e921bd2084dfcf1b6f77cb0ef95cb0975ed332df/architect-foundations/mock-exam-${n}.md`, `mock ${n}`)).join(', ') + ' · ' + X('https://amey-thakur.github.io/CLAUDE-CERTIFICATIONS/guide/quiz.html', 'online'), '50 + 3 × 15', 'For the online version, first choose Architect – Foundations: it opens on another exam. Extra drills with a reason for each answer. Don’t use them to measure readiness: the right answer is the longest option in 84 of the 95. They were written before guide v1.2. The ' + X('https://amey-thakur.github.io/CLAUDE-CERTIFICATIONS/guide/exam-simulator.html?exam=architect-foundations', 'timed simulator') + ' draws from the same questions, so use it to practise pacing.'],
       [L('fc', 'README.md', 'argami flashcards') + ' · ' + X('https://argami.github.io/ccarflashcards/ccarflashcards.html', 'app'), '347 cards', 'Weak spots and short breaks. English and Spanish.']];
+
+    const review = [
+      ['Agent loop', 'Continue on <code>tool_use</code>, stop on <code>end_turn</code>. An iteration cap is a safety net, not the main way to stop. Never look for phrases like “done” in the text.', G(5, '1.1')],
+      ['Subagents', 'They don’t see the coordinator’s conversation, so pass what they need in the prompt. They return findings, not raw documents.', G(6, '1.3')],
+      ['Hard limits', 'Rules that must always hold go in code: a hook or a prerequisite check, not a prompt.', G(7, '1.4, 1.5')],
+      ['Fixed or adaptive steps', 'Can you list the steps in advance? Then use prompt chaining. If each finding changes the next step, let the agent adapt.', G(8, '1.6')],
+      ['Tool choice', 'Claude picks tools by their descriptions. Make similar tools clearly different, or rename or split them.', G(9, '2.1')],
+      ['Tool errors', 'Set <code>isError</code>. Return a category, whether a retry can help, and a readable description.', G(9, '2.2')],
+      ['Project instructions', 'CLAUDE.md at user, project and directory level for what always applies. <code>.claude/rules/</code> with paths for some files. A skill for a task you start on demand.', G(12, '3.1–3.3')],
+      ['Plan mode', 'For large changes, several valid approaches or architecture decisions. Make small, clear changes directly.', G(14, '3.4')],
+      ['Claude Code in CI', '<code>-p</code> to run without prompts, <code>--output-format json</code> and <code>--json-schema</code> for output that a script can read.', G(15, '3.6')],
+      ['False positives', 'Say what to report and what to skip, with examples for each severity. “Be conservative” doesn’t help.', G(16, '4.1')],
+      ['Missing data', 'Make a field nullable if the source may not have it. A required field invites an invented value.', G(17, '4.3')],
+      ['Validation errors', 'Retry with the document, the failed output and the exact error. A retry can’t find information that isn’t in the source.', G(18, '4.4')],
+      ['Batch or real time', 'Is anyone waiting? If not, batch: 50% cheaper, up to 24 hours, <code>custom_id</code> to match results. No multi-turn tool use within a request.', G(19, '4.5')],
+      ['Escalation', 'When the customer asks for a person, the policy has a gap, or there is no progress. Not on tone or the model’s own confidence.', G(21, '5.2')],
+      ['Failing subagents', 'Report what failed, what was tried, partial results and alternatives. Don’t hide the error, and don’t stop everything for one failure.', G(22, '5.3')],
+      ['Measuring accuracy', 'Check by document type and field, because a good average hides weak spots. Sample high-confidence results too.', G(23, '5.5')],
+      ['Sources', 'Keep each claim with its source and date through every step. Report conflicts instead of picking one.', G(24, '5.6')]];
 
     const lib = [
       [G(1, 'Exam guide v1.2'), '<strong>Scope</strong>', 'The official guide. Check the certification page for a newer version.'],
@@ -858,6 +932,7 @@ uv run scenarios/scenario_1_customer_support/simulation.py  # an offline scenari
       [L('pre', 'cca-f/guide.md', 'preporato guide'), 'Second source', 'Shorter single-file guide. Also covers the other four Claude exams.'],
       [L('ilouh', 'README.md', 'ilouhmam2'), 'Quick read', 'One page of wrong-answer patterns. Read it before your first mock.'],
       [X('https://www.linkedin.com/posts/purcellmatthew_ccar-f-exam-quick-reference-ugcPost-7491711563893039104-Q1VM', 'Matthew Purcell’s quick reference (PDF)'), 'Last-day review', '3 pages of facts to memorize.'],
+      [X('https://amey-thakur.github.io/CLAUDE-CERTIFICATIONS/', 'Amey Thakur’s guide'), 'Rules and drills', 'Clear pages on ' + X('https://amey-thakur.github.io/CLAUDE-CERTIFICATIONS/guide/policies.html', 'the exam policies') + ' and ' + X('https://amey-thakur.github.io/CLAUDE-CERTIFICATIONS/guide/confusions.html', 'easily confused topics') + ' for all five Claude exams. Its page for this exam doesn’t follow guide v1.2 yet, so check the scope here.'],
       [L('rpg', 'README.md', 'ccarf-rpg') + ' · ' + X('https://argami.github.io/ccarf-rpg/', 'play'), 'Optional', 'A 3D quiz game using the flashcards. Fun, not efficient.']];
 
     const $ = s => document.querySelector(s);
@@ -871,7 +946,7 @@ uv run scenarios/scenario_1_customer_support/simulation.py  # an offline scenari
     $('#doms').innerHTML = doms.map(([t, g, docs, ts], i) => `<h3>${t}</h3>
 <div class="tw" tabindex="0" role="region" aria-label="Domain ${i + 1} tasks"><table><thead><tr><th>Task</th><th>The rule</th><th>Read</th><th>Code</th><th>My level</th></tr></thead><tbody>${rows(ts.map(([a, b, c, d]) => [G(TP[a.slice(0, 3)], a), b, C(c), L('dip', `domain${i + 1}/${d}`, 'folder'), `<select data-t="${a.slice(0, 3)}" aria-label="My level for ${a}">${LV.map((l, n) => `<option value="${n}">${l}</option>`).join('')}</select>`]))}</tbody></table></div>
 <p>Second explanation: ${X(`https://utkarsh1agarwal.github.io/claude-architect-exam-guide/guide/foundations/domain-${g}.html`, 'utkarsh1agarwal')} · Cheat sheet: ${L('dip', `domain${i + 1}/CHEATSHEET.md`, 'dip4k')} · Official: ${docs.map(u => X(u, u.split('/').pop().replace(/-/g, ' '))).join(', ')}</p>`).join('');
-    $('#newt').innerHTML = rows(newt); $('#driftt').innerHTML = rows(drift); $('#prac').innerHTML = rows(prac); $('#libt').innerHTML = rows(lib); $('#conft').innerHTML = rows(conf);
+    $('#newt').innerHTML = rows(newt); $('#driftt').innerHTML = rows(drift); $('#prac').innerHTML = rows(prac); $('#libt').innerHTML = rows(lib); $('#conft').innerHTML = rows(conf); $('#revt').innerHTML = rows(review);
     $('#scent').innerHTML = rows(scen.map(([n, p, d, w, f, e]) => [G(p, n), d, w, `${L('dip', `scenarios/${f}/SCENARIO_GUIDE.md`, 'guide')}, ${e}`]));
     $('#vert').innerHTML = rows(Object.values(R).map(([d, o, h]) => [`<a href="https://github.com/${o}/${d}/tree/${h}">${o}/${d}</a>`, `<code>${h}</code>`]));
     document.querySelectorAll('a[data-g]').forEach(a => a.href = V12 + '#page=' + a.dataset.g);
@@ -882,6 +957,16 @@ uv run scenarios/scenario_1_customer_support/simulation.py  # an offline scenari
     };
     withLocalGuide(file => document.querySelectorAll('a').forEach(a => { if (a.href.startsWith(V12)) a.href = file + a.hash }));
     document.querySelectorAll('a[data-r]').forEach(a => a.outerHTML = L(a.dataset.r, a.dataset.p, a.textContent));
+
+    // the menu can wrap onto more lines, so keep section headings below its real height
+    const bar = document.querySelector('.bar');
+    const fit = () => {
+      const fixed = getComputedStyle(bar).position === 'sticky';
+      document.documentElement.style.scrollPaddingTop = fixed ? `${bar.offsetHeight + 16}px` : '';
+    };
+    fit(); new ResizeObserver(fit).observe(bar);
+    // the browser may have jumped to a linked section before the tables above it were filled in
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
 
     // ---- saved progress: s-<step>: boolean, lv: {task: 0-3}, mocks: [...], miss: [...]
     const KEY = 'ccarf-roadmap'; let st = {};
@@ -904,7 +989,7 @@ uv run scenarios/scenario_1_customer_support/simulation.py  # an offline scenari
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)) } catch { $('#bk').textContent = 'This browser is not saving progress. Export it before you close the page.' } draw() };
     // [label, group, problem]. Sets in one group share questions, so only the first attempt in a group can count.
     const SETS = {
-      official: ['Official samples', 'official', 'not a full mock'], pre: ['preporato diagnostic', 'pre', 'not a full mock'], v12: ['This roadmap’s own questions', 'v12', 'not a full mock'], dip: ['dip4k set', 'dip', 'a drill, not a full mock'],
+      official: ['Official samples', 'official', 'not a full mock'], pre: ['preporato diagnostic', 'pre', 'not a full mock'], v12: ['This roadmap’s own questions', 'v12', 'not a full mock'], dip: ['dip4k set', 'dip', 'a drill, not a full mock'], amey: ['Amey Thakur questions or simulator', 'amey', 'the right answer is usually the longest, so scores run high'],
       purcell: ['Purcell 60', 'purcell'], pl: ['paullarionov main set', 'pl'], plp: ['paullarionov practical test', 'plp', 'it contains the official samples'],
       ut1: ['utkarsh1agarwal exam 1', 'ut123'], ut2: ['utkarsh1agarwal exam 2', 'ut123'], ut3: ['utkarsh1agarwal exam 3', 'ut123'], ut4: ['utkarsh1agarwal exam 4', 'ut4'], ut5: ['utkarsh1agarwal exam 5', 'ut5'], ut6: ['utkarsh1agarwal exam 6', 'ut6'], other: ['Other', '']
     };
