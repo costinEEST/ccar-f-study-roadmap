@@ -87,3 +87,7 @@ The study material belongs to its authors. Only the one-page review is adapted f
 ## How it was made
 
 The pages, questions and scripts were written with Claude Code and reviewed with Codex, against exam guide v1.2 and the public Claude documentation. If something disagrees with the official guide, trust the guide.
+
+## License
+
+[MIT](LICENSE) for the pages, questions and scripts in this repository. The one-page review is adapted from Amey Thakur's work, also under MIT: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The license doesn't cover the linked repositories, PDFs or the official exam guide, which keep their own terms.
