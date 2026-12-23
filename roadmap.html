@@ -958,16 +958,6 @@ uv run scenarios/scenario_1_customer_support/simulation.py  # an offline scenari
     withLocalGuide(file => document.querySelectorAll('a').forEach(a => { if (a.href.startsWith(V12)) a.href = file + a.hash }));
     document.querySelectorAll('a[data-r]').forEach(a => a.outerHTML = L(a.dataset.r, a.dataset.p, a.textContent));
 
-    // the menu can wrap onto more lines, so keep section headings below its real height
-    const bar = document.querySelector('.bar');
-    const fit = () => {
-      const fixed = getComputedStyle(bar).position === 'sticky';
-      document.documentElement.style.scrollPaddingTop = fixed ? `${bar.offsetHeight + 16}px` : '';
-    };
-    fit(); new ResizeObserver(fit).observe(bar);
-    // the browser may have jumped to a linked section before the tables above it were filled in
-    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
-
     // ---- saved progress: s-<step>: boolean, lv: {task: 0-3}, mocks: [...], miss: [...]
     const KEY = 'ccarf-roadmap'; let st = {};
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -1064,7 +1054,16 @@ uv run scenarios/scenario_1_customer_support/simulation.py  # an offline scenari
     addEventListener('storage', e => { if (e.key === KEY || e.key === null) { load(); draw() } });
     addEventListener('pageshow', e => { if (e.persisted) { load(); draw() } });
     $('#m-d').value = $('#e-d').value = today(); load(); draw();
-    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    // the menu can wrap onto more lines, so keep section headings below its real height.
+    // This runs last, because the step count drawn above can make the menu wrap.
+    const bar = $('.bar');
+    const fit = () => {
+      const fixed = getComputedStyle(bar).position === 'sticky';
+      document.documentElement.style.scrollPaddingTop = fixed ? `${bar.offsetHeight + 16}px` : '';
+    };
+    fit(); new ResizeObserver(fit).observe(bar);
+    // the browser may have jumped to a linked section before the tables above it were filled in
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
   </script>
 </body>
 
