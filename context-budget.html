@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Managing context and budget – CCAR-F notes</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#fbfaf7, #191817);
+      --card: light-dark(#fff, #232220);
+      --ink: light-dark(#22201d, #ece9e2);
+      --dim: light-dark(#625d55, #aba599);
+      --line: light-dark(#dedad1, #3b3935);
+      --acc: light-dark(#a8472a, #ef9a7c);
+      --warn: light-dark(#fff3dc, #3a2f18);
+      --code: light-dark(#f0ede5, #302e2b);
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.55 system-ui, sans-serif
+    }
+
+    main {
+      max-width: 60rem;
+      margin-inline: auto;
+      padding: 1.5rem 1.25rem 5rem
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      line-height: 1.2;
+      margin: .5rem 0
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      margin: 2.5rem 0 .5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line)
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      margin: 1.6rem 0 .4rem
+    }
+
+    p,
+    li {
+      max-width: 74ch
+    }
+
+    a {
+      color: var(--acc);
+      text-underline-offset: .15em
+    }
+
+    code {
+      background: var(--code);
+      padding: .08em .3em;
+      border-radius: 4px;
+      font-size: .88em;
+      overflow-wrap: anywhere
+    }
+
+    pre {
+      background: var(--code);
+      padding: .8rem 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: .88rem;
+      line-height: 1.5
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      overflow-wrap: normal;
+      font-size: 1em
+    }
+
+    .dim {
+      color: var(--dim)
+    }
+
+    .warn {
+      background: var(--warn);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: .5rem 1rem;
+      margin: 1rem 0
+    }
+
+    .tw {
+      overflow-x: auto;
+      container-type: inline-size;
+      margin: .6rem 0
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: .93rem
+    }
+
+    th,
+    td {
+      text-align: start;
+      vertical-align: top;
+      padding: .5rem .6rem;
+      border-bottom: 1px solid var(--line)
+    }
+
+    thead th {
+      color: var(--dim);
+      font-weight: 600
+    }
+
+    @container (width < 620px) {
+
+      table,
+      tbody,
+      tr,
+      th,
+      td {
+        display: block
+      }
+
+      thead {
+        display: none
+      }
+
+      tr {
+        border-bottom: 2px solid var(--line);
+        padding-block: .4rem
+      }
+
+      th,
+      td {
+        border: 0;
+        padding: .2rem 0
+      }
+
+      td:nth-child(2)::before {
+        content: var(--c2) ": ";
+        color: var(--dim)
+      }
+
+      td:nth-child(3)::before {
+        content: var(--c3) ": ";
+        color: var(--dim)
+      }
+
+      td:nth-child(4)::before {
+        content: var(--c4) ": ";
+        color: var(--dim)
+      }
+    }
+
+    details {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card);
+      padding: 0 1rem;
+      margin: .7rem 0
+    }
+
+    summary {
+      cursor: pointer;
+      padding: .8rem 0;
+      font-weight: 600
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--acc);
+      outline-offset: 2px
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <p><a href="roadmap.html#domains">← Roadmap, task 5.1</a> · <a href="message-roles.html">← Message roles</a> · <a
+        href="api-response.html">← The Messages API response</a></p>
+    <h1>Managing context and budget</h1>
+    <p>Claude knows only what is in the current request. That space, the <a
+        href="https://cc.bruniaux.com/glossary/context-window/">context window</a>, is limited, you pay for what you put
+      in it, and answers get worse when it is full of things that don't matter. So your application must choose what goes
+      in.</p>
+    <p class="dim">Notes from the "Managing context &amp; budget" lesson in the <a
+        href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt CCAR-F
+        course</a> by <a href="https://www.linkedin.com/in/reachguptakaran/">Karan Gupta</a>, checked against Anthropic's
+      docs and <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=20">exam guide v1.2</a> on 24
+      December 2026. See also <a href="#slides">where the slides simplify</a>.</p>
+
+    <div class="warn">
+      <p><strong>For the exam:</strong> study how to keep important facts, not the arithmetic.</p>
+      <ul>
+        <li><strong>In scope, task 5.1:</strong> sliding windows, what summaries lose, "lost in the middle", long tool
+          results and tool definitions (<a
+            href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=20">p.20–21</a>).</li>
+        <li><strong>Out of scope:</strong> price calculations and token counting algorithms (<a
+            href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=41">p.41</a>). Useful at work, but
+          don't memorise them.</li>
+      </ul>
+    </div>
+
+    <h2 id="tokens">Tokens: a rough estimate</h2>
+    <p>The common rule is 1 <a href="https://cc.bruniaux.com/glossary/token/">token</a> ≈ 0.75 English words, so 750 words
+      ≈ 1,000 tokens. On current models, expect more: since Claude 4.7, a newer tokenizer produces about 30% more tokens
+      for the same text. By my arithmetic, that makes 750 words ≈ 1,300 tokens, or about 0.6 words per token.</p>
+    <p>Code and other languages can differ a lot from this. When the number matters, use the free <a
+        href="https://platform.claude.com/docs/en/build-with-claude/token-counting">token counting endpoint</a> with the
+      model that you plan to use.</p>
+
+    <h2 id="window">The window holds input and output</h2>
+    <p>Everything in the request counts: system prompt, tool definitions, all messages and tool results. So does the
+      answer, including thinking. With a 4,000-token window, a 3,900-token prompt leaves 100 tokens for the answer.</p>
+    <p>That example is only for easy numbers. Most current Claude models have a window of 1 million tokens. You are more
+      likely to have a quality or cost problem first:</p>
+    <ul>
+      <li><strong>Context rot:</strong> accuracy and recall drop as the context grows, well before the limit (<a
+          href="https://platform.claude.com/docs/en/build-with-claude/context-windows">Anthropic</a>, <a
+          href="https://cc.bruniaux.com/glossary/context-rot/">glossary</a>).</li>
+      <li><strong><a href="https://cc.bruniaux.com/glossary/lostinthemiddle/">Lost in the middle</a>:</strong> details in
+        the middle of a long input are missed more often than those at the start or end. Put key findings first, under
+        clear headings.</li>
+    </ul>
+
+    <h2 id="full">What happens when the window is full</h2>
+    <p>The slides show the oldest messages falling out. That can happen in a chat app. <strong>The API doesn't do it for
+        you:</strong></p>
+    <div class="tw" tabindex="0" role="region" aria-label="What happens when the context window is full">
+      <table style="--c2:'What happens'">
+        <thead>
+          <tr>
+            <th>Where</th>
+            <th>What happens</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>API, the input is too long</th>
+            <td>The request fails with a 400 error, "prompt is too long". Nothing is dropped.</td>
+          </tr>
+          <tr>
+            <th>API, the answer reaches the limit</th>
+            <td>The answer is cut off, with <code>stop_reason: "model_context_window_exceeded"</code> (Claude 4.5 and
+              later). See <a href="api-response.html#stop">stop reasons</a>.</td>
+          </tr>
+          <tr>
+            <th>claude.ai and similar chats</th>
+            <td>The app can manage the window as "first in, first out", as on the slide.</td>
+          </tr>
+          <tr>
+            <th>Claude Code</th>
+            <td>It summarizes the conversation near the limit (<a
+                href="https://cc.bruniaux.com/glossary/autocompaction/">auto-compaction</a>). You can do it earlier with <a
+                href="https://cc.bruniaux.com/glossary/compact/"><code>/compact</code></a>.</td>
+          </tr>
+          <tr>
+            <th>Your own app</th>
+            <td>Whatever you build. If old messages disappear, your code or framework removed them.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>When a fact is no longer in the context, Claude may ask for it again, or fill the gap with a plausible guess. That is
+      the "hallucination" note on the slide.</p>
+
+    <h2 id="choose">Choosing what to keep</h2>
+    <div class="tw" tabindex="0" role="region" aria-label="Ways to manage a long conversation">
+      <table style="--c2:'Good for';--c3:'Risk'">
+        <thead>
+          <tr>
+            <th>Technique</th>
+            <th>Good for</th>
+            <th>Risk</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Sliding window: keep the last N turns, or the last N search results</th>
+            <td>Old turns that have no value now, such as finished exercises. Old search results, once their findings and
+              sources are saved in notes.</td>
+            <td>An order number from turn 2 is gone by turn 14.</td>
+          </tr>
+          <tr>
+            <th>Summary (<a href="https://platform.claude.com/docs/en/build-with-claude/compaction">compaction</a>)</th>
+            <td>Long conversations where the main story matters.</td>
+            <td>Amounts, dates and promises become vague.</td>
+          </tr>
+          <tr>
+            <th>"Case facts" block, sent every time</th>
+            <td>Exact IDs, amounts, dates and statuses. Combine it with either method above.</td>
+            <td>You must decide which facts matter, and keep them up to date.</td>
+          </tr>
+          <tr>
+            <th>Trim tool results</th>
+            <td>A lookup returns 40 fields and you need 5.</td>
+            <td>You remove a field that is needed later.</td>
+          </tr>
+          <tr>
+            <th>Load fewer tools</th>
+            <td>Many tool definitions that most requests don't use.</td>
+            <td>A needed tool isn't available, unless Claude can search for it.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Example:</strong> a support chat gets long. Summarize the older turns, but send this unchanged with each
+      request:</p>
+    <pre tabindex="0"><code>&lt;case_facts&gt;
+order: 48213
+refund requested: $129.90
+delivered: 2026-12-02, damaged
+promised to customer: reply by 2026-12-28
+&lt;/case_facts&gt;</code></pre>
+    <p>If the customer has several problems, keep a separate set of facts for each one: its order, amount and status.</p>
+    <p><strong>With several agents</strong> (task 5.1, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=21">p.21</a>): ask each one to return key facts, sources and dates, not its
+      long reasoning. The next agent then has less to read.</p>
+
+    <h2 id="cost">What it costs</h2>
+    <p>Input and output have different prices, so calculate them separately. The slide's 10,000 input and 2,000 output
+      tokens on Claude Opus 5.6, at $4 and $20 per million:</p>
+    <pre tabindex="0"><code>input    10,000 × $4  / 1,000,000 = $0.04
+output    2,000 × $20 / 1,000,000 = $0.04
+total                               $0.08</code></pre>
+    <p>The output is a sixth of the tokens and half of the cost. Prices are from the <a
+        href="https://platform.claude.com/docs/en/about-claude/pricing">pricing page</a> on 24 December 2026.</p>
+    <p><strong>Why long conversations cost more:</strong> each request sends the history again. If every turn adds 1,000
+      tokens, ten requests send 1,000 + 2,000 + … + 10,000 = 55,000 input tokens, not 10,000. <a
+        href="https://cc.bruniaux.com/glossary/prompt-caching/">Prompt caching</a> makes the repeated part cheaper, but it
+      still takes up space in the window.</p>
+
+    <h2 id="engineering">Context engineering</h2>
+    <p><a href="https://cc.bruniaux.com/glossary/context-engineering/">Context engineering</a> means choosing everything that
+      Claude sees at each step, not only the wording of the prompt. Anthropic's advice is to aim for the smallest set of
+      useful tokens that gets the result (<a
+        href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">article</a>). The four parts
+      on the slide:</p>
+    <div class="tw" tabindex="0" role="region" aria-label="Four parts of context engineering">
+      <table style="--c2:'What it does for context';--c3:'Example'">
+        <thead>
+          <tr>
+            <th>Part</th>
+            <th>What it does for context</th>
+            <th>Example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Retrieval (RAG)</th>
+            <td>Adds only the relevant passages, not all the documents.</td>
+            <td>Find the returns policy section for this product.</td>
+          </tr>
+          <tr>
+            <th>Tools</th>
+            <td>Get data when it is needed. Definitions and results use space too.</td>
+            <td><code>lookup_order</code> returns 5 fields.</td>
+          </tr>
+          <tr>
+            <th><a href="https://cc.bruniaux.com/glossary/memory/">Memory</a></th>
+            <td>Keeps notes outside the window and loads them later.</td>
+            <td>A progress file that the next session reads.</td>
+          </tr>
+          <tr>
+            <th>Agents</th>
+            <td>A subagent explores in its own window and returns a short result.</td>
+            <td>Read 30 files, return one paragraph with sources.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="slides">Where the slides simplify</h2>
+    <div class="tw" tabindex="0" role="region" aria-label="Where the slides simplify">
+      <table style="--c2:'More exactly'">
+        <thead>
+          <tr>
+            <th>On the slide</th>
+            <th>More exactly</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Older messages drop out (FIFO)</th>
+            <td>True for some chat apps. The API returns an error or cuts off the answer. A sliding window is something you
+              build.</td>
+          </tr>
+          <tr>
+            <th>Older data falls out permanently</th>
+            <td>It leaves the context, but your app can still store it and add it again.</td>
+          </tr>
+          <tr>
+            <th>1 token ≈ 0.75 words</th>
+            <td>It underestimates tokens on current models. Add about 30% to the result.</td>
+          </tr>
+          <tr>
+            <th>Cost = (input + output) × price per token</th>
+            <td>There are two prices. On Opus 5.6, output costs five times as much as input.</td>
+          </tr>
+          <tr>
+            <th>Better prompts can't fix context limits</th>
+            <td>They can't make the window larger, but a shorter, clearer prompt is part of the solution.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="check">Check yourself</h2>
+    <details>
+      <summary>An API request is larger than the context window. Which messages does Claude forget?</summary>
+      <p>None. The request fails with a 400 error. Your code must shorten the input and send it again.</p>
+    </details>
+    <details>
+      <summary>A support agent summarizes old turns. Later it says "a refund of around $100" instead of $129.90. What do you
+        change?</summary>
+      <p>Keep exact amounts, dates and IDs in a facts block outside the summary, and send it with every request.</p>
+    </details>
+    <details>
+      <summary>An agent forgets early findings, so a colleague suggests a model with a larger window. Is that enough?</summary>
+      <p>Usually not. More context also means more context rot and more cost. First remove what isn't needed, and put key
+        findings at the start.</p>
+    </details>
+    <details>
+      <summary>Does prompt caching free space in the context window?</summary>
+      <p>No. It lowers the price of repeated input. The tokens still count toward the window.</p>
+    </details>
+    <p>Next: the <a href="practice.html">v1.2 practice questions</a> include sliding windows and tool definitions.</p>
+
+    <h2 id="sources">Sources</h2>
+    <ul>
+      <li>Anthropic: <a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">context windows</a>, <a
+          href="https://platform.claude.com/docs/en/build-with-claude/token-counting">token counting</a>, <a
+          href="https://platform.claude.com/docs/en/build-with-claude/compaction">compaction</a>, <a
+          href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">context engineering for
+          agents</a></li>
+      <li>Bruniaux glossary: linked in the text. Cheat sheets: <a href="https://cc.bruniaux.com/cheatsheets/m02-context-management/">context management</a>, <a href="https://cc.bruniaux.com/cheatsheets/m04-compact-vs-clear/">compact or clear</a>, <a href="https://cc.bruniaux.com/cheatsheets/t19-context-window-200k-1m/">context window sizes</a></li>
+    </ul>
+  </main>
+  <script src="guide.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>The Agent SDK – CCAR-F notes</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#fbfaf7, #191817);
+      --card: light-dark(#fff, #232220);
+      --ink: light-dark(#22201d, #ece9e2);
+      --dim: light-dark(#625d55, #aba599);
+      --line: light-dark(#dedad1, #3b3935);
+      --acc: light-dark(#a8472a, #ef9a7c);
+      --warn: light-dark(#fff3dc, #3a2f18);
+      --code: light-dark(#f0ede5, #302e2b);
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.55 system-ui, sans-serif
+    }
+
+    main {
+      max-width: 60rem;
+      margin-inline: auto;
+      padding: 1.5rem 1.25rem 5rem
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      line-height: 1.2;
+      margin: .5rem 0
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      margin: 2.5rem 0 .5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line)
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      margin: 1.6rem 0 .4rem
+    }
+
+    p,
+    li {
+      max-width: 74ch
+    }
+
+    a {
+      color: var(--acc);
+      text-underline-offset: .15em
+    }
+
+    code {
+      background: var(--code);
+      padding: .08em .3em;
+      border-radius: 4px;
+      font-size: .88em;
+      overflow-wrap: anywhere
+    }
+
+    pre {
+      background: var(--code);
+      padding: .8rem 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: .88rem;
+      line-height: 1.5
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      overflow-wrap: normal;
+      font-size: 1em
+    }
+
+    .dim {
+      color: var(--dim)
+    }
+
+    .warn {
+      background: var(--warn);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: .5rem 1rem;
+      margin: 1rem 0
+    }
+
+    .tw {
+      overflow-x: auto;
+      container-type: inline-size;
+      margin: .6rem 0
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: .93rem
+    }
+
+    th,
+    td {
+      text-align: start;
+      vertical-align: top;
+      padding: .5rem .6rem;
+      border-bottom: 1px solid var(--line)
+    }
+
+    thead th {
+      color: var(--dim);
+      font-weight: 600
+    }
+
+    @container (width < 620px) {
+
+      table,
+      tbody,
+      tr,
+      th,
+      td {
+        display: block
+      }
+
+      thead {
+        display: none
+      }
+
+      tr {
+        border-bottom: 2px solid var(--line);
+        padding-block: .4rem
+      }
+
+      th,
+      td {
+        border: 0;
+        padding: .2rem 0
+      }
+
+      td:nth-child(2)::before {
+        content: var(--c2) ": ";
+        color: var(--dim)
+      }
+
+      td:nth-child(3)::before {
+        content: var(--c3) ": ";
+        color: var(--dim)
+      }
+
+      td:nth-child(4)::before {
+        content: var(--c4) ": ";
+        color: var(--dim)
+      }
+    }
+
+    details {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card);
+      padding: 0 1rem;
+      margin: .7rem 0
+    }
+
+    summary {
+      cursor: pointer;
+      padding: .8rem 0;
+      font-weight: 600
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--acc);
+      outline-offset: 2px
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <p><a href="roadmap.html#domains">← Roadmap, domain 1</a> · <a href="course-map.html">Course map</a> · <a
+        href="agentic-loop.html">← Agentic loops</a></p>
+    <h1>The Agent SDK</h1>
+    <p>The Claude Agent SDK is Claude Code as a library for Python and TypeScript. It runs the <a
+        href="agentic-loop.html">agentic loop</a> for you, and comes with tools that can read files, edit them and run
+      commands. You provide the task, your own tools and the limits.</p>
+    <p class="dim">Notes from the "Agent SDK" lesson in the <a
+        href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt CCAR-F
+        course</a> by <a href="https://www.linkedin.com/in/reachguptakaran/">Karan Gupta</a>, checked against the <a
+        href="https://code.claude.com/docs/en/agent-sdk/overview">Agent SDK docs</a> and <a
+        href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=39">exam guide v1.2</a> on 24 December
+      2026. See also <a href="#slides">where the slide simplifies</a>.</p>
+
+    <div class="warn">
+      <p><strong>For the exam:</strong> three of the six scenarios use the Agent SDK (<a
+          href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=3">p.3–4</a>). The guide lists agent
+        definitions, loops, <code>stop_reason</code>, hooks, starting subagents and <code>allowedTools</code> (<a
+          href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=39">p.39</a>). Know what each one is for.
+      </p>
+    </div>
+
+    <h2 id="who">Who does what</h2>
+    <div class="tw" tabindex="0" role="region" aria-label="Who does what">
+      <table style="--c2:'Loop you write';--c3:'Agent SDK'">
+        <thead>
+          <tr>
+            <th>Job</th>
+            <th>Loop you write</th>
+            <th>Agent SDK</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Call Claude, read <code>stop_reason</code>, keep the history</th>
+            <td>You</td>
+            <td>SDK</td>
+          </tr>
+          <tr>
+            <th>Choose the function for a tool call, and run it</th>
+            <td>You</td>
+            <td>SDK</td>
+          </tr>
+          <tr>
+            <th>Write your own tools</th>
+            <td>You</td>
+            <td>You</td>
+          </tr>
+          <tr>
+            <th>File, command and web tools</th>
+            <td>You</td>
+            <td>Built in</td>
+          </tr>
+          <tr>
+            <th>Shorten a long conversation</th>
+            <td>You</td>
+            <td>SDK, with <a href="context-budget.html#choose">automatic summaries</a></td>
+          </tr>
+          <tr>
+            <th>Give the task, set permissions and limits</th>
+            <td>You</td>
+            <td>You</td>
+          </tr>
+          <tr>
+            <th>Check how the run ended</th>
+            <td>You</td>
+            <td>You</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="code">A small agent with one tool</h2>
+    <pre tabindex="0"><code>import asyncio
+from typing import Any
+
+from claude_agent_sdk import (
+    ClaudeAgentOptions,
+    ResultMessage,
+    create_sdk_mcp_server,
+    query,
+    tool,
+)
+
+ORDERS = {"48213": "6 days late"}
+
+
+@tool(
+    "lookup_order", "Get the delivery status of one order by its ID", {"order_id": str}
+)
+async def lookup_order(args: dict[str, Any]) -&gt; dict[str, Any]:
+    status = ORDERS.get(args["order_id"])
+    if status is None:
+        text = "No order has this ID. Ask the customer to check it."
+        return {"content": [{"type": "text", "text": text}], "is_error": True}
+    return {"content": [{"type": "text", "text": status}]}
+
+
+options = ClaudeAgentOptions(
+    system_prompt="You help customers with their orders.",
+    mcp_servers={"shop": create_sdk_mcp_server("shop", tools=[lookup_order])},
+    tools=[],  # no built-in tools
+    allowed_tools=["mcp__shop__lookup_order"],  # approved without asking
+    setting_sources=[],  # don't load CLAUDE.md or local settings
+    max_turns=10,  # safety net
+)
+
+
+async def main() -&gt; None:
+    async for message in query(prompt="Where is order 48213?", options=options):
+        if isinstance(message, ResultMessage):
+            if message.subtype == "success" and message.stop_reason == "end_turn":
+                print(message.result)
+            else:
+                print("Not finished:", message.subtype, message.stop_reason)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())</code></pre>
+    <p class="dim">Passes Ruff and ty. I ran the tool function on its own, but not the whole agent, because that calls Claude and
+      costs money.</p>
+    <ul>
+      <li>Compare it with the <a href="agentic-loop.html#code">loop written by hand</a>: there is no <code>while</code>, no
+        message list and no <code>tool_result</code>.</li>
+      <li>Your tool becomes an MCP tool inside your app. Its full name is <code>mcp__shop__lookup_order</code>.</li>
+      <li>The error message tells Claude what to do next. If your function raises an exception instead, the loop continues,
+        and Claude sees only the raw error.</li>
+    </ul>
+
+    <h2 id="tools">Three tool settings that are easy to confuse</h2>
+    <div class="tw" tabindex="0" role="region" aria-label="Tool settings">
+      <table style="--c2:'What it does';--c3:'Example'">
+        <thead>
+          <tr>
+            <th>Setting (Python name)</th>
+            <th>What it does</th>
+            <th>Example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th><code>tools</code></th>
+            <td>Chooses which built-in tools exist for Claude. It doesn't affect your MCP tools.</td>
+            <td><code>["Read", "Grep"]</code>, or <code>[]</code> for none</td>
+          </tr>
+          <tr>
+            <th><code>allowed_tools</code></th>
+            <td>Approves these tools without asking. <strong>It doesn't block the others.</strong></td>
+            <td><code>["Read"]</code></td>
+          </tr>
+          <tr>
+            <th><code>disallowed_tools</code></th>
+            <td>Blocks. A tool name removes the whole tool; a pattern blocks only matching calls.</td>
+            <td><code>["Bash"]</code> or <code>["Bash(rm *)"]</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>A tool that isn't approved can still run in some permission modes. With <code>allowed_tools=["Read"]</code> and
+      <code>permission_mode="bypassPermissions"</code>, Claude can still use Bash. To allow only your list, choose the
+      <code>tools</code> and use <code>permission_mode="dontAsk"</code>, which denies anything that would need approval.</p>
+    <p><strong>Exam wording:</strong> the guide says that a coordinator's <code>allowedTools</code> must include
+      <code>"Task"</code> to start subagents (<a
+        href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=6">p.6</a>). Use that answer in the exam. In
+      today's SDK the tool is called <code>Agent</code>, and it doesn't ask for approval. See <a
+        href="roadmap.html#drift">other differences</a>.</p>
+
+    <h2 id="end">Check how the run ended</h2>
+    <p>The SDK ends the loop, but your app must still read the final <code>ResultMessage</code>:</p>
+    <div class="tw" tabindex="0" role="region" aria-label="Result subtypes">
+      <table style="--c2:'Meaning'">
+        <thead>
+          <tr>
+            <th><code>subtype</code></th>
+            <th>Meaning</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th><code>success</code></th>
+            <td>The loop ended. Also check <code>is_error</code> and <code>stop_reason</code>: the answer may be cut off or
+              refused.</td>
+          </tr>
+          <tr>
+            <th><code>error_max_turns</code></th>
+            <td>It reached <a href="https://cc.bruniaux.com/glossary/maxturns/"><code>max_turns</code></a>. There is no final
+              result.</td>
+          </tr>
+          <tr>
+            <th><code>error_max_budget_usd</code></th>
+            <td>It reached the spending limit. The real cost can be a little higher.</td>
+          </tr>
+          <tr>
+            <th><code>error_during_execution</code></th>
+            <td>Something failed during the run.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="which">Which one to use</h2>
+    <div class="tw" tabindex="0" role="region" aria-label="Which product to use">
+      <table style="--c2:'You get'">
+        <thead>
+          <tr>
+            <th>You want</th>
+            <th>You get</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Full control of each request</th>
+            <td><strong>Claude API</strong> with your own loop.</td>
+          </tr>
+          <tr>
+            <th>Only your own tools, without writing the loop</th>
+            <td><strong><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-runner">Tool
+                  runner</a></strong> (beta), in the normal API library. It isn't the Agent SDK.</td>
+          </tr>
+          <tr>
+            <th>An agent that works with files and commands, on your servers</th>
+            <td><strong>Agent SDK</strong>: built-in tools, permissions, hooks, sessions and subagents.</td>
+          </tr>
+          <tr>
+            <th>Anthropic to host the agent</th>
+            <td><strong>Managed Agents</strong>.</td>
+          </tr>
+          <tr>
+            <th>To work in a terminal yourself</th>
+            <td><strong>Claude Code</strong>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="slides">Where the slide simplifies</h2>
+    <div class="tw" tabindex="0" role="region" aria-label="Where the slide simplifies">
+      <table style="--c2:'More exactly'">
+        <thead>
+          <tr>
+            <th>On the slide</th>
+            <th>More exactly</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Execute tool function: you</th>
+            <td>You write the function. The SDK calls it and returns the result to Claude. Built-in tools need no code from
+              you.</td>
+          </tr>
+          <tr>
+            <th>Define tools: you</th>
+            <td>Only your own. Read, Edit, Bash and others already exist, so decide which ones to remove.</td>
+          </tr>
+          <tr>
+            <th>Check <code>stop_reason</code>: SDK</th>
+            <td>True inside the loop. At the end, you still check the result.</td>
+          </tr>
+          <tr>
+            <th>"The exact division" has seven rows</th>
+            <td>Permissions, limits and hooks are missing, and they are your job. They are also what the exam asks about.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="check">Check yourself</h2>
+    <details>
+      <summary>An agent has allowed_tools=["Read"] and permission_mode="bypassPermissions". Can it run Bash?</summary>
+      <p>Yes. <code>allowed_tools</code> only approves; it doesn't restrict. Remove Bash with
+        <code>disallowed_tools=["Bash"]</code>, or leave it out of <code>tools</code>.</p>
+    </details>
+    <details>
+      <summary>A refund above $500 must never go through automatically. Do you write that in the system prompt?</summary>
+      <p>Not only there. Block it in code, for example with a <a href="hooks.html"><code>PreToolUse</code> hook</a> (task 1.5).</p>
+    </details>
+    <details>
+      <summary>The run ends with error_max_turns. Is the task done?</summary>
+      <p>No. The safety limit stopped it. Report it and find out why it needed so many turns.</p>
+    </details>
+    <details>
+      <summary>If the SDK runs the loop, why learn how the loop works?</summary>
+      <p>To find problems: a tool that Claude never chooses, a missing result, or a run that stops too early. The exam tests
+        it too (task 1.1).</p>
+    </details>
+
+    <h2 id="sources">Sources</h2>
+    <ul>
+      <li>Anthropic: <a href="https://code.claude.com/docs/en/agent-sdk/overview">overview</a>, <a
+          href="https://code.claude.com/docs/en/agent-sdk/agent-loop">agent loop</a>, <a
+          href="https://code.claude.com/docs/en/agent-sdk/custom-tools">custom tools</a>, <a
+          href="https://code.claude.com/docs/en/agent-sdk/permissions">permissions</a>, <a
+          href="https://code.claude.com/docs/en/agent-sdk/python">Python reference</a></li>
+      <li>Bruniaux glossary: <a href="https://cc.bruniaux.com/glossary/agent-sdk/">Agent SDK</a>, <a
+          href="https://cc.bruniaux.com/glossary/maxturns/">max_turns</a></li>
+    </ul>
+  </main>
+  <script src="guide.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Escalation triggers – CCAR-F notes</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#fbfaf7, #191817);
+      --card: light-dark(#fff, #232220);
+      --ink: light-dark(#22201d, #ece9e2);
+      --dim: light-dark(#625d55, #aba599);
+      --line: light-dark(#dedad1, #3b3935);
+      --acc: light-dark(#a8472a, #ef9a7c);
+      --warn: light-dark(#fff3dc, #3a2f18);
+      --code: light-dark(#f0ede5, #302e2b);
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.55 system-ui, sans-serif
+    }
+
+    main {
+      max-width: 60rem;
+      margin-inline: auto;
+      padding: 1.5rem 1.25rem 5rem
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      line-height: 1.2;
+      margin: .5rem 0
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      margin: 2.5rem 0 .5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line)
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      margin: 1.6rem 0 .4rem
+    }
+
+    p,
+    li {
+      max-width: 74ch
+    }
+
+    a {
+      color: var(--acc);
+      text-underline-offset: .15em
+    }
+
+    code {
+      background: var(--code);
+      padding: .08em .3em;
+      border-radius: 4px;
+      font-size: .88em;
+      overflow-wrap: anywhere
+    }
+
+    pre {
+      background: var(--code);
+      padding: .8rem 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: .88rem;
+      line-height: 1.5
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      overflow-wrap: normal;
+      font-size: 1em
+    }
+
+    .dim {
+      color: var(--dim)
+    }
+
+    .warn {
+      background: var(--warn);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: .5rem 1rem;
+      margin: 1rem 0
+    }
+
+    .tw {
+      overflow-x: auto;
+      container-type: inline-size;
+      margin: .6rem 0
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: .93rem
+    }
+
+    th,
+    td {
+      text-align: start;
+      vertical-align: top;
+      padding: .5rem .6rem;
+      border-bottom: 1px solid var(--line)
+    }
+
+    thead th {
+      color: var(--dim);
+      font-weight: 600
+    }
+
+    @container (width < 620px) {
+
+      table,
+      tbody,
+      tr,
+      th,
+      td {
+        display: block
+      }
+
+      thead {
+        display: none
+      }
+
+      tr {
+        border-bottom: 2px solid var(--line);
+        padding-block: .4rem
+      }
+
+      th,
+      td {
+        border: 0;
+        padding: .2rem 0
+      }
+
+      td:nth-child(2)::before {
+        content: var(--c2) ": ";
+        color: var(--dim)
+      }
+
+      td:nth-child(3)::before {
+        content: var(--c3) ": ";
+        color: var(--dim)
+      }
+
+      td:nth-child(4)::before {
+        content: var(--c4) ": ";
+        color: var(--dim)
+      }
+    }
+
+    details {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card);
+      padding: 0 1rem;
+      margin: .7rem 0
+    }
+
+    summary {
+      cursor: pointer;
+      padding: .8rem 0;
+      font-weight: 600
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--acc);
+      outline-offset: 2px
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <p><a href="roadmap.html#domains">← Roadmap, tasks 1.4 and 5.2</a> · <a href="course-map.html">Course map</a> · <a
+        href="hooks.html">← Hooks</a></p>
+    <h1>Escalation triggers</h1>
+    <p><strong>To escalate</strong> is to pass a case to a person. An agent should do this for clear reasons that you define, not
+      because a customer sounds angry or because the agent says it is unsure.</p>
+    <p class="dim">Notes from the "Escalation Triggers" lesson in the <a
+        href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt CCAR-F
+        course</a> by <a href="https://www.linkedin.com/in/reachguptakaran/">Karan Gupta</a>, checked against <a
+        href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=21">exam guide v1.2</a> and Anthropic's docs on
+      24 December 2026. See also <a href="#slides">where the slides simplify</a>.</p>
+
+    <div class="warn">
+      <p><strong>For the exam (task 5.2, <a
+            href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=21">p.21–22</a>):</strong></p>
+      <ul>
+        <li><strong>Escalate when</strong> the customer asks for a person, the policy has a gap or an exception is needed, or the
+          agent can't make progress. <strong>The slides I have don't show the last one.</strong></li>
+        <li><strong>Don't use</strong> the customer's mood or the agent's own confidence score as the trigger.</li>
+        <li><strong>A difficult case is not enough.</strong> If the policy is clear and the agent has the tools, it should solve
+          it.</li>
+      </ul>
+    </div>
+
+    <h2 id="triggers">When to pass the case to a person</h2>
+    <div class="tw" tabindex="0" role="region" aria-label="Valid escalation triggers">
+      <table style="--c2:'Example';--c3:'What the agent does'">
+        <thead>
+          <tr>
+            <th>Trigger</th>
+            <th>Example</th>
+            <th>What the agent does</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>A clear request for a person</th>
+            <td>"I want to speak to a human."</td>
+            <td>Transfers now. It doesn't investigate first or try to change the customer's mind.</td>
+          </tr>
+          <tr>
+            <th>Policy gap or exception</th>
+            <td>The customer wants the price of another shop. The policy covers only price changes in your own shop.</td>
+            <td>Doesn't invent a rule. Passes the question on.</td>
+          </tr>
+          <tr>
+            <th>No progress</th>
+            <td>The order system is still down after a few attempts.</td>
+            <td>Stops, and says what it tried.</td>
+          </tr>
+          <tr>
+            <th>Outside its job</th>
+            <td>"Please approve this contract."</td>
+            <td>Passes it to someone who has the authority.</td>
+          </tr>
+          <tr>
+            <th>Over a business limit</th>
+            <td>A refund of $750, when the limit is $500.</td>
+            <td>Asks a person to approve it. <a href="hooks.html#sdk">Code enforces the limit</a>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="angry">The customer is angry</h2>
+    <p>Anger tells you how the customer feels, not how hard the problem is. What matters is what they ask for.</p>
+    <div class="tw" tabindex="0" role="region" aria-label="Angry customers and requests for a person">
+      <table style="--c2:'What to do'">
+        <thead>
+          <tr>
+            <th>The customer says</th>
+            <th>What to do</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>"This is terrible! I still can't log in."</th>
+            <td>Say that you understand, and offer to reset the password. The agent can solve this.</td>
+          </tr>
+          <tr>
+            <th>After that offer: "No, I'd prefer a person."</th>
+            <td>Transfer. They have repeated what they want.</td>
+          </tr>
+          <tr>
+            <th>"Get me a human, now."</th>
+            <td>Transfer immediately, even if the problem is easy.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="confidence">The agent says, "I'm 65% sure"</h2>
+    <p>That number is not a measurement. The model can be very sure and wrong, and those are the cases you most want to catch.
+      Use facts that you can check instead: the amount, the policy, or whether the tool worked.</p>
+    <p><strong>A different case, task 5.5</strong> (<a
+        href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=23">p.23</a>): when you extract data from
+      documents, confidence scores for each field <em>can</em> help to choose what a person checks. But first you must compare
+      them with correct answers, to see what a score really means.</p>
+
+    <h2 id="ask">Ask the customer, or escalate?</h2>
+    <p>Sometimes the agent only needs one more detail. If a search for "Maria Pop" finds three customers, it should ask for an
+      email address or an order number. It shouldn't choose the most likely one, and it doesn't need a person yet.</p>
+
+    <h2 id="several">One message, several problems</h2>
+    <p>"My mug arrived broken, I was charged twice, and I want to change my address." Split this into three problems, look into them
+      together with the same customer details, then send <strong>one</strong> answer (task 1.4, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=7">p.7</a>). If only one of them
+      needs a person, solve the others and pass on that one. That last step is my advice, not from the guide.</p>
+    <p>If the customer asks for a person, transfer now. Don't finish the other problems first.</p>
+
+    <h2 id="where">Where to put the rules</h2>
+    <ul>
+      <li><strong>In the system prompt:</strong> cases that need judgement, such as "Is this a policy gap?" Give clear rules
+        and a few examples.</li>
+      <li><strong>In code:</strong> limits that must always hold, such as the $500 refund.</li>
+    </ul>
+    <p>An example for the system prompt:</p>
+    <pre style="white-space: pre-wrap"><code style="white-space: inherit">Pass the case to a person when:
+- the customer clearly asks for one: do it now, without more questions
+- the policy doesn't cover the request, or the customer needs an exception
+- you can't make progress after two different attempts
+- the request is outside your job, or over your limit
+
+An angry tone or a long case is not a reason by itself.
+
+Examples
+Customer: "Third time I write! The mug arrived broken, photo attached."
+Action: say sorry, then replace it. The policy covers this.
+
+Customer: "Another shop sells it for $20 less. Will you match that?"
+Action: pass it on. The policy doesn't mention other shops.
+
+Customer: "I want to talk to a person."
+Action: pass it on now.</code></pre>
+    <p>This is also the answer to official sample question 3 (<a
+        href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=29">p.29–30</a>): the agent passes on easy cases
+      and keeps the hard ones. The best first step is clear rules with examples, not a confidence score, a mood detector or a new
+      model.</p>
+
+    <h2 id="handoff">What the person needs</h2>
+    <p>The person may not see the conversation, so send a short summary (task 1.4, <a
+        href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=7">p.7</a>):</p>
+    <pre style="white-space: pre-wrap"><code style="white-space: inherit">Customer: C-1042, identity checked
+Request: refund of $750 for order A-77
+Cause: the table arrived with a broken leg (2 photos)
+Done so far: order and delivery date checked, no refund made
+Why it needs you: the amount is over my $500 limit
+Suggestion: approve the full refund</code></pre>
+
+    <h2 id="slides">Where the slides simplify</h2>
+    <div class="tw" tabindex="0" role="region" aria-label="Where the slides simplify">
+      <table style="--c2:'More exactly'">
+        <thead>
+          <tr>
+            <th>On the slide</th>
+            <th>More exactly</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>A closed system with four walls</th>
+            <td>The guide also has "no meaningful progress". Without it, the agent could keep trying for a long time.</td>
+          </tr>
+          <tr>
+            <th>"0 results found" means a policy gap</th>
+            <td>Maybe the search failed or used the wrong words. Check that first.</td>
+          </tr>
+          <tr>
+            <th>Rules make the system predictable</th>
+            <td>A limit in code is predictable. A rule in a prompt helps a lot, but Claude can still make a mistake.</td>
+          </tr>
+          <tr>
+            <th>The agent can approve anything under $500</th>
+            <td>Exactly $500 is allowed too (the slide says ≤ $500). The other refund rules still apply.</td>
+          </tr>
+          <tr>
+            <th>Ignore if the customer is happy or angry</th>
+            <td>Ignore it for the <em>decision</em>, not for the reply. A kind answer still matters.</td>
+          </tr>
+          <tr>
+            <th>Security risk level as a threshold</th>
+            <td>Only when clear rules set the level, not when the model guesses it.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="check">Check yourself</h2>
+    <details>
+      <summary>A customer writes "I want a human". The agent can solve the problem in 10 seconds. What should it do?</summary>
+      <p>Transfer now. The request is clear.</p>
+    </details>
+    <details>
+      <summary>A calm customer asks for a refund of $750. An angry one asks for $50. The limit is $500. Which one needs a
+        person?</summary>
+      <p>The calm one, because of the amount. The agent can handle the $50 refund if the policy allows it.</p>
+    </details>
+    <details>
+      <summary>A search finds two customers with the same name. Do you escalate?</summary>
+      <p>Not yet. Ask for another detail, such as an email address.</p>
+    </details>
+    <details>
+      <summary>Why not escalate whenever confidence is below 70%?</summary>
+      <p>The model's own score is often wrong. It can be confident about a case that it doesn't understand.</p>
+    </details>
+    <p>This is the last lesson in this part of the course. A later lesson, "Escalation Patterns", covers the same task. To read
+      more now, see <a
+        href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/12-escalation-provenance-and-error-propagation.md">chapter 12 of the
+        vkorost book</a>.</p>
+
+    <h2 id="sources">Sources</h2>
+    <ul>
+      <li>Anthropic: <a
+          href="https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat">customer support
+          agent</a>, <a href="https://code.claude.com/docs/en/agent-sdk/hooks">hooks in the Agent SDK</a></li>
+      <li>Bruniaux glossary: <a href="https://cc.bruniaux.com/glossary/pretooluse/">PreToolUse</a>. It has no page about
+        escalation that I could find.</li>
+    </ul>
+  </main>
+  <script src="guide.js"></script>
+</body>
+
+</html>

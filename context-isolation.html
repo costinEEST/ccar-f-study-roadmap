@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Context isolation – CCAR-F notes</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#fbfaf7, #191817);
+      --card: light-dark(#fff, #232220);
+      --ink: light-dark(#22201d, #ece9e2);
+      --dim: light-dark(#625d55, #aba599);
+      --line: light-dark(#dedad1, #3b3935);
+      --acc: light-dark(#a8472a, #ef9a7c);
+      --warn: light-dark(#fff3dc, #3a2f18);
+      --code: light-dark(#f0ede5, #302e2b);
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.55 system-ui, sans-serif
+    }
+
+    main {
+      max-width: 60rem;
+      margin-inline: auto;
+      padding: 1.5rem 1.25rem 5rem
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      line-height: 1.2;
+      margin: .5rem 0
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      margin: 2.5rem 0 .5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line)
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      margin: 1.6rem 0 .4rem
+    }
+
+    p,
+    li {
+      max-width: 74ch
+    }
+
+    a {
+      color: var(--acc);
+      text-underline-offset: .15em
+    }
+
+    code {
+      background: var(--code);
+      padding: .08em .3em;
+      border-radius: 4px;
+      font-size: .88em;
+      overflow-wrap: anywhere
+    }
+
+    pre {
+      background: var(--code);
+      padding: .8rem 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: .88rem;
+      line-height: 1.5
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      overflow-wrap: normal;
+      font-size: 1em
+    }
+
+    .dim {
+      color: var(--dim)
+    }
+
+    .warn {
+      background: var(--warn);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: .5rem 1rem;
+      margin: 1rem 0
+    }
+
+    .tw {
+      overflow-x: auto;
+      container-type: inline-size;
+      margin: .6rem 0
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: .93rem
+    }
+
+    th,
+    td {
+      text-align: start;
+      vertical-align: top;
+      padding: .5rem .6rem;
+      border-bottom: 1px solid var(--line)
+    }
+
+    thead th {
+      color: var(--dim);
+      font-weight: 600
+    }
+
+    @container (width < 620px) {
+
+      table,
+      tbody,
+      tr,
+      th,
+      td {
+        display: block
+      }
+
+      thead {
+        display: none
+      }
+
+      tr {
+        border-bottom: 2px solid var(--line);
+        padding-block: .4rem
+      }
+
+      th,
+      td {
+        border: 0;
+        padding: .2rem 0
+      }
+
+      td:nth-child(2)::before {
+        content: var(--c2) ": ";
+        color: var(--dim)
+      }
+
+      td:nth-child(3)::before {
+        content: var(--c3) ": ";
+        color: var(--dim)
+      }
+
+      td:nth-child(4)::before {
+        content: var(--c4) ": ";
+        color: var(--dim)
+      }
+    }
+
+    details {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card);
+      padding: 0 1rem;
+      margin: .7rem 0
+    }
+
+    summary {
+      cursor: pointer;
+      padding: .8rem 0;
+      font-weight: 600
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--acc);
+      outline-offset: 2px
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <p><a href="roadmap.html#domains">← Roadmap, tasks 1.2 and 1.3</a> · <a href="course-map.html">Course map</a> · <a
+        href="hub-and-spoke.html">← Hub-and-spoke</a></p>
+    <h1>Context isolation</h1>
+    <p>Each subagent works in its own context. It doesn't see the coordinator's conversation, and the coordinator doesn't see
+      its working steps, only its final report. So the coordinator must put everything that the subagent needs in the brief.</p>
+    <p class="dim">Notes from the "Context Isolation" lesson in the <a
+        href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt CCAR-F
+        course</a> by <a href="https://www.linkedin.com/in/reachguptakaran/">Karan Gupta</a>, checked against Anthropic's
+      docs and <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=5">exam guide v1.2</a> on 24
+      December 2026. See also <a href="#slides">where the slides simplify</a>.</p>
+
+    <div class="warn">
+      <p><strong>For the exam:</strong></p>
+      <ul>
+        <li><strong>Task 1.2</strong> (<a
+            href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=5">p.5</a>): subagents don't get the
+          coordinator's conversation automatically.</li>
+        <li><strong>Task 1.3</strong> (<a
+            href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=6">p.6</a>): put the context in the prompt,
+          including the <strong>complete findings</strong> of earlier agents when the next one needs them. Know what <a
+            href="#fork-session">fork_session</a> does.</li>
+        <li><strong>Task 5.6</strong> (<a
+            href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=24">p.24</a>): keep the source and date with
+          each finding.</li>
+      </ul>
+      <p><strong>Be careful:</strong> "only what is relevant" doesn't mean "as short as possible". A brief with missing
+        findings is also a wrong answer.</p>
+    </div>
+
+    <h2 id="gets">What a subagent gets</h2>
+    <div class="tw" tabindex="0" role="region" aria-label="What a subagent gets in the Agent SDK">
+      <table style="--c2:'By default'">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>By default</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>The coordinator's conversation</th>
+            <td>No</td>
+          </tr>
+          <tr>
+            <th>The coordinator's system prompt</th>
+            <td>No, it has its own</td>
+          </tr>
+          <tr>
+            <th>Files the coordinator has read</th>
+            <td>No. Give the path or the part it needs.</td>
+          </tr>
+          <tr>
+            <th>The brief</th>
+            <td>Yes</td>
+          </tr>
+          <tr>
+            <th>Project instructions (<code>CLAUDE.md</code>)</th>
+            <td>Usually yes, when your app loads them</td>
+          </tr>
+          <tr>
+            <th>Tools</th>
+            <td>Yes: the ones in its <code>tools</code> list, or all those available to subagents if there is no list</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="dim">This is for the <a href="https://code.claude.com/docs/en/agent-sdk/subagents#what-subagents-inherit">Agent
+        SDK</a>. With the plain API, your code decides what each agent gets.</p>
+
+    <h2 id="why">Why not send everything?</h2>
+    <ul>
+      <li><strong>It costs more.</strong> Say the coordinator's conversation has 40,000 tokens. Sending it to three subagents
+        adds 120,000 input tokens. Three briefs of 500 tokens add 1,500.</li>
+      <li><strong>It distracts.</strong> Old ideas and unrelated details compete with the task. Quality can drop as the context
+        grows (<a href="https://cc.bruniaux.com/glossary/context-rot/">context rot</a>).</li>
+      <li><strong>It can influence the answer.</strong> If a reviewer reads why the author thinks the work is correct, it may
+        agree too easily.</li>
+    </ul>
+
+    <h2 id="brief">Too much, too little, enough</h2>
+    <p><strong>Example:</strong> two agents researched electric delivery vans. Now a third must write one page for the director.
+    </p>
+    <div class="tw" tabindex="0" role="region" aria-label="Three possible briefs">
+      <table style="--c2:'The writer gets';--c3:'Result'">
+        <thead>
+          <tr>
+            <th>Brief</th>
+            <th>The writer gets</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Too much</th>
+            <td>The whole conversation, every search and failed idea</td>
+            <td>Important facts are hard to find.</td>
+          </tr>
+          <tr>
+            <th>Too little</th>
+            <td>"Write a page about our research on vans."</td>
+            <td>It doesn't have the research, so it may guess or search again.</td>
+          </tr>
+          <tr>
+            <th>Enough</th>
+            <td>The goal, the reader, all the findings with sources, and the format</td>
+            <td>It can write the page and name its sources.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>A good brief for the writer:</p>
+    <pre style="white-space: pre-wrap"><code style="white-space: inherit">Goal: help the director decide if we should buy 10 electric vans in 2027.
+Write: one page. Start with the recommendation, then the reasons.
+
+Findings:
+1. Our longest route is 140 km a day.
+   Source: routes.xlsx, sheet "Daily", November 2026
+2. Model A drives 210 km in winter.
+   Source: range-test.pdf, p.4, January 2026
+3. The maker says 290 km for Model A.
+   Source: model-a-brochure.pdf, p.2, March 2026
+
+Findings 2 and 3 are different. Show both and explain why.
+Leave out: financing. Another agent has it.
+If something is missing, say so. Don't guess.</code></pre>
+    <p>Each finding keeps its source and date. If you shorten this to "the range is 210–290 km", the writer can't tell which
+      number is the winter test.</p>
+
+    <h2 id="back">Isolation works both ways</h2>
+    <p>The subagent may read 30 files, but the coordinator gets only its report. This keeps the coordinator's context small. It
+      also means that anything missing from the report is lost to the coordinator. So say in the brief what must come back:
+      findings, sources, dates and problems.</p>
+
+    <h2 id="fork">The exception: a fork</h2>
+    <p>A <strong>fork</strong> is a subagent that starts with a copy of the whole conversation. It is useful when:</p>
+    <ul>
+      <li>the task needs so much background that a brief would be very long</li>
+      <li>you want to try two approaches from the same starting point.</li>
+    </ul>
+    <p>A fork can reuse the parent's prompt cache, so it costs less than a new subagent that needs all the same context. Its
+      working steps still stay out of the main conversation.</p>
+    <h3 id="fork-session">For the exam: fork_session</h3>
+    <p>The guide uses "fork" mostly for <strong>sessions</strong> (tasks 1.3, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=6">p.6</a>, and 1.7, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=8">p.8–9</a>).
+      <code>fork_session</code> starts a new session with a copy of the history so far. The original doesn't change.</p>
+    <p><strong>Example:</strong> Claude has studied your code. Fork the session, then try one test strategy in the original and
+      another in the fork. Neither has to study the code again.</p>
+    <p>Only the conversation is copied, not the files. If both sessions edit the same folder, they change the same files (<a
+        href="https://code.claude.com/docs/en/agent-sdk/sessions#fork-to-explore-alternatives">docs</a>).</p>
+    <p><strong>Another meaning:</strong> <code>context: fork</code> in a <em>skill</em> starts a subagent that
+      <strong>doesn't</strong> see your conversation (<a
+        href="https://code.claude.com/docs/en/skills#run-skills-in-a-subagent">docs</a>). The exam guide has this in task 3.2 (<a
+        href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=13">p.13</a>).</p>
+
+    <h2 id="slides">Where the slides simplify</h2>
+    <div class="tw" tabindex="0" role="region" aria-label="Where the slides simplify">
+      <table style="--c2:'More exactly'">
+        <thead>
+          <tr>
+            <th>On the slide</th>
+            <th>More exactly</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Should subagents get the full history? No.</th>
+            <td>Right as the usual answer, and for the exam. A fork is the exception.</td>
+          </tr>
+          <tr>
+            <th>Full context: guaranteed failure</th>
+            <td>Not guaranteed. It is usually wasteful, and quality can drop.</td>
+          </tr>
+          <tr>
+            <th>Isolation reduces cost</th>
+            <td>Compared with sending everything to every agent, yes. Several agents still usually <a
+                href="multi-agent.html#when">cost more than one</a>.</td>
+          </tr>
+          <tr>
+            <th>Isolation guarantees predictable reasoning</th>
+            <td>Nothing guarantees that. Isolation removes distractions, but you still need to check the result.</td>
+          </tr>
+          <tr>
+            <th>The coordinator should know everything</th>
+            <td>It needs the goal, the plan and the reports, not every log line. Its own context can get too full as well.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="check">Check yourself</h2>
+    <details>
+      <summary>The writing agent says, "I don't have any research results." The search agent worked well. What went wrong?</summary>
+      <p>The coordinator didn't put the findings in the writer's prompt. Agents don't share memory automatically.</p>
+    </details>
+    <details>
+      <summary>The final report has no sources, but the search agent had them. How do you fix it?</summary>
+      <p>Ask each agent to return its findings with source and date, and pass them on in that form. A short summary often loses
+        them.</p>
+    </details>
+    <details>
+      <summary>Would you send the coordinator's full conversation, to be safe?</summary>
+      <p>Usually no. Send the goal, the findings that matter, the limits and the format.</p>
+    </details>
+    <details>
+      <summary>Why use a new agent to review code, instead of the one that wrote it?</summary>
+      <p>It doesn't carry the author's reasoning, so it is more likely to question the choices. Give it the code and the
+        requirements (task 3.6, <a
+          href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=15">p.15</a>).</p>
+    </details>
+
+    <p>Next: <a href="hooks.html">hooks</a>.</p>
+
+    <h2 id="sources">Sources</h2>
+    <ul>
+      <li>Anthropic: <a href="https://code.claude.com/docs/en/agent-sdk/subagents#what-subagents-inherit">what subagents
+          inherit</a>, <a href="https://code.claude.com/docs/en/sub-agents#fork-the-current-conversation">forks</a>, <a
+          href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">context engineering</a></li>
+      <li>Bruniaux glossary: <a href="https://cc.bruniaux.com/glossary/subagent/">sub-agent</a>, <a
+          href="https://cc.bruniaux.com/glossary/context-rot/">context rot</a>, <a
+          href="https://cc.bruniaux.com/glossary/context-engineering/">context engineering</a>. Cheat sheet: <a href="https://cc.bruniaux.com/cheatsheets/m03-sessions-continuite/">sessions</a></li>
+    </ul>
+  </main>
+  <script src="guide.js"></script>
+</body>
+
+</html>

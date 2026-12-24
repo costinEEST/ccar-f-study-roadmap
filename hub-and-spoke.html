@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Hub-and-spoke architecture – CCAR-F notes</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#fbfaf7, #191817);
+      --card: light-dark(#fff, #232220);
+      --ink: light-dark(#22201d, #ece9e2);
+      --dim: light-dark(#625d55, #aba599);
+      --line: light-dark(#dedad1, #3b3935);
+      --acc: light-dark(#a8472a, #ef9a7c);
+      --warn: light-dark(#fff3dc, #3a2f18);
+      --code: light-dark(#f0ede5, #302e2b);
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.55 system-ui, sans-serif
+    }
+
+    main {
+      max-width: 60rem;
+      margin-inline: auto;
+      padding: 1.5rem 1.25rem 5rem
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      line-height: 1.2;
+      margin: .5rem 0
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      margin: 2.5rem 0 .5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line)
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      margin: 1.6rem 0 .4rem
+    }
+
+    p,
+    li {
+      max-width: 74ch
+    }
+
+    a {
+      color: var(--acc);
+      text-underline-offset: .15em
+    }
+
+    code {
+      background: var(--code);
+      padding: .08em .3em;
+      border-radius: 4px;
+      font-size: .88em;
+      overflow-wrap: anywhere
+    }
+
+    pre {
+      background: var(--code);
+      padding: .8rem 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: .88rem;
+      line-height: 1.5
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      overflow-wrap: normal;
+      font-size: 1em
+    }
+
+    .dim {
+      color: var(--dim)
+    }
+
+    .warn {
+      background: var(--warn);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: .5rem 1rem;
+      margin: 1rem 0
+    }
+
+    .tw {
+      overflow-x: auto;
+      container-type: inline-size;
+      margin: .6rem 0
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: .93rem
+    }
+
+    th,
+    td {
+      text-align: start;
+      vertical-align: top;
+      padding: .5rem .6rem;
+      border-bottom: 1px solid var(--line)
+    }
+
+    thead th {
+      color: var(--dim);
+      font-weight: 600
+    }
+
+    @container (width < 620px) {
+
+      table,
+      tbody,
+      tr,
+      th,
+      td {
+        display: block
+      }
+
+      thead {
+        display: none
+      }
+
+      tr {
+        border-bottom: 2px solid var(--line);
+        padding-block: .4rem
+      }
+
+      th,
+      td {
+        border: 0;
+        padding: .2rem 0
+      }
+
+      td:nth-child(2)::before {
+        content: var(--c2) ": ";
+        color: var(--dim)
+      }
+
+      td:nth-child(3)::before {
+        content: var(--c3) ": ";
+        color: var(--dim)
+      }
+
+      td:nth-child(4)::before {
+        content: var(--c4) ": ";
+        color: var(--dim)
+      }
+    }
+
+    details {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card);
+      padding: 0 1rem;
+      margin: .7rem 0
+    }
+
+    summary {
+      cursor: pointer;
+      padding: .8rem 0;
+      font-weight: 600
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--acc);
+      outline-offset: 2px
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <p><a href="roadmap.html#domains">← Roadmap, tasks 1.2 and 1.3</a> · <a href="course-map.html">Course map</a> · <a
+        href="multi-agent.html">← Multi-agent systems</a></p>
+    <h1>Hub-and-spoke architecture</h1>
+    <p>One agent, the <strong>coordinator</strong> (hub), talks to the user and divides the work. The
+      <strong>subagents</strong> (spokes) each do one part and report back to it. They don't talk to each other.</p>
+    <p class="dim">Notes from the "Hub-and-Spoke Architecture" lesson in the <a
+        href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt CCAR-F
+        course</a> by <a href="https://www.linkedin.com/in/reachguptakaran/">Karan Gupta</a>, checked against Anthropic's
+      docs and <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=5">exam guide v1.2</a> on 24
+      December 2026. For when to use several agents at all, see <a href="multi-agent.html#when">the previous page</a>.</p>
+
+    <div class="warn">
+      <p><strong>For the exam:</strong></p>
+      <ul>
+        <li><strong>Task 1.2</strong> (<a
+            href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=5">p.5–6</a>): all communication goes
+          through the coordinator. It chooses only the subagents that the question needs.</li>
+        <li><strong>Task 1.3</strong> (<a
+            href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=6">p.6</a>): the coordinator starts
+          subagents with the <code>Task</code> tool, so <code>allowedTools</code> must include <code>"Task"</code>. Several
+          calls in one response run in parallel. Give the goal and what a good result looks like, not every step (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=7">p.7</a>).</li>
+        <li><strong>Task 5.3</strong> (<a
+            href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=22">p.22</a>): a failed subagent reports
+          what failed, what it tried, what it did find and what else could work.</li>
+      </ul>
+      <p><strong>Task or Agent?</strong> The tool is now called <code>Agent</code>. <code>Task</code> still works as another
+        name for it, and it is the name in the exam guide.</p>
+    </div>
+
+    <h2 id="roles">Who does what</h2>
+    <div class="tw" tabindex="0" role="region" aria-label="Coordinator and subagent">
+      <table style="--c2:'Coordinator';--c3:'Subagent'">
+        <thead>
+          <tr>
+            <th>&nbsp;</th>
+            <th>Coordinator</th>
+            <th>Subagent</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Gets</th>
+            <td>The user's goal: "Find out why checkout failed and write a report."</td>
+            <td>One task: "Find checkout errors in the logs, 14:00–14:20."</td>
+          </tr>
+          <tr>
+            <th>Does</th>
+            <td>Splits the work, chooses agents, checks the results.</td>
+            <td>Its own part, in its own context.</td>
+          </tr>
+          <tr>
+            <th>Tools</th>
+            <td>The tool that starts subagents, and few others.</td>
+            <td>Only what its job needs, often 4–5.</td>
+          </tr>
+          <tr>
+            <th>Returns</th>
+            <td>The final answer, to the user.</td>
+            <td>A short report, to the coordinator.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="example">Example: checkout is down</h2>
+    <ol>
+      <li><strong>Split.</strong> The coordinator needs two things first: errors in the logs, and unusual metrics.</li>
+      <li><strong>Start both together.</strong> Neither needs the other's result.</li>
+      <li><strong>Compare.</strong> The logs show database timeouts from 14:02. The metrics show that all database connections
+        were in use from 14:01. The two reports agree.</li>
+      <li><strong>Ask the next question.</strong> Now it can ask the runbook agent for something exact: "How do we fix a full
+        database connection pool?"</li>
+      <li><strong>Answer.</strong> It writes the report: the likely cause, the evidence, the fix, and what is still unknown.
+      </li>
+    </ol>
+
+    <h2 id="brief">Write a full brief</h2>
+    <p>A subagent doesn't see the coordinator's conversation. If something isn't in the brief, it doesn't know it.</p>
+    <div class="tw" tabindex="0" role="region" aria-label="Weak and good brief">
+      <table style="--c2:'Brief'">
+        <thead>
+          <tr>
+            <th>&nbsp;</th>
+            <th>Brief</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Weak</th>
+            <td>"Check the logs."</td>
+          </tr>
+          <tr>
+            <th>Good</th>
+            <td>"Checkout failed today from 14:00 to 14:20 UTC. In <code>logs/checkout/</code>, find the first error and the most
+              common one. Leave out the metrics; another agent has them. Return each finding with its file, line and time."</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The good brief says what to find and what to return. It doesn't say which commands to run, so the subagent can change its
+      method when it finds something unexpected.</p>
+
+    <h2 id="parallel">Run together, or one after another?</h2>
+    <p>Run tasks together only when neither needs the other's result. Then you wait for the slowest one, not for the sum.</p>
+    <p><strong>Example:</strong> the logs take 5 minutes and the metrics 3. One after another, that is 8 minutes. Together, it is
+      about 5. The coordinator still needs time to split the work and combine the results. You pay for the tokens of both
+      agents either way.</p>
+    <ul>
+      <li><strong>Together:</strong> the coordinator makes several <code>Agent</code> calls <strong>in one response</strong>.
+      </li>
+      <li><strong>One after another:</strong> it waits for a report, then uses it in the next brief.</li>
+    </ul>
+
+    <h2 id="errors">When a subagent fails</h2>
+    <p>The subagent first tries to fix a small problem itself, for example by trying again after a timeout. If that doesn't
+      work, it tells the coordinator enough to decide what to do next.</p>
+    <div class="tw" tabindex="0" role="region" aria-label="Reports from a subagent">
+      <table style="--c2:'What the coordinator can do'">
+        <thead>
+          <tr>
+            <th>Report</th>
+            <th>What the coordinator can do</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>"Timeout after 14:10. Tried twice. Here are the errors up to 14:10. A shorter time range may work."</th>
+            <td>Ask for the rest, or continue and say what is missing.</td>
+          </tr>
+          <tr>
+            <th>"I read all the logs. No errors."</th>
+            <td>Trust it and look somewhere else. This is a result, not a failure.</td>
+          </tr>
+          <tr>
+            <th>"Search unavailable."</th>
+            <td>Very little. The report doesn't say what happened.</td>
+          </tr>
+          <tr>
+            <th>An empty list, but really it was a timeout</th>
+            <td>It makes a wrong decision, because the failure is hidden.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Official sample question 8 asks about this (<a
+        href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=32">p.32</a>). Stopping all the work because one
+      subagent failed is also a wrong answer.</p>
+
+    <h2 id="code">In code</h2>
+    <p>This uses the <a href="agent-sdk.html">Agent SDK</a>. The three subagents can read files, but not change them.</p>
+    <pre tabindex="0"><code>import asyncio
+
+from claude_agent_sdk import AgentDefinition, ClaudeAgentOptions, ResultMessage, query
+
+REPORT = """Return: finding, evidence (file and line), time, confidence.
+If you can't finish, return: what failed, what you tried, what you did find,
+what else could work.
+"No matches" is a result, not a failure. Say which one it is."""
+
+
+def reader(description: str, job: str) -&gt; AgentDefinition:
+    return AgentDefinition(
+        description=description,
+        prompt=f"{job}\n\n{REPORT}",
+        tools=["Read", "Grep", "Glob"],  # can read, can't change anything
+    )
+
+
+AGENTS = {
+    "logs": reader("Finds errors in log files.", "You study the files in logs/."),
+    "metrics": reader("Finds unusual metrics.", "You study the files in metrics/."),
+    "runbooks": reader("Finds known fixes.", "You study the files in runbooks/."),
+}
+
+COORDINATOR = """You investigate outages. Use only the agents that the question needs.
+Start independent agents together, in one response.
+Agents can't see this conversation, so give each one the service, the time
+range, the goal and what to leave out.
+When the reports are back, look for gaps and conflicts. Ask again if needed.
+In the final report, say what is still unknown."""
+
+
+async def main() -&gt; None:
+    options = ClaudeAgentOptions(
+        system_prompt=COORDINATOR,
+        agents=AGENTS,
+        allowed_tools=["Agent", "Read", "Grep", "Glob"],  # "Task" in the exam guide
+        max_budget_usd=1.0,
+    )
+    goal = "Checkout failed today from 14:00 to 14:20 UTC. Find the cause and write a short report."
+    async for message in query(prompt=goal, options=options):
+        if isinstance(message, ResultMessage):
+            print(message.result or message.subtype)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())</code></pre>
+    <ul>
+      <li><strong><code>description</code></strong> helps the coordinator choose an agent. <strong><code>prompt</code></strong>
+        tells that agent how to work.</li>
+      <li><strong><code>tools</code></strong> limits what a subagent can use. If you leave it out, the subagent gets all the tools
+        available to subagents.</li>
+      <li><strong><code>allowed_tools</code></strong> lets those tools run without asking. It doesn't block other tools.</li>
+      <li><strong><code>max_budget_usd</code></strong> limits the total cost, including the subagents.</li>
+    </ul>
+    <p class="dim">The code passes lint and type checks, and the agent definitions load. I didn't run the full investigation,
+      because that costs money and needs real logs.</p>
+
+    <h2 id="slides">Where the slides simplify</h2>
+    <div class="tw" tabindex="0" role="region" aria-label="Where the slides simplify">
+      <table style="--c2:'More exactly'">
+        <thead>
+          <tr>
+            <th>On the slide</th>
+            <th>More exactly</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Sequential is "the old way"</th>
+            <td>It is still right when one step needs the result of another.</td>
+          </tr>
+          <tr>
+            <th>Logs, metrics and runbooks all run in parallel</th>
+            <td>Logs and metrics, yes. A runbook search is usually better once you have a likely cause.</td>
+          </tr>
+          <tr>
+            <th>A single agent is slower, because it is sequential</th>
+            <td>One agent can also call several tools in one response. For a small task, it is often faster.</td>
+          </tr>
+          <tr>
+            <th>4–5 tools per agent</th>
+            <td>A guideline, not a limit. Give an agent what its job needs.</td>
+          </tr>
+          <tr>
+            <th>Single agent: fragile. Hub-and-spoke: easier to maintain</th>
+            <td>It depends. Separate parts are easier to change, but there are more prompts and handoffs to test. If the
+              coordinator makes a bad plan, all the work suffers.</td>
+          </tr>
+          <tr>
+            <th>Subagents return a structured result</th>
+            <td>Not automatically. You ask for the format in the prompt, and the coordinator should check it.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="check">Check yourself</h2>
+    <details>
+      <summary>Three independent subagents run one after another. How do you make them run together?</summary>
+      <p>Have the coordinator make all three <code>Task</code> (now <code>Agent</code>) calls in one response.</p>
+    </details>
+    <details>
+      <summary>The coordinator never starts a subagent. Its allowedTools has only Read and Grep. What is missing?</summary>
+      <p>For the exam: <code>"Task"</code>. In new code, use <code>"Agent"</code>. Clear descriptions also help it to choose an
+        agent.</p>
+    </details>
+    <details>
+      <summary>A user asks, "What time did the outage start?" Should all three agents run?</summary>
+      <p>No. The coordinator should use only what it needs, for example the metrics agent.</p>
+    </details>
+    <details>
+      <summary>A subagent times out and returns an empty list. Why is this bad?</summary>
+      <p>The coordinator thinks that there was nothing to find. The subagent should report the timeout, what it tried and any
+        partial results.</p>
+    </details>
+    <p>Next: <a href="context-isolation.html">context isolation</a>. To read more, see <a
+        href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/02-hub-and-spoke.md">chapter 2 of the vkorost book</a>.</p>
+
+    <h2 id="sources">Sources</h2>
+    <ul>
+      <li>Anthropic: <a href="https://code.claude.com/docs/en/agent-sdk/subagents">subagents in the Agent SDK</a>, <a
+          href="https://code.claude.com/docs/en/sub-agents">subagents in Claude Code</a>, <a
+          href="https://www.anthropic.com/engineering/multi-agent-research-system">how it built its research system</a></li>
+      <li>Bruniaux glossary: <a href="https://cc.bruniaux.com/glossary/subagent/">sub-agent</a>, <a
+          href="https://cc.bruniaux.com/glossary/agent-teams/">agent teams</a> (separate sessions, a different pattern). Cheat sheet: <a href="https://cc.bruniaux.com/cheatsheets/m17-multi-agent-communication-trust/">communication and trust</a>. It is
+        about agent teams, where agents <em>can</em> message each other. In the exam's hub-and-spoke, they can't.</li>
+    </ul>
+  </main>
+  <script src="guide.js"></script>
+</body>
+
+</html>

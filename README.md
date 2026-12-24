@@ -14,6 +14,7 @@ This is an unofficial project, not affiliated with Anthropic. It contains no rea
 |---|---|
 | `roadmap.html` | The 5-week plan (about 52 hours, or a 10-day version), all 30 task statements, the six scenarios, a one-page review, and a readiness tracker |
 | `practice.html` | 26 original questions on guide topics that other practice sets may miss, with a reason for every option |
+| `course-map.html` | The Packt video course lessons matched to exam tasks, with links to 11 pages of notes |
 | `duplicates.md` | Which practice sets share questions, so that you don't count the same mock twice |
 | `scripts/setup.sh` | Downloads the study repositories and the exam guide |
 | `scripts/check_duplicates.py` | Compares the practice sets and writes `duplicates.md` |

@@ -438,7 +438,7 @@
             <th>Out of scope</th>
             <td>Fine-tuning, API auth and billing, hosting MCP servers, embeddings and vector databases, computer use,
               vision, streaming, rate limits, OAuth, cloud provider setup, benchmarks, prompt caching details, token
-              counting. <a data-g="41">Guide p.41–42</a></td>
+              counting. <a data-g="41">Guide p.41</a></td>
           </tr>
         </tbody>
       </table>
@@ -760,7 +760,7 @@ uv run scenarios/scenario_1_customer_support/simulation.py  # an offline scenari
         360 of its 460 questions come from the utkarsh1agarwal repository listed above. Install it only if you want an
         offline app.</li>
       <li><strong>certs4future and itexamspro:</strong> both sell "CCAR-F dumps". Where their questions come from wasn't checked, but real exam content is under NDA, and the guide lists invalidated results, revoked credentials and
-        exam bans as penalties for misconduct (<a data-g="37">p.37–38</a>). Skip them.</li>
+        exam bans as penalties for misconduct (<a data-g="37">p.37</a>). Skip them.</li>
     </ul>
   </main>
 
@@ -824,17 +824,17 @@ uv run scenarios/scenario_1_customer_support/simulation.py  # an offline scenari
 
     const doms = [
       ['1. Agentic architecture and orchestration (27%)', '1-agentic-architecture', [CC + 'agent-sdk/agent-loop', CC + 'agent-sdk/subagents', CC + 'agent-sdk/hooks', CC + 'agent-sdk/sessions'], [
-        ['1.1 Agentic loops', 'Continue on <code>tool_use</code>, stop on <code>end_turn</code>. Never parse text to decide; an iteration cap is only a safety net.', 1, 'ts_1_1_multi_tool_agent_loop'],
-        ['1.2 Coordinator and subagents', 'All communication goes through the coordinator. Gaps in the report usually mean the task was split too narrowly.', 2, 'ts_1_2_coordinator_subagents'],
-        ['1.3 Spawning and context', 'A subagent starts a fresh conversation, so put findings in its prompt. It still gets CLAUDE.md, tools and permissions; a fork also gets the parent’s conversation. Several Task calls in one response run in parallel.', 2, 'ts_1_3_subagent_invocation_spawning'],
-        ['1.4 Enforcement and handoff', 'If the order must hold, block it in code. A human handoff carries ID, root cause, amount and recommendation.', 3, 'ts_1_4_prerequisite_enforcement'],
-        ['1.5 Hooks', 'PreToolUse blocks or redirects a call. PostToolUse cleans up results before Claude reads them.', 3, 'ts_1_5_sdk_hooks'],
+        ['1.1 Agentic loops', 'Continue on <code>tool_use</code>, stop on <code>end_turn</code>. Never parse text to decide; an iteration cap is only a safety net. Notes: <a href="agentic-loop.html">agentic loops</a>, <a href="agent-sdk.html">Agent SDK</a>, <a href="message-roles.html">message roles</a>, <a href="api-response.html">the API response</a>, <a href="api-response.html#stop">stop reasons</a>.', 1, 'ts_1_1_multi_tool_agent_loop'],
+        ['1.2 Coordinator and subagents', 'All communication goes through the coordinator. Gaps in the report usually mean the task was split too narrowly. Notes: <a href="multi-agent.html">multi-agent systems</a>, <a href="hub-and-spoke.html">hub-and-spoke</a>.', 2, 'ts_1_2_coordinator_subagents'],
+        ['1.3 Spawning and context', 'A subagent starts a fresh conversation, so put findings in its prompt. It still gets CLAUDE.md, tools and permissions; a fork also gets the parent’s conversation. Several Task calls in one response run in parallel. Notes: <a href="hub-and-spoke.html">hub-and-spoke</a>, <a href="context-isolation.html">context isolation</a>.', 2, 'ts_1_3_subagent_invocation_spawning'],
+        ['1.4 Enforcement and handoff', 'If the order must hold, block it in code. A human handoff carries ID, root cause, amount and recommendation. Several problems in one message: split them, then give one answer. Notes: <a href="hooks.html">hooks</a>, <a href="escalation.html#handoff">handoff</a>, <a href="escalation.html#several">several problems</a>.', 3, 'ts_1_4_prerequisite_enforcement'],
+        ['1.5 Hooks', 'PreToolUse blocks or redirects a call. PostToolUse cleans up results before Claude reads them. Notes: <a href="hooks.html">hooks</a>.', 3, 'ts_1_5_sdk_hooks'],
         ['1.6 Task decomposition', 'Predictable work: a fixed chain. Open-ended work: a plan that adapts. Large reviews: per file, then across files.', 2, 'ts_1_6_task_decomposition'],
-        ['1.7 Sessions', 'Resume if context is still valid, fork to compare approaches, start fresh with a summary if tool results are stale.', 2, 'ts_1_7_session_management']]],
+        ['1.7 Sessions', 'Resume if context is still valid, fork to compare approaches, start fresh with a summary if tool results are stale. When you resume, say which files changed. Notes: <a href="context-isolation.html#fork-session">fork_session</a>.', 2, 'ts_1_7_session_management']]],
       ['2. Tool design and MCP (18%)', '2-tool-design-mcp', [PF + 'agents-and-tools/tool-use/define-tools', CC + 'mcp', CC + 'tools-reference', 'https://www.anthropic.com/engineering/writing-tools-for-agents'], [
         ['2.1 Tool interfaces', 'The description drives selection. State inputs, examples, edge cases and when to use the other tool.', 4, 'ts_2_1_tool_interface_design'],
         ['2.2 Structured errors', 'Return <code>isError</code> with category, retryable flag and message. No results is not a failure.', 12, 'ts_2_2_mcp_structured_errors'],
-        ['2.3 Distribution and tool_choice', 'Give each agent only the tools its role needs. The guide’s “4–5, not 18” is an illustration, not a limit. <code>any</code> forces some tool; a named tool forces that one.', 4, 'ts_2_3_tool_distribution_and_choice'],
+        ['2.3 Distribution and tool_choice', 'Give each agent only the tools its role needs. The guide’s “4–5, not 18” is an illustration, not a limit. <code>any</code> forces some tool; a named tool forces that one. Notes: <a href="multi-agent.html">multi-agent systems</a>, <a href="multi-agent.html#extra">one small extra tool</a>.', 4, 'ts_2_3_tool_distribution_and_choice'],
         ['2.4 MCP integration', 'Team servers in <code>.mcp.json</code> with env variables; personal ones in <code>~/.claude.json</code>. Resources expose catalogs.', 5, 'ts_2_4_mcp_server_integration'],
         ['2.5 Built-in tools', 'Grep searches content, Glob searches paths. If Edit finds no unique match, use Read then Write.', 5, 'ts_2_5_builtin_tools_usage']]],
       ['3. Claude Code configuration and workflows (20%)', '3-claude-code-workflows', [CC + 'memory', CC + 'skills', CC + 'permissions', CC + 'headless', CC + 'best-practices'], [
@@ -849,22 +849,25 @@ uv run scenarios/scenario_1_customer_support/simulation.py  # an offline scenari
         ['4.2 Few-shot examples', '2–4 examples of the ambiguous cases, with the reasoning, fix inconsistent output.', 9, 'ts_4_2_few_shot_and_multi_instance'],
         ['4.3 Structured output', 'A schema guarantees shape, not truth. Make fields nullable if the source may lack them, or Claude may invent values.', 10, 'ts_4_3_structured_output_tool_use'],
         ['4.4 Validation and retry', 'Retry with the specific error. Retrying can’t help if the information isn’t in the document.', 10, 'ts_4_4_validation_retry_feedback'],
-        ['4.5 Batches', '50% cheaper, up to 24 hours, no latency guarantee. Never for a blocking check. Resubmit failures by <code>custom_id</code>.', 8, 'ts_4_5_message_batches_api'],
+        ['4.5 Batches', '50% cheaper, up to 24 hours, no latency guarantee. Never for a blocking check. Resubmit failures by <code>custom_id</code>. Notes: <a href="batch-api.html">batches</a>.', 8, 'ts_4_5_message_batches_api'],
         ['4.6 Multi-pass review', 'A fresh instance reviews better than the author session. Per-file passes, then one integration pass.', 8, 'ts_4_6_multi_pass_review']]],
       ['5. Context management and reliability (15%)', '5-context-reliability', [PF + 'build-with-claude/context-windows', CC + 'context-window', 'https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents'], [
-        ['5.1 Preserving context', 'Keep amounts, dates and IDs in a "case facts" block outside the summary. Trim tool output. Key points first.', 11, 'ts_5_1_context_preservation'],
-        ['5.2 Escalation', 'Escalate on a direct request, a policy gap or no progress. Sentiment and self-rated confidence are poor triggers.', 12, 'ts_5_2_escalation_and_provenance'],
-        ['5.3 Error propagation', 'Recover locally first, then pass up failure type, what was tried and partial results. Don’t hide errors or abort everything.', 12, 'ts_5_3_error_propagation_coverage'],
+        ['5.1 Preserving context', 'Keep amounts, dates and IDs in a "case facts" block outside the summary. Trim tool output. Key points first. Notes: <a href="context-budget.html">context and budget</a>, <a href="message-roles.html#assistant">why you resend the history</a>.', 11, 'ts_5_1_context_preservation'],
+        ['5.2 Escalation', 'Escalate on a direct request, a policy gap or no progress. Sentiment and self-rated confidence are poor triggers. Notes: <a href="escalation.html">escalation triggers</a>.', 12, 'ts_5_2_escalation_and_provenance'],
+        ['5.3 Error propagation', 'Recover locally first, then pass up failure type, what was tried and partial results. Don’t hide errors or abort everything. Notes: <a href="hub-and-spoke.html#errors">when a subagent fails</a>.', 12, 'ts_5_3_error_propagation_coverage'],
         ['5.4 Large codebases', 'Vague answers signal degraded context. Use scratchpads, subagents, <code>/compact</code> and saved state.', 11, 'ts_5_4_scratchpads_and_human_review'],
         ['5.5 Human review', '97% overall can hide one bad document type. Check by type and field, and sample high-confidence results too.', 12, 'ts_5_5_human_review_calibration'],
         ['5.6 Provenance', 'Keep each claim tied to its source and date. Report conflicting figures with attribution; don’t pick one.', 12, 'ts_5_6_provenance_and_uncertainty']]]];
+
+    // Bruniaux cheat sheets for each domain
+    const CARDS = [[['m16-multi-agent-topologie', 'agent topologies'], ['m17-multi-agent-communication-trust', 'communication and trust'], ['m11-hooks-evenements-systeme', 'hook events'], ['m03-sessions-continuite', 'sessions']], [['t11-search-tools-decision', 'search tools'], ['t12-mcp-servers-overview', 'MCP servers']], [['t05-hierarchie-configuration', 'configuration levels'], ['c06-configuration-decision-guide', 'where to configure'], ['c04-commands-skills-plugins-agents', 'skills, plugins and agents'], ['m10-skills', 'skills'], ['m05-plan-mode', 'plan mode'], ['m15-tdd-bdd-sdd', 'tests first'], ['t02-mode-non-interactif', 'non-interactive mode']], [], [['m02-context-management', 'context management'], ['m04-compact-vs-clear', 'compact or clear']]];
 
     const newt = [
       ['Choosing CLAUDE.md, permission rules or hooks (3.1)', 'Preference: CLAUDE.md. Prohibition: a deny rule in settings. Action that must run every time: a hook. Rules are checked deny, then ask, then allow; the first match wins.', `${C(6)}, ${C(3)}, ${X(CC + 'permissions', 'docs')}`],
       ['<code>--max-turns</code>, <code>--max-budget-usd</code> (3.6)', 'Both cap a non-interactive (<code>-p</code>) run. The budget uses an estimate and spend can go past it, so leave headroom.', `${C(8)}, ${X(CC + 'cli-reference', 'docs')}`],
       ['<code>--system-prompt</code>, <code>--append-system-prompt</code> (3.6)', 'The first replaces the default prompt; the second adds to it.', `${C(8)}, ${X(CC + 'cli-reference', 'docs')}`],
       ['<code>REVIEW.md</code> (3.6)', 'Instructions for code review only: what to flag and skip. The managed Code Review reads it from the base or default branch, never from the PR’s own changes. Skipping paths, lowering severity and capping minor comments need the root file on a protected default branch.', `${C(8)}, ${X(CC + 'code-review-customize', 'docs')}`],
-      ['Sliding windows and tool definition size (5.1)', 'A sliding window drops the oldest turns, so pin key facts first. Tool definitions sent with a request use context even if no tool is called. Load fewer, or defer them with tool search.', `${C(11)} (tool definitions), ${X(PF + 'build-with-claude/context-windows', 'docs')}, ${X(PF + 'agents-and-tools/tool-use/tool-search-tool', 'tool search')}`]];
+      ['Sliding windows and tool definition size (5.1)', 'A sliding window drops the oldest turns or search results, so save key facts first (<a href="context-budget.html#choose">notes</a>). Tool definitions sent with a request use context even if no tool is called. Load fewer, or defer them with tool search.', `${C(11)} (tool definitions), ${X(PF + 'build-with-claude/context-windows', 'docs')}, ${X(PF + 'agents-and-tools/tool-use/tool-search-tool', 'tool search')}`]];
 
     const scen = [
       ['1. Customer support agent', 3, '1, 2, 5', 'Prerequisite checks before refunds; hook or prompt; when to escalate; what a handoff contains; keeping case facts', 'scenario_1_customer_support', `${G(25, 'exercise 1')}`],
@@ -881,6 +884,7 @@ uv run scenarios/scenario_1_customer_support/simulation.py  # an offline scenari
       ['Field-level scores in extraction, to choose what people check', 'Yes, once calibrated', 'Set thresholds on labeled data, by field and document type. Keep sampling high-confidence results to catch new errors.', G(23, '5.5, p.23')]];
 
     const drift = [
+      ['Grep and Glob', 'Built-in tools for searching content and finding files', `Still the exam answer. But on macOS, Linux and WSL, Claude Code leaves them out by default and searches with <code>grep</code> and <code>find</code> in Bash. Name them in <code>--allowedTools</code>, or in a subagent that has no Bash, to get them back. ${X(CC + 'tools-reference', 'Docs')}`],
       ['Subagent context', 'Subagents don’t inherit the coordinator’s context', `True of the conversation history. They still get CLAUDE.md, tool definitions, permission rules and thinking settings. A fork inherits the conversation too. ${X(CC + 'agent-sdk/subagents', 'Docs')}`],
       ['Tool definitions', 'They take up context', `On the API, yes, for every tool you send. Claude Code defers MCP tools by default: only names and server instructions load at the start. ${X(CC + 'mcp', 'Docs')}`],
       ['Tools per agent', 'Contrasts 4–5 with 18', `Selection gets worse beyond about 30–50 loaded tools; tool search helps from about 10. The principle is the same: load only what is relevant. ${X(PF + 'agents-and-tools/tool-use/tool-search-tool', 'Docs')}`],
@@ -889,7 +893,7 @@ uv run scenarios/scenario_1_customer_support/simulation.py  # an offline scenari
       ['Slash commands', '<code>.claude/commands/</code>', `Merged into skills. Old command files still work. ${X(CC + 'skills', 'Docs')}`],
       ['Path-scoped rules', 'Load when editing matching files', `Load on Read, Write or Edit of a matching file. ${X(CC + 'memory', 'Docs')}`],
       ['<code>@import</code> depth', 'Not stated. The quick-reference PDF says 5', `Four hops at most. ${X(CC + 'memory', 'Docs')}`],
-      ['<code>stop_reason</code>', '<code>tool_use</code>, <code>end_turn</code>', `Also <code>max_tokens</code>, <code>stop_sequence</code>, <code>pause_turn</code>, <code>refusal</code>, <code>model_context_window_exceeded</code> and others. ${X(PF + 'build-with-claude/handling-stop-reasons', 'Docs')}`],
+      ['<code>stop_reason</code>', '<code>tool_use</code>, <code>end_turn</code>', `Also <code>max_tokens</code>, <code>stop_sequence</code>, <code>pause_turn</code>, <code>refusal</code>, <code>model_context_window_exceeded</code> and others. <a href="api-response.html#stop">What to do for each</a>. ${X(PF + 'build-with-claude/handling-stop-reasons', 'Docs')}`],
       ['Structured output', 'Tool use with a JSON schema is the most reliable way', `There is also a native option, <code>output_config.format</code>, plus <code>strict: true</code> on tools. ${X(PF + 'build-with-claude/structured-outputs', 'Docs')}`],
       ['Batches and tools', 'No multi-turn tool calling within one request', `Tool use can be batched, but your code can’t run a tool in the middle of a request. ${X(PF + 'build-with-claude/batch-processing', 'Docs')}`]];
 
@@ -931,6 +935,9 @@ uv run scenarios/scenario_1_customer_support/simulation.py  # an offline scenari
       [L('pl', 'guide_en.md', 'paullarionov guide'), 'Second source', 'Study guide in 18 languages, with Anki decks. It lists scenarios 7 and 8, which are not in the official guide.'],
       [L('pre', 'cca-f/guide.md', 'preporato guide'), 'Second source', 'Shorter single-file guide. Also covers the other four Claude exams.'],
       [L('ilouh', 'README.md', 'ilouhmam2'), 'Quick read', 'One page of wrong-answer patterns. Read it before your first mock.'],
+      [X('https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160', 'Packt video course'), 'Video course', `By ${X('https://www.linkedin.com/in/reachguptakaran/', 'Karan Gupta')}. <a href="course-map.html">All 46 lessons matched to exam tasks</a>. My notes so far, checked against the docs: <a href="message-roles.html">message roles</a>, <a href="api-response.html">the Messages API response</a>, <a href="api-response.html#stop">stop reasons</a>, <a href="context-budget.html">context and budget</a>, <a href="batch-api.html">batches</a>, <a href="agentic-loop.html">agentic loops</a>, <a href="agent-sdk.html">Agent SDK</a>, <a href="multi-agent.html">multi-agent systems</a>, <a href="hub-and-spoke.html">hub-and-spoke</a>, <a href="context-isolation.html">context isolation</a>, <a href="hooks.html">hooks</a>, <a href="escalation.html">escalation triggers</a>.`],
+      [X('https://cc.bruniaux.com/glossary', 'Bruniaux glossary'), 'Quick lookup', `Short definitions of Claude Code and API terms, also on ${X('https://cc.bruniaux.com/guide/glossary/', 'one page')}. Confirm details in the official docs.`],
+      [X('https://cc.bruniaux.com/cheatsheets/#catalogue', 'Bruniaux cheat sheets'), 'Quick review', '58 one-page cards on Claude Code. They aren’t written for this exam, so follow the guide where they differ. The useful ones are linked under each domain.'],
       [X('https://www.linkedin.com/posts/purcellmatthew_ccar-f-exam-quick-reference-ugcPost-7491711563893039104-Q1VM', 'Matthew Purcell’s quick reference (PDF)'), 'Last-day review', '3 pages of facts to memorize.'],
       [X('https://amey-thakur.github.io/CLAUDE-CERTIFICATIONS/', 'Amey Thakur’s guide'), 'Rules and drills', 'Clear pages on ' + X('https://amey-thakur.github.io/CLAUDE-CERTIFICATIONS/guide/policies.html', 'the exam policies') + ' and ' + X('https://amey-thakur.github.io/CLAUDE-CERTIFICATIONS/guide/confusions.html', 'easily confused topics') + ' for all five Claude exams. Its page for this exam doesn’t follow guide v1.2 yet, so check the scope here.'],
       [L('rpg', 'README.md', 'ccarf-rpg') + ' · ' + X('https://argami.github.io/ccarf-rpg/', 'play'), 'Optional', 'A 3D quiz game using the flashcards. Fun, not efficient.']];
@@ -945,7 +952,7 @@ uv run scenarios/scenario_1_customer_support/simulation.py  # an offline scenari
     const tasks = doms.flatMap(d => d[3].map(x => x[0]));
     $('#doms').innerHTML = doms.map(([t, g, docs, ts], i) => `<h3>${t}</h3>
 <div class="tw" tabindex="0" role="region" aria-label="Domain ${i + 1} tasks"><table><thead><tr><th>Task</th><th>The rule</th><th>Read</th><th>Code</th><th>My level</th></tr></thead><tbody>${rows(ts.map(([a, b, c, d]) => [G(TP[a.slice(0, 3)], a), b, C(c), L('dip', `domain${i + 1}/${d}`, 'folder'), `<select data-t="${a.slice(0, 3)}" aria-label="My level for ${a}">${LV.map((l, n) => `<option value="${n}">${l}</option>`).join('')}</select>`]))}</tbody></table></div>
-<p>Second explanation: ${X(`https://utkarsh1agarwal.github.io/claude-architect-exam-guide/guide/foundations/domain-${g}.html`, 'utkarsh1agarwal')} · Cheat sheet: ${L('dip', `domain${i + 1}/CHEATSHEET.md`, 'dip4k')} · Official: ${docs.map(u => X(u, u.split('/').pop().replace(/-/g, ' '))).join(', ')}</p>`).join('');
+<p>Second explanation: ${X(`https://utkarsh1agarwal.github.io/claude-architect-exam-guide/guide/foundations/domain-${g}.html`, 'utkarsh1agarwal')} · Cheat sheet: ${L('dip', `domain${i + 1}/CHEATSHEET.md`, 'dip4k')} · Official: ${docs.map(u => X(u, u.split('/').pop().replace(/-/g, ' '))).join(', ')}${CARDS[i].length ? ` · Bruniaux cards: ${CARDS[i].map(([s, t]) => X(`https://cc.bruniaux.com/cheatsheets/${s}/`, t)).join(', ')}` : ''}</p>`).join('');
     $('#newt').innerHTML = rows(newt); $('#driftt').innerHTML = rows(drift); $('#prac').innerHTML = rows(prac); $('#libt').innerHTML = rows(lib); $('#conft').innerHTML = rows(conf); $('#revt').innerHTML = rows(review);
     $('#scent').innerHTML = rows(scen.map(([n, p, d, w, f, e]) => [G(p, n), d, w, `${L('dip', `scenarios/${f}/SCENARIO_GUIDE.md`, 'guide')}, ${e}`]));
     $('#vert').innerHTML = rows(Object.values(R).map(([d, o, h]) => [`<a href="https://github.com/${o}/${d}/tree/${h}">${o}/${d}</a>`, `<code>${h}</code>`]));

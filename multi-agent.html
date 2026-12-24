@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Multi-agent systems – CCAR-F notes</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#fbfaf7, #191817);
+      --card: light-dark(#fff, #232220);
+      --ink: light-dark(#22201d, #ece9e2);
+      --dim: light-dark(#625d55, #aba599);
+      --line: light-dark(#dedad1, #3b3935);
+      --acc: light-dark(#a8472a, #ef9a7c);
+      --warn: light-dark(#fff3dc, #3a2f18);
+      --code: light-dark(#f0ede5, #302e2b);
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.55 system-ui, sans-serif
+    }
+
+    main {
+      max-width: 60rem;
+      margin-inline: auto;
+      padding: 1.5rem 1.25rem 5rem
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      line-height: 1.2;
+      margin: .5rem 0
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      margin: 2.5rem 0 .5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line)
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      margin: 1.6rem 0 .4rem
+    }
+
+    p,
+    li {
+      max-width: 74ch
+    }
+
+    a {
+      color: var(--acc);
+      text-underline-offset: .15em
+    }
+
+    code {
+      background: var(--code);
+      padding: .08em .3em;
+      border-radius: 4px;
+      font-size: .88em;
+      overflow-wrap: anywhere
+    }
+
+    pre {
+      background: var(--code);
+      padding: .8rem 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: .88rem;
+      line-height: 1.5
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      overflow-wrap: normal;
+      font-size: 1em
+    }
+
+    .dim {
+      color: var(--dim)
+    }
+
+    .warn {
+      background: var(--warn);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: .5rem 1rem;
+      margin: 1rem 0
+    }
+
+    .tw {
+      overflow-x: auto;
+      container-type: inline-size;
+      margin: .6rem 0
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: .93rem
+    }
+
+    th,
+    td {
+      text-align: start;
+      vertical-align: top;
+      padding: .5rem .6rem;
+      border-bottom: 1px solid var(--line)
+    }
+
+    thead th {
+      color: var(--dim);
+      font-weight: 600
+    }
+
+    @container (width < 620px) {
+
+      table,
+      tbody,
+      tr,
+      th,
+      td {
+        display: block
+      }
+
+      thead {
+        display: none
+      }
+
+      tr {
+        border-bottom: 2px solid var(--line);
+        padding-block: .4rem
+      }
+
+      th,
+      td {
+        border: 0;
+        padding: .2rem 0
+      }
+
+      td:nth-child(2)::before {
+        content: var(--c2) ": ";
+        color: var(--dim)
+      }
+
+      td:nth-child(3)::before {
+        content: var(--c3) ": ";
+        color: var(--dim)
+      }
+
+      td:nth-child(4)::before {
+        content: var(--c4) ": ";
+        color: var(--dim)
+      }
+    }
+
+    details {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card);
+      padding: 0 1rem;
+      margin: .7rem 0
+    }
+
+    summary {
+      cursor: pointer;
+      padding: .8rem 0;
+      font-weight: 600
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--acc);
+      outline-offset: 2px
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <p><a href="roadmap.html#domains">← Roadmap, tasks 1.2 and 2.3</a> · <a href="course-map.html">Course map</a> · <a
+        href="agent-sdk.html">← Agent SDK</a></p>
+    <h1>Multi-agent systems</h1>
+    <p>One agent with too many tools, topics and roles can get confused. You can split the work: a <strong>coordinator</strong>
+      gives tasks to <strong>subagents</strong>, and each has its own instructions, tools and context. This helps with some
+      problems, but it costs more, so try simpler fixes first.</p>
+    <p class="dim">Notes from the "Multi-Agent Systems" lesson in the <a
+        href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt CCAR-F
+        course</a> by <a href="https://www.linkedin.com/in/reachguptakaran/">Karan Gupta</a>, checked against Anthropic's
+      docs and <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=5">exam guide v1.2</a> on 24
+      December 2026. See also <a href="#slides">where the slides simplify</a>.</p>
+
+    <div class="warn">
+      <p><strong>For the exam:</strong></p>
+      <ul>
+        <li><strong>Task 1.2</strong> (<a
+            href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=5">p.5–6</a>): the coordinator splits the
+          work, chooses the subagents, handles errors and combines the results. All communication goes through it.</li>
+        <li><strong>Task 2.3</strong> (<a
+            href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=10">p.10</a>): give each agent only the
+          tools for its role. The guide's example is 4–5 tools instead of 18. One small extra tool can be right: see <a
+            href="#extra">the exception</a>.</li>
+      </ul>
+    </div>
+
+    <h2 id="problems">Three problems with one large agent</h2>
+    <p>Fix the cause first. You may not need more agents.</p>
+    <div class="tw" tabindex="0" role="region" aria-label="Problems with one large agent">
+      <table style="--c2:'What you see';--c3:'Try first';--c4:'When to split'">
+        <thead>
+          <tr>
+            <th>Problem</th>
+            <th>What you see</th>
+            <th>Try first</th>
+            <th>When to split</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Too many tools</th>
+            <td>Wrong, unnecessary or repeated calls.</td>
+            <td>Clearer descriptions, fewer tools, or <a
+                href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool">tool search</a>.</td>
+            <td>The tools belong to clearly different areas.</td>
+          </tr>
+          <tr>
+            <th>Too much context</th>
+            <td>It misses or forgets details.</td>
+            <td><a href="context-budget.html#choose">Trim results, summarize, keep key facts</a>.</td>
+            <td>A side task reads a lot, but you need only a short answer.</td>
+          </tr>
+          <tr>
+            <th>Mixed roles</th>
+            <td>The rules for one job affect another.</td>
+            <td>Shorter, clearer instructions.</td>
+            <td>The instructions really conflict.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Example, too many tools:</strong> the note on the slide lists GitLab, Jenkins and GitHub Actions. If an agent has a
+      "run pipeline" tool for each, a request to "run the build" is unclear. First, say in each description which projects it
+      is for. If one project uses only GitHub Actions, don't load the other two.</p>
+
+    <h2 id="when">When several agents are worth it</h2>
+    <p><strong>Several agents</strong> are good for:</p>
+    <ul>
+      <li>independent parts that can run at the same time</li>
+      <li>side work that would fill the context, such as searching 50 files</li>
+      <li>separate tools or instructions that would conflict.</li>
+    </ul>
+    <p><strong>One agent</strong> is better for:</p>
+    <ul>
+      <li>steps where each one needs the details of the last</li>
+      <li>work where everyone needs the same context</li>
+      <li>small tasks and simple questions.</li>
+    </ul>
+    <p><strong>The cost:</strong> Anthropic says that several agents typically use 3–10 times more tokens than one agent for the
+      same task (<a
+        href="https://claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them">article</a>). The benefit can also
+      be large: in its own research test, a multi-agent system did 90.2% better than a single agent (<a
+        href="https://www.anthropic.com/engineering/multi-agent-research-system">article</a>). That was for broad research, so
+      don't expect the same for every task.</p>
+
+    <h2 id="split">Split by context, not by job title</h2>
+    <p>The slide shows an analyst, a writer, an email assistant and a project manager. It is tempting to make each one an agent,
+      but they work on the same material, one after another. Every handoff can lose details. Anthropic found that agents
+      split by role can spend more tokens on coordination than on the work.</p>
+    <p><strong>Ask:</strong> can this part be done with a short brief, and return a short result?</p>
+    <div class="tw" tabindex="0" role="region" aria-label="Good and bad ways to split">
+      <table style="--c2:'Split';--c3:'Why'">
+        <thead>
+          <tr>
+            <th>Task</th>
+            <th>Split</th>
+            <th>Why</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Compare three suppliers</th>
+            <td>Yes, one agent for each</td>
+            <td>Independent, and can run together.</td>
+          </tr>
+          <tr>
+            <th>Plan, write and edit one report</th>
+            <td>Usually no</td>
+            <td>Each step needs the full story.</td>
+          </tr>
+          <tr>
+            <th>Check a finished result</th>
+            <td>Yes, a separate checker</td>
+            <td>It needs the result and the rules, not the history.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="hub">Coordinator and subagents</h2>
+    <p>This is the "hub and spokes" on the slide. For "Compare three suppliers", the coordinator:</p>
+    <ol>
+      <li><strong>Splits</strong> the work, so that the parts cover everything and don't overlap.</li>
+      <li><strong>Gives each <a href="https://cc.bruniaux.com/glossary/subagent/">subagent</a> a full brief</strong>: the goal,
+        what to return, which sources to use and what to leave out. A subagent doesn't see the coordinator's conversation.
+      </li>
+      <li><strong>Collects the results</strong>, looks for gaps and asks again if something is missing.</li>
+      <li><strong>Writes the final answer.</strong></li>
+    </ol>
+    <p>It also decides <em>how many</em> subagents to use. A simple question may need none; don't always run all of them.</p>
+    <p><strong>A common exam trap:</strong> every subagent succeeds, but the report misses whole topics. The cause is usually the
+      coordinator, which split the topic too narrowly. In official sample question 7, "creative industries" became only
+      digital art, graphic design and photography (<a
+        href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=31">p.31–32</a>).</p>
+
+    <h2 id="extra">The exception: one small extra tool</h2>
+    <p>The agent that writes the report often needs to check a date or a name. If every check goes through the coordinator to the
+      search agent and back, the work gets slow.</p>
+    <ul>
+      <li><strong>Simple checks, needed often:</strong> give the writer one limited tool, such as <code>verify_fact</code>.</li>
+      <li><strong>Difficult checks:</strong> still send them through the coordinator.</li>
+      <li><strong>Don't</strong> give the writer all the search tools. It may start to do the search agent's job.</li>
+    </ul>
+    <p>This is in task 2.3 (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=11">p.11</a>) and official sample question 9 (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=33">p.33</a>).</p>
+
+    <h2 id="slides">Where the slides simplify</h2>
+    <div class="tw" tabindex="0" role="region" aria-label="Where the slides simplify">
+      <table style="--c2:'More exactly'">
+        <thead>
+          <tr>
+            <th>On the slide</th>
+            <th>More exactly</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>The winning architecture is usually several agents</th>
+            <td>Anthropic advises the simplest design that works, which is often one agent. Split for a clear reason.</td>
+          </tr>
+          <tr>
+            <th>1 agent + 20 tools = infinite paths</th>
+            <td>Not literally. More tools do make the choice harder, especially when their descriptions are similar.</td>
+          </tr>
+          <tr>
+            <th>Large agents fail because the context is too large</th>
+            <td>Quality often drops <a href="context-budget.html#window">before the limit</a>. Several agents also use more
+              tokens in total; each one just has less in its own window.</td>
+          </tr>
+          <tr>
+            <th>Monolith → microservices</th>
+            <td>Useful, with the same warning: more parts mean more coordination and more places to fail. Unlike normal
+              services, agents can also answer the same request differently each time.</td>
+          </tr>
+          <tr>
+            <th>5. Learn and get better</th>
+            <td>The model doesn't learn from your run. Your app can save notes, and load them next time.</td>
+          </tr>
+          <tr>
+            <th>Structured outputs are part of the context</th>
+            <td>They control the shape of the answer. They help when one agent passes its result to another.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="check">Check yourself</h2>
+    <details>
+      <summary>An agent with 18 tools often chooses the wrong one. What are good first steps?</summary>
+      <p>Make the descriptions clearer and remove tools that it doesn't need. If the tools belong to separate jobs, give each
+        subagent only its own 4–5.</p>
+    </details>
+    <details>
+      <summary>All subagents succeed, but the report misses half of the topic. Where do you look first?</summary>
+      <p>At how the coordinator split the topic. The subagents did what they were asked.</p>
+    </details>
+    <details>
+      <summary>Two subagents return almost the same research. What do you change?</summary>
+      <p>Give them separate subtopics or types of source, with clear limits in each brief.</p>
+    </details>
+    <details>
+      <summary>Should the search agent send its results directly to the writing agent?</summary>
+      <p>Not in this pattern. They go through the coordinator, so that you can see the flow and handle errors in one place.</p>
+    </details>
+    <p>Next: <a href="hub-and-spoke.html">hub-and-spoke architecture</a>. To read more, see <a
+        href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/02-hub-and-spoke.md">chapter 2 of the vkorost book</a>.</p>
+
+    <h2 id="sources">Sources</h2>
+    <ul>
+      <li>Anthropic: <a href="https://claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them">when to use
+          multi-agent systems</a>, <a href="https://www.anthropic.com/engineering/multi-agent-research-system">how it built its
+          research system</a>, <a href="https://code.claude.com/docs/en/agent-sdk/subagents">subagents in the Agent SDK</a>
+      </li>
+      <li>Bruniaux glossary: <a href="https://cc.bruniaux.com/glossary/subagent/">sub-agent</a>, <a
+          href="https://cc.bruniaux.com/glossary/agent/">agent</a>. Cheat sheet: <a href="https://cc.bruniaux.com/cheatsheets/m16-multi-agent-topologie/">ways to connect agents</a></li>
+    </ul>
+  </main>
+  <script src="guide.js"></script>
+</body>
+
+</html>

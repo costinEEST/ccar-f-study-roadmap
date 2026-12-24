@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Message roles – CCAR-F notes</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#fbfaf7, #191817);
+      --card: light-dark(#fff, #232220);
+      --ink: light-dark(#22201d, #ece9e2);
+      --dim: light-dark(#625d55, #aba599);
+      --line: light-dark(#dedad1, #3b3935);
+      --acc: light-dark(#a8472a, #ef9a7c);
+      --warn: light-dark(#fff3dc, #3a2f18);
+      --code: light-dark(#f0ede5, #302e2b);
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.55 system-ui, sans-serif
+    }
+
+    main {
+      max-width: 60rem;
+      margin-inline: auto;
+      padding: 1.5rem 1.25rem 5rem
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      line-height: 1.2;
+      margin: .5rem 0
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      margin: 2.5rem 0 .5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line)
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      margin: 1.6rem 0 .4rem
+    }
+
+    p,
+    li {
+      max-width: 74ch
+    }
+
+    a {
+      color: var(--acc);
+      text-underline-offset: .15em
+    }
+
+    code {
+      background: var(--code);
+      padding: .08em .3em;
+      border-radius: 4px;
+      font-size: .88em;
+      overflow-wrap: anywhere
+    }
+
+    pre {
+      background: var(--code);
+      padding: .8rem 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: .88rem;
+      line-height: 1.5
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      overflow-wrap: normal;
+      font-size: 1em
+    }
+
+    .dim {
+      color: var(--dim)
+    }
+
+    .warn {
+      background: var(--warn);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: .5rem 1rem;
+      margin: 1rem 0
+    }
+
+    .tw {
+      overflow-x: auto;
+      container-type: inline-size;
+      margin: .6rem 0
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: .93rem
+    }
+
+    th,
+    td {
+      text-align: start;
+      vertical-align: top;
+      padding: .5rem .6rem;
+      border-bottom: 1px solid var(--line)
+    }
+
+    thead th {
+      color: var(--dim);
+      font-weight: 600
+    }
+
+    @container (width < 620px) {
+
+      table,
+      tbody,
+      tr,
+      th,
+      td {
+        display: block
+      }
+
+      thead {
+        display: none
+      }
+
+      tr {
+        border-bottom: 2px solid var(--line);
+        padding-block: .4rem
+      }
+
+      th,
+      td {
+        border: 0;
+        padding: .2rem 0
+      }
+
+      td:nth-child(2)::before {
+        content: var(--c2) ": ";
+        color: var(--dim)
+      }
+
+      td:nth-child(3)::before {
+        content: var(--c3) ": ";
+        color: var(--dim)
+      }
+
+      td:nth-child(4)::before {
+        content: var(--c4) ": ";
+        color: var(--dim)
+      }
+    }
+
+    details {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card);
+      padding: 0 1rem;
+      margin: .7rem 0
+    }
+
+    summary {
+      cursor: pointer;
+      padding: .8rem 0;
+      font-weight: 600
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--acc);
+      outline-offset: 2px
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <p><a href="roadmap.html#domains">← Roadmap, tasks 1.1 and 5.1</a> · <a href="api-response.html">The Messages API
+        response →</a></p>
+    <h1>Message roles: system, user, assistant</h1>
+    <p>A request to Claude has two places for text: a <code>system</code> field with your application's instructions, and a
+      <code>messages</code> array with the conversation. Each message has a <code>role</code> that tells Claude whose turn
+      it is.</p>
+    <p class="dim">Notes from the "Understanding roles" lesson in the <a
+        href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt CCAR-F
+        course</a> by <a href="https://www.linkedin.com/in/reachguptakaran/">Karan Gupta</a>, checked against Anthropic's
+      docs and <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=20">exam guide v1.2</a> on 24
+      December 2026. See also <a href="#slides">where the slides simplify</a>.</p>
+
+    <div class="warn">
+      <p><strong>For the exam:</strong> two ideas matter more than the definitions.</p>
+      <ul>
+        <li><strong>You send the full history every time.</strong> Task 5.1 says so (<a
+            href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=20">p.20</a>), and task 1.1 adds that
+          tool results go into it (<a
+            href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=5">p.5</a>).</li>
+        <li><strong>A system prompt has priority, but it doesn't enforce anything.</strong> If a step must happen, block it
+          in code. Official sample question 1 turns on this (<a
+            href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=28">p.28</a>).</li>
+      </ul>
+    </div>
+
+    <h2 id="request">One request with all three</h2>
+    <pre tabindex="0"><code>{
+  "model": "claude-opus-5-6",
+  "max_tokens": 16000,
+  "system": "You are a senior DevOps architect. Be brief.",
+  "messages": [
+    { "role": "user",      "content": "What does a pod do?" },
+    { "role": "assistant", "content": "It runs one or more containers together." },
+    { "role": "user",      "content": "And when does it restart them?" }
+  ]
+}</code></pre>
+    <p>Claude knows what "it" and "them" mean only because the first two messages are in the request.</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="The three roles compared">
+      <table style="--c2:'Comes from';--c3:'Holds';--c4:'Where it goes'">
+        <thead>
+          <tr>
+            <th>Role</th>
+            <th>Comes from</th>
+            <th>Holds</th>
+            <th>Where it goes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>System</th>
+            <td>You, the developer</td>
+            <td>Persona, rules, constraints, objectives</td>
+            <td>The top-level <code>system</code> field, outside the array</td>
+          </tr>
+          <tr>
+            <th>User</th>
+            <td>The end user, or your code</td>
+            <td>Questions, documents, images, follow-ups and <strong>tool results</strong></td>
+            <td><code>messages</code></td>
+          </tr>
+          <tr>
+            <th>Assistant</th>
+            <td>Claude</td>
+            <td>Earlier answers and <strong>tool calls</strong></td>
+            <td><code>messages</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="system">System: your standing instructions</h2>
+    <p>The system prompt applies to the whole conversation. The same question gets a different answer from "a senior DevOps
+      architect" than from a general assistant. If the system prompt and a user message conflict, the system prompt takes
+      precedence.</p>
+    <p><strong>Don't put untrusted text there.</strong> Web pages, retrieved documents and raw tool output would gain your
+      authority. Keep them in tool results, where Claude can treat them as data. Text that tries to pass as instructions is
+      called <a href="https://cc.bruniaux.com/glossary/prompt-injection/">prompt injection</a>.</p>
+
+    <h3 id="enforce">Priority is not enforcement</h3>
+    <p>In sample question 1, an agent skips customer verification in 12% of cases. Stating the rule more firmly in the system
+      prompt is a wrong answer. The right one is a check in code that blocks the refund until the customer is verified. In
+      Claude Code or the Agent SDK, a <a href="https://cc.bruniaux.com/glossary/pretooluse/">PreToolUse hook</a> can do this.
+    </p>
+    <ul>
+      <li><strong>System prompt:</strong> tone, criteria, preferences, when to escalate.</li>
+      <li><strong>Code, hooks or permissions:</strong> money, identity, and anything described as "must" or "never".</li>
+    </ul>
+
+    <h2 id="user">User: requests and tool results</h2>
+    <p>A user message can be a plain string or a list of blocks, such as text, images and documents. In an agent loop, most
+      user messages aren't typed by a person. Your code writes them to return tool results:</p>
+    <pre tabindex="0"><code>[
+  { "role": "user", "content": "Where is order 81?" },
+
+  { "role": "assistant", "content": [
+    { "type": "tool_use", "id": "toolu_1", "name": "lookup_order", "input": { "order_id": "81" } } ] },
+
+  { "role": "user", "content": [
+    { "type": "tool_result", "tool_use_id": "toolu_1", "content": "Shipped on 22 December" } ] }
+]</code></pre>
+    <p>The <code>tool_use_id</code> links the result to the call. The <a href="api-response.html#loop">agent loop</a> adds
+      one such pair in each round.</p>
+
+    <h2 id="assistant">Assistant: what Claude said before</h2>
+    <p>The API is stateless by default: Claude remembers an earlier answer only if you send it back. After each response:</p>
+    <ol>
+      <li>Add the response's <code>content</code> as an <code>assistant</code> message, unchanged. It can hold tool calls and
+        thinking, so don't keep only the text.</li>
+      <li>Add the next <code>user</code> message.</li>
+      <li>Send the whole array again.</li>
+    </ol>
+    <p>This is memory within one conversation, not across conversations. It also grows with every turn until it fills the <a
+        href="https://cc.bruniaux.com/glossary/context-window/">context window</a>, and Claude can miss details in the middle
+      of a long input (<a href="https://cc.bruniaux.com/glossary/lostinthemiddle/">lost in the middle</a>). Task 5.1 is about
+      handling this: trim tool output, and keep exact amounts, dates and IDs outside any summary.</p>
+
+    <h2 id="slides">Where the slides simplify</h2>
+    <div class="tw" tabindex="0" role="region" aria-label="Where the slides simplify">
+      <table style="--c2:'More exactly'">
+        <thead>
+          <tr>
+            <th>On the slide</th>
+            <th>More exactly</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>System is one of three roles in the conversation</th>
+            <td>For the starting instructions, use the <code>system</code> field, as the slide's own matrix says. Newer models
+              also accept <code>"role": "system"</code> later in <code>messages</code>, to change instructions partway through.
+              It can't be the first message.</td>
+          </tr>
+          <tr>
+            <th>User is the human</th>
+            <td>Often, but tool results also use the <code>user</code> role.</td>
+          </tr>
+          <tr>
+            <th>Assistant holds Claude's previous responses</th>
+            <td>Usually. You can also write assistant messages yourself, for example as sample answers. Ending the array with
+              one, called a prefill, returns an error on Claude 4.6 and later.</td>
+          </tr>
+          <tr>
+            <th>Priority: highest, medium, lowest</th>
+            <td>The docs confirm system over user. I found no official ranking for assistant messages; treat them as history,
+              not instructions.</td>
+          </tr>
+          <tr>
+            <th>Memory</th>
+            <td>Your application keeps the history and sends it again. By default, the API doesn't store it for you.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="check">Check yourself</h2>
+    <details>
+      <summary>A chatbot forgets the customer's name between two API calls. What is the likely cause?</summary>
+      <p>The second request doesn't include the earlier messages. Send the full history.</p>
+    </details>
+    <details>
+      <summary>Which role do you use to return a tool result?</summary>
+      <p><code>user</code>, with a <code>tool_result</code> block that carries the matching <code>tool_use_id</code>.</p>
+    </details>
+    <details>
+      <summary>The system prompt says "never refund more than $500", but it sometimes happens. What do you change?</summary>
+      <p>Block refunds over $500 in code, with a hook or a check in the tool. Firmer wording only makes the mistake rarer.</p>
+    </details>
+    <details>
+      <summary>You add text from a web page to the system prompt so that Claude pays attention to it. What is the risk?</summary>
+      <p>Instructions hidden in the page get your application's authority. Pass the page as a tool result instead.</p>
+    </details>
+
+    <h2 id="sources">Sources</h2>
+    <ul>
+      <li>Anthropic: <a href="https://platform.claude.com/docs/en/build-with-claude/working-with-messages">using the Messages
+          API</a>, <a
+          href="https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages">mid-conversation
+          system messages</a>, <a
+          href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls">handling tool calls</a>, <a
+          href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks">prompt
+          injection</a></li>
+      <li>Bruniaux glossary: linked in the text. It has no entries for "system prompt" or "role".</li>
+    </ul>
+  </main>
+  <script src="guide.js"></script>
+</body>
+
+</html>

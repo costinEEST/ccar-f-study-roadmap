@@ -184,7 +184,7 @@
     };
     withLocalGuide(file => { G12 = file });
     const CC = 'https://code.claude.com/docs/en/', PF = 'https://platform.claude.com/docs/en/';
-    const PAGE = { '3.1': 12, '3.6': 15, '5.1': 20 };
+    const PAGE = { 'Rules and hooks': 13, 'Turn and budget limits': 15, 'System prompt flags': 16, 'REVIEW.md': 16, 'Sliding windows': 20, 'Tool definitions': 20 };
     const DOC = { perm: [CC + 'permissions', 'Permissions'], hook: [CC + 'hooks-guide', 'Hooks guide'], mem: [CC + 'memory', 'Memory'], cli: [CC + 'cli-reference', 'CLI reference'], head: [CC + 'headless', 'Headless mode'], rev: [CC + 'code-review-customize', 'Customize Code Review'], ctx: [PF + 'build-with-claude/context-windows', 'Context windows'], edit: [PF + 'build-with-claude/context-editing', 'Context editing'], tool: [PF + 'agents-and-tools/tool-use/tool-search-tool', 'Tool search'] };
     // The first option in each list is the correct one; options are shuffled when shown.
     const Q = [
@@ -395,7 +395,7 @@
           if (tag) d.classList.add(o === 0 ? 'good' : 'bad');
           d.querySelector('label').insertAdjacentHTML('beforeend', `<span class="why"><span class="tag">${tag}</span>${q.o[o][1]}</span>`);
         });
-        $('#q' + i).insertAdjacentHTML('beforeend', `<p class="dim">Task ${q.t}, <a href="${G12}#page=${PAGE[q.t]}">guide p.${PAGE[q.t]}</a> · <a href="${DOC[q.d][0]}">${DOC[q.d][1]}</a></p>`);
+        $('#q' + i).insertAdjacentHTML('beforeend', `<p class="dim">Task ${q.t}, <a href="${G12}#page=${PAGE[q.k]}">guide p.${PAGE[q.k]}</a> · <a href="${DOC[q.d][0]}">${DOC[q.d][1]}</a></p>`);
       });
       const ok = Q.length - miss.length;
       $('#res').innerHTML = `<h2>${ok} of ${Q.length} correct in ${Math.max(1, Math.round((Date.now() - start) / 6e4))} min</h2>

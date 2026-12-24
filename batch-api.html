@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>The Message Batches API – CCAR-F notes</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#fbfaf7, #191817);
+      --card: light-dark(#fff, #232220);
+      --ink: light-dark(#22201d, #ece9e2);
+      --dim: light-dark(#625d55, #aba599);
+      --line: light-dark(#dedad1, #3b3935);
+      --acc: light-dark(#a8472a, #ef9a7c);
+      --warn: light-dark(#fff3dc, #3a2f18);
+      --code: light-dark(#f0ede5, #302e2b);
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.55 system-ui, sans-serif
+    }
+
+    main {
+      max-width: 60rem;
+      margin-inline: auto;
+      padding: 1.5rem 1.25rem 5rem
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      line-height: 1.2;
+      margin: .5rem 0
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      margin: 2.5rem 0 .5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line)
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      margin: 1.6rem 0 .4rem
+    }
+
+    p,
+    li {
+      max-width: 74ch
+    }
+
+    a {
+      color: var(--acc);
+      text-underline-offset: .15em
+    }
+
+    code {
+      background: var(--code);
+      padding: .08em .3em;
+      border-radius: 4px;
+      font-size: .88em;
+      overflow-wrap: anywhere
+    }
+
+    pre {
+      background: var(--code);
+      padding: .8rem 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: .88rem;
+      line-height: 1.5
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      overflow-wrap: normal;
+      font-size: 1em
+    }
+
+    .dim {
+      color: var(--dim)
+    }
+
+    .warn {
+      background: var(--warn);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: .5rem 1rem;
+      margin: 1rem 0
+    }
+
+    .tw {
+      overflow-x: auto;
+      container-type: inline-size;
+      margin: .6rem 0
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: .93rem
+    }
+
+    th,
+    td {
+      text-align: start;
+      vertical-align: top;
+      padding: .5rem .6rem;
+      border-bottom: 1px solid var(--line)
+    }
+
+    thead th {
+      color: var(--dim);
+      font-weight: 600
+    }
+
+    @container (width < 620px) {
+
+      table,
+      tbody,
+      tr,
+      th,
+      td {
+        display: block
+      }
+
+      thead {
+        display: none
+      }
+
+      tr {
+        border-bottom: 2px solid var(--line);
+        padding-block: .4rem
+      }
+
+      th,
+      td {
+        border: 0;
+        padding: .2rem 0
+      }
+
+      td:nth-child(2)::before {
+        content: var(--c2) ": ";
+        color: var(--dim)
+      }
+
+      td:nth-child(3)::before {
+        content: var(--c3) ": ";
+        color: var(--dim)
+      }
+
+      td:nth-child(4)::before {
+        content: var(--c4) ": ";
+        color: var(--dim)
+      }
+    }
+
+    details {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card);
+      padding: 0 1rem;
+      margin: .7rem 0
+    }
+
+    summary {
+      cursor: pointer;
+      padding: .8rem 0;
+      font-weight: 600
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--acc);
+      outline-offset: 2px
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <p><a href="roadmap.html#domains">← Roadmap, task 4.5</a> · <a href="course-map.html">Course map</a> · <a
+        href="context-budget.html">← Context and budget</a></p>
+    <h1>The Message Batches API</h1>
+    <p>Send many independent requests together, continue with other work, and collect the answers later. You pay half the
+      normal price. In return, you don't know when the results will be ready.</p>
+    <p class="dim">Notes from the "Understanding the Batch API" lesson in the <a
+        href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt CCAR-F
+        course</a> by <a href="https://www.linkedin.com/in/reachguptakaran/">Karan Gupta</a>, checked against <a
+        href="https://platform.claude.com/docs/en/build-with-claude/batch-processing">Anthropic's docs</a> and <a
+        href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=19">exam guide v1.2</a> on 24 December
+      2026. See also <a href="#slides">where the slides simplify</a>.</p>
+
+    <div class="warn">
+      <p><strong>For the exam (task 4.5, <a
+            href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=19">p.19</a>):</strong> the question is
+        usually "batch or real time?". Ask one thing first: <strong>is someone, or something, waiting for the
+          answer?</strong> If yes, don't use a batch.</p>
+    </div>
+
+    <h2 id="when">Batch or real time</h2>
+    <div class="tw" tabindex="0" role="region" aria-label="Batch or real time">
+      <table style="--c2:'Use';--c3:'Why'">
+        <thead>
+          <tr>
+            <th>Work</th>
+            <th>Use</th>
+            <th>Why</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Overnight report, weekly audit, nightly test generation</th>
+            <td>Batch</td>
+            <td>Nobody waits, and it costs 50% less.</td>
+          </tr>
+          <tr>
+            <th>Check that must pass before a merge</th>
+            <td>Real time</td>
+            <td>A developer is blocked until it finishes.</td>
+          </tr>
+          <tr>
+            <th>Chat with a customer</th>
+            <td>Real time</td>
+            <td>The customer waits for each answer.</td>
+          </tr>
+          <tr>
+            <th>Agent that calls your own tools many times</th>
+            <td>Real time</td>
+            <td>Each tool result needs another request. See <a href="#tools">tools</a>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Most batches finish within an hour, but that isn't a promise. The limit is 24 hours; requests that haven't started by
+      then <em>expire</em>. "It is usually fast" is a wrong answer in official sample question 11 (<a
+        href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=34">p.34</a>).</p>
+
+    <h2 id="request">What you send</h2>
+    <p>A batch is a list of up to 100,000 requests or 256 MB. Each request has two parts:</p>
+    <ul>
+      <li><code>custom_id</code>: your own unique label, such as <code>invoice-0042</code>. Results can come back in any
+        order, so this is the only safe way to match an answer to its document.</li>
+      <li><code>params</code>: the same fields as a normal request, including <code>model</code> and
+        <code>max_tokens</code>.</li>
+    </ul>
+
+    <h2 id="steps">The four steps in Python</h2>
+    <ol>
+      <li><strong>Create</strong> the batch.</li>
+      <li><strong>Save its ID.</strong> It looks like <code>msgbatch_01Hk…</code>.</li>
+      <li><strong>Check the status</strong> from time to time, until it is <code>ended</code>.</li>
+      <li><strong>Read the results</strong>, one for each request. They stay available for 29 days after you create the
+        batch.</li>
+    </ol>
+    <pre tabindex="0"><code>import time
+
+import anthropic
+from anthropic.types.messages.batch_create_params import Request
+
+client = anthropic.Anthropic()
+documents = {"doc1": "First invoice text", "doc2": "Second invoice text"}
+
+requests: list[Request] = [
+    {
+        "custom_id": doc_id,
+        "params": {
+            "model": "claude-opus-5-6",
+            "max_tokens": 2000,
+            "messages": [{"role": "user", "content": f"Summarize:\n{text}"}],
+        },
+    }
+    for doc_id, text in documents.items()
+]
+
+batch = client.messages.batches.create(requests=requests)
+print(batch.id)  # save it: you need it to get the results
+
+while client.messages.batches.retrieve(batch.id).processing_status != "ended":
+    time.sleep(60)
+
+done, failed = {}, []
+for item in client.messages.batches.results(batch.id):  # any order
+    if item.result.type == "succeeded":
+        done[item.custom_id] = item.result.message  # still check stop_reason
+    else:
+        failed.append(item.custom_id)  # fix the cause, then send only these</code></pre>
+    <p class="dim">Checked with Ruff and ty, but not run against the API. In a real app, save the ID in a database and check it
+      from a scheduled job, not from a loop that stays open for hours.</p>
+
+    <h2 id="failures">When some requests fail</h2>
+    <p><code>ended</code> means that processing is over, not that everything worked. Each request has its own result, and one
+      failure doesn't affect the others. You pay only for <code>succeeded</code>.</p>
+    <div class="tw" tabindex="0" role="region" aria-label="Batch result types">
+      <table style="--c2:'Meaning';--c3:'What to do'">
+        <thead>
+          <tr>
+            <th>Result</th>
+            <th>Meaning</th>
+            <th>What to do</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th><code>succeeded</code></th>
+            <td>You have an answer.</td>
+            <td>Still check its <a href="api-response.html#stop"><code>stop_reason</code></a>: it may be cut off.</td>
+          </tr>
+          <tr>
+            <th><code>errored</code></th>
+            <td>Invalid request, or a server error.</td>
+            <td>Invalid: fix it first. For example, split a document that is too long. Server error: send it again.</td>
+          </tr>
+          <tr>
+            <th><code>expired</code></th>
+            <td>The 24 hours ended before it started.</td>
+            <td>Send it again.</td>
+          </tr>
+          <tr>
+            <th><code>canceled</code></th>
+            <td>You cancelled the batch before it started.</td>
+            <td>Send it again only if you still need it.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Send again only the failed requests</strong>, found by <code>custom_id</code>, not the whole batch. To have
+      fewer failures, test the prompt on a small sample first. Requests are validated only during processing, so a mistake
+      repeated in 10,000 of them appears late.</p>
+
+    <h2 id="sla">How often to submit</h2>
+    <p>The guide expects you to work this out. A document can wait for the next batch, and then up to 24 hours:</p>
+    <pre
+      tabindex="0"><code>longest total time = time between batches + 24 hours</code></pre>
+    <p><strong>Example:</strong> results are due within 30 hours. With a batch every 4 hours, the longest time is 4 + 24 = 28
+      hours, so 2 hours are left to handle problems. Every 6 hours gives exactly 30, with nothing left. Once a day gives 48,
+      which is too late.</p>
+    <p>The 24 hours is when a batch stops, not a guarantee of success: a request that expires must be sent again.</p>
+
+    <h2 id="tools">Tools in a batch</h2>
+    <p>The guide says that a batch doesn't support multi-turn tool calling within one request. In practice:</p>
+    <ul>
+      <li><strong>Your own tools:</strong> you can define them, and Claude can ask for one. But the result then ends with
+        <code>stop_reason: "tool_use"</code>. Your code runs the tool and sends a new request, which in a batch can mean
+        another long wait.</li>
+      <li><strong>One tool call to get structured data</strong> is fine, because you don't need to send anything back.</li>
+      <li><strong>Anthropic's server tools</strong>, such as web search, do run inside a batch request.</li>
+    </ul>
+
+    <h2 id="slides">Where the slides simplify</h2>
+    <div class="tw" tabindex="0" role="region" aria-label="Where the slides simplify">
+      <table style="--c2:'More exactly'">
+        <thead>
+          <tr>
+            <th>On the slide</th>
+            <th>More exactly</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Status: "Completed"</th>
+            <td>The value is <code>ended</code>. Some requests may have failed, so check each result.</td>
+          </tr>
+          <tr>
+            <th>Every request works identically to a standard call</th>
+            <td>Almost. Streaming, fast mode and automatic fallback models aren't supported.</td>
+          </tr>
+          <tr>
+            <th><code>params</code> contains only <code>messages</code></th>
+            <td>It is shortened. You also need <code>model</code> and <code>max_tokens</code>. The extra quotes and
+              backslashes in the JSON are mistakes; don't copy them.</td>
+          </tr>
+          <tr>
+            <th>With the standard API, the application halts entirely</th>
+            <td>Only if you write it that way. Normal calls can run in the background too. Choose a batch for the price and
+              volume, when the results can wait.</td>
+          </tr>
+          <tr>
+            <th>The slides shown don't mention the price</th>
+            <td>The 50% discount is the main reason to use a batch, and the exam expects it.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="check">Check yourself</h2>
+    <details>
+      <summary>A manager wants to move both a pre-merge check and an overnight report to batches, to save 50%. What do you
+        recommend?</summary>
+      <p>Move only the report. The pre-merge check blocks developers, and a batch has no guaranteed finish time.</p>
+    </details>
+    <details>
+      <summary>A batch of 1,000 documents ended, and 12 failed because they were too long. What next?</summary>
+      <p>Find the 12 by <code>custom_id</code>, split them into smaller parts, and submit only those.</p>
+    </details>
+    <details>
+      <summary>Results are due within 36 hours. Is one batch every 12 hours safe?</summary>
+      <p>12 + 24 = 36, so it only just fits, with no time for a failure. Submit more often, for example every 6 hours.</p>
+    </details>
+    <details>
+      <summary>The third result in the file is for the third request that you sent. True?</summary>
+      <p>Not necessarily. The order isn't guaranteed. Use <code>custom_id</code>.</p>
+    </details>
+    <p>Next: <a href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/08-claude-code-in-ci-cd.md">chapter 8 of the vkorost
+        book</a>, on Claude Code in CI/CD, which the roadmap lists for this task.</p>
+
+    <h2 id="sources">Sources</h2>
+    <ul>
+      <li>Anthropic: <a href="https://platform.claude.com/docs/en/build-with-claude/batch-processing">batch processing</a></li>
+      <li>Bruniaux glossary: <a href="https://cc.bruniaux.com/glossary/message-batches-api/">Message Batches API</a></li>
+    </ul>
+  </main>
+  <script src="guide.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Agentic loops – CCAR-F notes</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#fbfaf7, #191817);
+      --card: light-dark(#fff, #232220);
+      --ink: light-dark(#22201d, #ece9e2);
+      --dim: light-dark(#625d55, #aba599);
+      --line: light-dark(#dedad1, #3b3935);
+      --acc: light-dark(#a8472a, #ef9a7c);
+      --warn: light-dark(#fff3dc, #3a2f18);
+      --code: light-dark(#f0ede5, #302e2b);
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.55 system-ui, sans-serif
+    }
+
+    main {
+      max-width: 60rem;
+      margin-inline: auto;
+      padding: 1.5rem 1.25rem 5rem
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      line-height: 1.2;
+      margin: .5rem 0
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      margin: 2.5rem 0 .5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line)
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      margin: 1.6rem 0 .4rem
+    }
+
+    p,
+    li {
+      max-width: 74ch
+    }
+
+    a {
+      color: var(--acc);
+      text-underline-offset: .15em
+    }
+
+    code {
+      background: var(--code);
+      padding: .08em .3em;
+      border-radius: 4px;
+      font-size: .88em;
+      overflow-wrap: anywhere
+    }
+
+    pre {
+      background: var(--code);
+      padding: .8rem 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: .88rem;
+      line-height: 1.5
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      overflow-wrap: normal;
+      font-size: 1em
+    }
+
+    .dim {
+      color: var(--dim)
+    }
+
+    .warn {
+      background: var(--warn);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: .5rem 1rem;
+      margin: 1rem 0
+    }
+
+    .tw {
+      overflow-x: auto;
+      container-type: inline-size;
+      margin: .6rem 0
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: .93rem
+    }
+
+    th,
+    td {
+      text-align: start;
+      vertical-align: top;
+      padding: .5rem .6rem;
+      border-bottom: 1px solid var(--line)
+    }
+
+    thead th {
+      color: var(--dim);
+      font-weight: 600
+    }
+
+    @container (width < 620px) {
+
+      table,
+      tbody,
+      tr,
+      th,
+      td {
+        display: block
+      }
+
+      thead {
+        display: none
+      }
+
+      tr {
+        border-bottom: 2px solid var(--line);
+        padding-block: .4rem
+      }
+
+      th,
+      td {
+        border: 0;
+        padding: .2rem 0
+      }
+
+      td:nth-child(2)::before {
+        content: var(--c2) ": ";
+        color: var(--dim)
+      }
+
+      td:nth-child(3)::before {
+        content: var(--c3) ": ";
+        color: var(--dim)
+      }
+
+      td:nth-child(4)::before {
+        content: var(--c4) ": ";
+        color: var(--dim)
+      }
+    }
+
+    details {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card);
+      padding: 0 1rem;
+      margin: .7rem 0
+    }
+
+    summary {
+      cursor: pointer;
+      padding: .8rem 0;
+      font-weight: 600
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--acc);
+      outline-offset: 2px
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <p><a href="roadmap.html#domains">← Roadmap, task 1.1</a> · <a href="course-map.html">Course map</a> · <a
+        href="api-response.html">← The Messages API response</a></p>
+    <h1>Agentic loops</h1>
+    <p>In a normal call, you ask and Claude answers. In an agentic loop, Claude can ask your code to run a tool, read the
+      result, and decide what to do next. This repeats until Claude finishes its turn.</p>
+    <p class="dim">Notes from the "Agentic Loops" lesson in the <a
+        href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt CCAR-F
+        course</a> by <a href="https://www.linkedin.com/in/reachguptakaran/">Karan Gupta</a>, checked against <a
+        href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works">Anthropic's docs</a> and <a
+        href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=5">exam guide v1.2</a> on 24 December
+      2026. See also <a href="#slides">where the slides simplify</a>.</p>
+
+    <div class="warn">
+      <p><strong>For the exam (task 1.1, <a
+            href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=5">p.5</a>):</strong></p>
+      <ul>
+        <li><strong>Continue</strong> when <code>stop_reason</code> is <code>tool_use</code>. <strong>Stop</strong> when it
+          is <code>end_turn</code>.</li>
+        <li><strong>Add every tool result to the history</strong>, so that Claude can use it for the next decision.</li>
+        <li><strong>Know the three <a href="#mistakes">wrong ways to stop</a>.</strong></li>
+      </ul>
+    </div>
+
+    <h2 id="cycle">The cycle, and who does what</h2>
+    <div class="tw" tabindex="0" role="region" aria-label="Steps of the loop">
+      <table style="--c2:'Who';--c3:'What happens in the API'">
+        <thead>
+          <tr>
+            <th>Step on the slide</th>
+            <th>Who</th>
+            <th>What happens in the API</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Reason</th>
+            <td>Claude</td>
+            <td>Reads the whole conversation and chooses a tool. The response has <code>stop_reason: "tool_use"</code>.</td>
+          </tr>
+          <tr>
+            <th>Act</th>
+            <td>Your code</td>
+            <td>Runs the tool. Claude never runs your code itself.</td>
+          </tr>
+          <tr>
+            <th>Observe</th>
+            <td>Your code, then Claude</td>
+            <td>You send a new request with the history and the <code>tool_result</code>.</td>
+          </tr>
+          <tr>
+            <th>Reason again</th>
+            <td>Claude</td>
+            <td>Chooses another tool, or finishes with <code>end_turn</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="example">One loop from start to finish</h2>
+    <p>A customer asks: "Order 48213 is late. Can I get a refund?" The agent has three tools: <code>lookup_order</code>,
+      <code>get_policy</code> and <code>issue_refund</code>.</p>
+    <div class="tw" tabindex="0" role="region" aria-label="Example loop, request by request">
+      <table style="--c2:'Claude returns';--c3:'Your code does'">
+        <thead>
+          <tr>
+            <th>Request</th>
+            <th>Claude returns</th>
+            <th>Your code does</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>1. The question</th>
+            <td><code>tool_use</code>: <code>lookup_order("48213")</code></td>
+            <td>Runs it: "6 days late".</td>
+          </tr>
+          <tr>
+            <th>2. + first result</th>
+            <td><code>tool_use</code>: <code>get_policy("late delivery")</code></td>
+            <td>Runs it: "refund allowed after 5 days".</td>
+          </tr>
+          <tr>
+            <th>3. + second result</th>
+            <td><code>end_turn</code>: "Yes, you can. Do you want me to request it?"</td>
+            <td>Shows the answer and leaves the loop.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Nobody programmed "check the policy after the order". Claude chose it because of the first result. If the order had
+      arrived on time, it could have answered after request 2. This is what the guide calls <strong>model-driven</strong>
+      decision-making.</p>
+
+    <h2 id="code">The loop in Python</h2>
+    <pre tabindex="0"><code>from collections.abc import Callable
+
+import anthropic
+from anthropic.types import Message, MessageParam, ToolParam, ToolResultBlockParam
+
+
+def run_agent(
+    client: anthropic.Anthropic,
+    question: str,
+    tools: list[ToolParam],
+    functions: dict[str, Callable[..., str]],
+    max_requests: int = 25,
+) -&gt; Message:
+    messages: list[MessageParam] = [{"role": "user", "content": question}]
+
+    for _ in range(max_requests):  # safety net, not the normal exit
+        response = client.messages.create(
+            model="claude-opus-5-6", max_tokens=16000, tools=tools, messages=messages
+        )
+        if response.stop_reason == "end_turn":  # the normal exit
+            return response
+        if response.stop_reason != "tool_use":  # max_tokens, refusal...
+            raise RuntimeError(f"Handle this case: {response.stop_reason}")
+
+        results: list[ToolResultBlockParam] = []
+        for block in response.content:
+            if block.type != "tool_use":
+                continue
+            try:
+                output, failed = functions[block.name](**block.input), False
+            except Exception as error:  # tell Claude, don't crash
+                output, failed = f"{type(error).__name__}: {error}", True
+            results.append(
+                {
+                    "type": "tool_result",
+                    "tool_use_id": block.id,
+                    "content": output,
+                    "is_error": failed,
+                }
+            )
+
+        # Observe: add Claude's message and the results, then go round again
+        messages.append({"role": "assistant", "content": response.content})
+        messages.append({"role": "user", "content": results})
+
+    raise RuntimeError("Request limit reached before Claude finished")</code></pre>
+    <p class="dim">Tested with scripted responses, not with the real API: two tools in sequence, two in one response, a failing
+      tool, an unexpected stop reason, and the request limit. It catches every kind of tool error on purpose, so Claude can
+      react to it. In production, remove private details from the error text first.</p>
+    <p>You don't have to write this yourself. The SDK's <a
+        href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-runner">tool runner</a> runs the loop for
+      your tools, and the <a href="https://code.claude.com/docs/en/agent-sdk/agent-loop">Agent SDK</a> adds built-in tools
+      too. For the exam, you must understand what they do.</p>
+
+    <h2 id="mistakes">Three wrong ways to stop</h2>
+    <div class="tw" tabindex="0" role="region" aria-label="Wrong ways to end the loop">
+      <table style="--c2:'What goes wrong'">
+        <thead>
+          <tr>
+            <th>Wrong way</th>
+            <th>What goes wrong</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Look for words such as "done" in the text</th>
+            <td>"I'm done with the order, now I'll check the policy" stops the agent halfway.</td>
+          </tr>
+          <tr>
+            <th>Stop because the response contains text</th>
+            <td>Claude can write text and call a tool in the same response.</td>
+          </tr>
+          <tr>
+            <th>Use a fixed number of rounds as the normal exit</th>
+            <td>A cap of 5 cuts off a task that needs 7. Keep a cap, but only as a safety net, and report it when it is
+              reached.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>In the Agent SDK, the caps are <a href="https://cc.bruniaux.com/glossary/maxturns/"><code>max_turns</code></a> and
+      <code>max_budget_usd</code>. Reaching one gives an error result, not a normal finish.</p>
+
+    <h2 id="when">When to use a loop</h2>
+    <p>Start with the simplest option that works. A loop costs more and takes longer, because it makes several requests and
+      sends a <a href="context-budget.html#cost">growing history</a> each time. Early mistakes can also affect later steps.</p>
+    <div class="tw" tabindex="0" role="region" aria-label="Single call, workflow or agent">
+      <table style="--c2:'Who chooses the steps';--c3:'Use it for'">
+        <thead>
+          <tr>
+            <th>Design</th>
+            <th>Who chooses the steps</th>
+            <th>Use it for</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Single call</th>
+            <td>There is one step.</td>
+            <td>Summarize a text, classify a message.</td>
+          </tr>
+          <tr>
+            <th>Workflow</th>
+            <td>Your code, in advance.</td>
+            <td>Known steps: extract, validate, save.</td>
+          </tr>
+          <tr>
+            <th><a href="https://cc.bruniaux.com/glossary/agent/">Agent</a> (loop)</th>
+            <td>Claude, from each result.</td>
+            <td>Steps you can't predict: find the cause of a bug.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The choice between a workflow and an agent is from Anthropic's <a
+        href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a>. It also helps
+      with task 1.6 (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=8">p.8</a>), which has no
+      lesson of its own in this course.</p>
+    <p><strong>A loop is flexible, not a guarantee.</strong> If a step must always happen, such as an identity check before a
+      refund, block the refund in code until it is done. See <a href="message-roles.html#enforce">instructions and
+        enforcement</a>.</p>
+
+    <h2 id="slides">Where the slides simplify</h2>
+    <div class="tw" tabindex="0" role="region" aria-label="Where the slides simplify">
+      <table style="--c2:'More exactly'">
+        <thead>
+          <tr>
+            <th>On the slide</th>
+            <th>More exactly</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>The loop continues until the task is complete</th>
+            <td>It continues until Claude ends its turn. Claude may think that it finished when it didn't, so check important
+              results.</td>
+          </tr>
+          <tr>
+            <th>Claude pauses, then resumes</th>
+            <td>The response is complete, and nothing waits on the server. Each round is a new request with the full history.
+            </td>
+          </tr>
+          <tr>
+            <th>"Iteration replaces generation"</th>
+            <td>Each round still generates text or tool calls. The loop adds real results between them.</td>
+          </tr>
+          <tr>
+            <th><code>tool_use</code> drives the loop</th>
+            <td>Correct, but it is only half. You also need <code>end_turn</code> to stop, and a plan for the <a
+                href="api-response.html#stop">other stop reasons</a>.</td>
+          </tr>
+          <tr>
+            <th>API call: one decision, static text</th>
+            <td>A loop is made of the same API calls. A single call can also return a tool call or structured data.</td>
+          </tr>
+          <tr>
+            <th>Trigger: tool call and observation</th>
+            <td>A user prompt starts a loop too. The tool calls keep it going.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="check">Check yourself</h2>
+    <details>
+      <summary>An agent calls the same tool with the same input again and again. Your code runs the tool each time. What do you
+        check first?</summary>
+      <p>Whether the result is added to the history and sent back. If Claude never sees it, it may ask again.</p>
+    </details>
+    <details>
+      <summary>Claude returns three tool_use blocks in one response. How many requests do you send next?</summary>
+      <p>One. Run all three, and put the three results in one <code>user</code> message.</p>
+    </details>
+    <details>
+      <summary>Every document goes through the same four steps. Do you need an agent?</summary>
+      <p>No. The steps are known, so use a workflow. It is cheaper and easier to test.</p>
+    </details>
+    <details>
+      <summary>The loop reaches its cap of 25 requests. Do you return the last text to the user as the answer?</summary>
+      <p>No. The task isn't finished. Report it, then find out why it needed so many rounds.</p>
+    </details>
+    <p>Next: <a href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/01-the-agentic-loop.md">chapter 1 of the vkorost
+        book</a>, then build <a
+        href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=25">official exercise 1</a>.</p>
+
+    <h2 id="sources">Sources</h2>
+    <ul>
+      <li>Anthropic: <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works">how tool use
+          works</a>, <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls">handling tool
+          calls</a>, <a href="https://code.claude.com/docs/en/agent-sdk/agent-loop">Agent SDK loop</a>, <a
+          href="https://www.anthropic.com/engineering/building-effective-agents">building effective agents</a></li>
+      <li>Bruniaux glossary: <a href="https://cc.bruniaux.com/glossary/master-loop/">master loop</a>, <a
+          href="https://cc.bruniaux.com/glossary/agent/">agent</a>, <a
+          href="https://cc.bruniaux.com/glossary/maxturns/">max_turns</a></li>
+    </ul>
+  </main>
+  <script src="guide.js"></script>
+</body>
+
+</html>
