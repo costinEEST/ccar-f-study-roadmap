@@ -86,6 +86,68 @@
 
     <p><strong>The sidebar doesn't make the session read-only.</strong> Your current mode and permission rules decide whether Claude can edit while it plans: <code>acceptEdits</code> allows edits, for example, and <code>default</code> asks first. Check which mode is active.</p>
 
+    <h2 id="review">Check the plan before you approve it</h2>
+
+    <p>The exam guide chooses plan mode for <em>large or unclear</em> work. In a real project, also use it when a mistake would be <em>expensive</em>, even if the change is small: a database migration, Terraform, or the settings of a production server. One wrong line there can stop the whole shop.</p>
+
+    <p><strong>Example:</strong> "Move the orders database to a bigger server." Claude reads the Terraform files and proposes a plan. Ask four questions:</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Four questions for a plan">
+      <table style="--c2:&#x27;What to look for&#x27;;--c3:&#x27;In the example&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Question</th>
+            <th scope="col">What to look for</th>
+            <th scope="col">In the example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">What changes?</th>
+            <td>Files and commands</td>
+            <td>One Terraform file, then <code>terraform apply</code></td>
+          </tr>
+          <tr>
+            <th scope="row">What else does it touch?</th>
+            <td>Other systems that depend on it</td>
+            <td>The shop and the monthly report use this database</td>
+          </tr>
+          <tr>
+            <th scope="row">What can go wrong?</th>
+            <td>The worst result, and who notices it</td>
+            <td>Terraform may delete the database and create a new, empty one</td>
+          </tr>
+          <tr>
+            <th scope="row">How do we go back?</th>
+            <td>A way back that you have tested</td>
+            <td>A backup from today, and one test that restores it</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>If the plan doesn't answer one of them, ask for it: "Add the steps to go back, and what we check after each step."</p>
+
+    <h3 id="approve">What happens when you approve</h3>
+
+    <p>Claude shows the plan and asks what to do next. Your answer also chooses the <a href="#modes">permission mode</a> for the work (<a href="https://code.claude.com/docs/en/permission-modes#review-and-approve-a-plan">docs</a>):</p>
+
+    <ul>
+      <li><strong>Yes, and use auto mode:</strong> Claude starts, and a second model checks for risky actions. If you don't have auto mode, Claude edits files without asking.</li>
+      <li><strong>Yes, manually approve edits:</strong> you see each edit first. Choose this for risky work.</li>
+      <li><strong>No, keep planning:</strong> say what to change in the plan.</li>
+    </ul>
+
+    <p><code>Ctrl+G</code> opens the plan in your editor, so you can correct it yourself.</p>
+
+    <h3 id="after">A good plan isn't enough</h3>
+
+    <ul>
+      <li><strong>Claude's plan isn't <code>terraform plan</code>.</strong> Claude's plan says what it <em>wants</em> to do. <code>terraform plan</code> shows what Terraform <em>would really</em> change. For infrastructure, read both.</li>
+      <li><strong>Approving a plan doesn't block other actions.</strong> For what must never happen, use a <a href="claude-md.html#enforce">deny rule or a hook</a>.</li>
+      <li><strong><code>/rewind</code> can't undo a deployment.</strong> It brings back files that Claude edited, not a database or a server. That's why the fourth question matters.</li>
+    </ul>
+
     <h2 id="rounds">How to say what you want</h2>
 
     <div class="tw" tabindex="0" role="region" aria-label="Ways to make a request clearer">
@@ -220,6 +282,16 @@
     </details>
 
     <details>
+      <summary>You change one line in the settings of the production load balancer. It's only one line. Direct?</summary>
+      <p>Better to plan. The change is small, but a mistake stops the whole site. Check what depends on it and how to go back, then approve each edit yourself.</p>
+    </details>
+
+    <details>
+      <summary>Claude's plan for a database migration looks good, but it doesn't say how to go back. Approve it?</summary>
+      <p>Not yet. Choose "keep planning" and ask for the way back, with a tested backup. <code>/rewind</code> doesn't restore a database.</p>
+    </details>
+
+    <details>
       <summary>You explained a text format three times, and the output is still inconsistent. What do you try?</summary>
       <p>Two or three examples of input and output, with one special case.</p>
     </details>
@@ -234,6 +306,7 @@
     <ul>
       <li>Bruniaux: <a href="https://cc.bruniaux.com/cheatsheets/m05-plan-mode/">plan mode</a>, <a href="https://cc.bruniaux.com/cheatsheets/t03-permission-modes/">permission modes</a></li>
       <li>Anthropic, for exact behavior: <a href="https://code.claude.com/docs/en/permission-modes">permission modes</a>, <a href="https://code.claude.com/docs/en/best-practices">best practices</a></li>
+      <li>Video: "Plan Mode" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
       <li>To read more: <a href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/07-slash-commands-skills-and-plan-mode.md">chapter 7 of the vkorost book</a></li>
     </ul>
 
