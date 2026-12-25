@@ -229,7 +229,8 @@ def find_orders(customer_id: str, search: Search) -&gt; dict[str, Any]:
       <li><strong>Use the same field names in all your tools.</strong></li>
       <li><strong>Say what to do next.</strong> "Error 403" doesn't. "Try again in 20 seconds" does.</li>
       <li><strong>For a business rule, add words for the customer,</strong> so that Claude can explain it politely.</li>
-      <li><strong>Leave out private details,</strong> such as passwords, internal addresses and long stack traces. Claude may repeat them. Put them in your logs.</li>
+      <li><strong>Leave out internal details,</strong> such as server addresses and long stack traces. Claude may repeat them. Keep what you need to find the problem in your own logs.</li>
+      <li><strong>Never include passwords, tokens or keys,</strong> in the error or in the logs. Everyone who can read the logs would see them. Error texts and stack traces can contain them too, so remove them before you save anything (<a href="https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html#data-to-exclude">OWASP</a>).</li>
       <li><strong>Catch errors yourself.</strong> If a tool in the Agent SDK raises an exception that you don't catch, the loop continues, but Claude sees only the raw message (<a href="https://code.claude.com/docs/en/agent-sdk/custom-tools#handle-errors">docs</a>).</li>
     </ul>
 

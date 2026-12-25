@@ -100,7 +100,7 @@
     <h2 id="inputs">Make wrong input difficult</h2>
 
     <ul>
-      <li><strong>Use <code>enum</code> for fixed choices:</strong> <code>"reason": ["damaged", "late", "other"]</code>.</li>
+      <li><strong>Use <code>enum</code> for fixed choices:</strong> <code>"reason": {"type": "string", "enum": ["damaged", "late", "other"]}</code>.</li>
       <li><strong>Mark what is required.</strong> Claude should ask for a missing order number, not guess it.</li>
       <li><strong>Choose exact field names:</strong> <code>user_id</code>, not <code>user</code>.</li>
       <li><strong>Give the format and an example</strong> in the field's description.</li>
