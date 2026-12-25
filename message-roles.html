@@ -16,11 +16,8 @@
     <p>A request to Claude has two places for text: a <code>system</code> field with your application's instructions, and a
       <code>messages</code> array with the conversation. Each message has a <code>role</code> that tells Claude whose turn
       it is.</p>
-    <p class="dim">Notes from the "Understanding roles" lesson in the <a
-        href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt CCAR-F
-        course</a> by <a href="https://www.linkedin.com/in/reachguptakaran/">Karan Gupta</a>, checked against Anthropic's
-      docs and <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=20">exam guide v1.2</a> on 24
-      December 2026. See also <a href="#slides">where the slides simplify</a>.</p>
+    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=5">exam guide v1.2</a> and Anthropic's docs on 25
+      December 2026.</p>
 
     <div class="warn">
       <p><strong>For the exam:</strong> two ideas matter more than the definitions.</p>
@@ -89,10 +86,14 @@
       authority. Keep them in tool results, where Claude can treat them as data. Text that tries to pass as instructions is
       called <a href="https://cc.bruniaux.com/guide/glossary/#prompt-injection">prompt injection</a>.</p>
 
+    <p>To change the instructions later, newer models also accept a message with <code>"role": "system"</code> inside
+      <code>messages</code>. It can't be the first message (<a
+        href="https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages">docs</a>).</p>
+
     <h3 id="enforce">Priority is not enforcement</h3>
     <p>In sample question 1, an agent skips customer verification in 12% of cases. Stating the rule more firmly in the system
-      prompt is a wrong answer. The right one is a check in code that blocks the refund until the customer is verified. In
-      Claude Code or the Agent SDK, a <a href="https://cc.bruniaux.com/glossary/pretooluse/">PreToolUse hook</a> can do this.
+      prompt is a wrong answer. The right one is a check in code that blocks the refund until the customer is verified. Bruniaux has a short comparison of <a href="https://cc.bruniaux.com/guide/ai-concept-boundaries/#instructions-permissions-and-sandbox">instructions
+        and real limits</a>. In Claude Code or the Agent SDK, a <a href="https://cc.bruniaux.com/glossary/pretooluse/">PreToolUse hook</a> can do this.
     </p>
     <ul>
       <li><strong>System prompt:</strong> tone, criteria, preferences, when to escalate.</li>
@@ -122,48 +123,13 @@
       <li>Add the next <code>user</code> message.</li>
       <li>Send the whole array again.</li>
     </ol>
+    <p>You can also write assistant messages yourself, for example as sample answers. But the last message can't be one:
+      starting Claude's answer for it, called a prefill, returns an error on Claude 4.6 and later (<a
+        href="https://platform.claude.com/docs/en/build-with-claude/working-with-messages#putting-words-in-claudes-mouth">docs</a>).</p>
     <p>This is memory within one conversation, not across conversations. It also grows with every turn until it fills the <a
         href="https://cc.bruniaux.com/glossary/context-window/">context window</a>, and Claude can miss details in the middle
       of a long input (<a href="https://cc.bruniaux.com/glossary/lostinthemiddle/">lost in the middle</a>). Task 5.1 is about
       handling this: trim tool output, and keep exact amounts, dates and IDs outside any summary.</p>
-
-    <h2 id="slides">Where the slides simplify</h2>
-    <div class="tw" tabindex="0" role="region" aria-label="Where the slides simplify">
-      <table style="--c2:'More exactly'">
-        <thead>
-          <tr>
-            <th>On the slide</th>
-            <th>More exactly</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th>System is one of three roles in the conversation</th>
-            <td>For the starting instructions, use the <code>system</code> field, as the slide's own matrix says. Newer models
-              also accept <code>"role": "system"</code> later in <code>messages</code>, to change instructions partway through.
-              It can't be the first message.</td>
-          </tr>
-          <tr>
-            <th>User is the human</th>
-            <td>Often, but tool results also use the <code>user</code> role.</td>
-          </tr>
-          <tr>
-            <th>Assistant holds Claude's previous responses</th>
-            <td>Usually. You can also write assistant messages yourself, for example as sample answers. Ending the array with
-              one, called a prefill, returns an error on Claude 4.6 and later.</td>
-          </tr>
-          <tr>
-            <th>Priority: highest, medium, lowest</th>
-            <td>The docs confirm system over user. I found no official ranking for assistant messages; treat them as history,
-              not instructions.</td>
-          </tr>
-          <tr>
-            <th>Memory</th>
-            <td>Your application keeps the history and sends it again. By default, the API doesn't store it for you.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
 
     <h2 id="check">Check yourself</h2>
     <details>
@@ -193,6 +159,7 @@
           href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks">prompt
           injection</a></li>
       <li>Bruniaux glossary: linked in the text. It has no entries for "system prompt" or "role".</li>
+      <li>Video: "Understanding roles" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
     </ul>
 
     <nav class="pn" aria-label="Previous and next page">

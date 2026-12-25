@@ -15,12 +15,8 @@
     <h1>Agentic loops</h1>
     <p>In a normal call, you ask and Claude answers. In an agentic loop, Claude can ask your code to run a tool, read the
       result, and decide what to do next. This repeats until Claude finishes its turn.</p>
-    <p class="dim">Notes from the "Agentic Loops" lesson in the <a
-        href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt CCAR-F
-        course</a> by <a href="https://www.linkedin.com/in/reachguptakaran/">Karan Gupta</a>, checked against <a
-        href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works">Anthropic's docs</a> and <a
-        href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=5">exam guide v1.2</a> on 24 December
-      2026. See also <a href="#slides">where the slides simplify</a>.</p>
+    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=5">exam guide v1.2</a> and Anthropic's docs on 25
+      December 2026.</p>
 
     <div class="warn">
       <p><strong>For the exam (task 1.1, <a
@@ -38,7 +34,7 @@
       <table style="--c2:'Who';--c3:'What happens in the API'">
         <thead>
           <tr>
-            <th>Step on the slide</th>
+            <th>Step</th>
             <th>Who</th>
             <th>What happens in the API</th>
           </tr>
@@ -67,6 +63,11 @@
         </tbody>
       </table>
     </div>
+
+    <p><strong>Each round is a complete request.</strong> Claude isn't paused on the server between two rounds. Bruniaux shows the
+      same cycle <a href="https://cc.bruniaux.com/guide/architecture/#agentic-loop-api-vocabulary">with the API's names</a>.</p>
+    <p><strong><code>end_turn</code> isn't proof.</strong> It means that Claude thinks it has finished. Check important results
+      yourself, and plan for the <a href="api-response.html#stop">other stop reasons</a>.</p>
 
     <h2 id="example">One loop from start to finish</h2>
     <p>A customer asks: "Order 48213 is late. Can I get a refund?" The agent has three tools: <code>lookup_order</code>,
@@ -229,52 +230,11 @@ def run_agent(
     </div>
     <p>The choice between a workflow and an agent is from Anthropic's <a
         href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a>. It also helps
-      with task 1.6 (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=8">p.8</a>), which has no
-      lesson of its own in this course.</p>
+      with task 1.6 (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=8">p.8</a>); see <a href="decomposition.html">splitting a task</a>. In
+      short: <a href="https://cc.bruniaux.com/guide/ai-concept-boundaries/#assistant-workflow-and-agent">who chooses the next step?</a></p>
     <p><strong>A loop is flexible, not a guarantee.</strong> If a step must always happen, such as an identity check before a
       refund, block the refund in code until it is done. See <a href="message-roles.html#enforce">instructions and
         enforcement</a>.</p>
-
-    <h2 id="slides">Where the slides simplify</h2>
-    <div class="tw" tabindex="0" role="region" aria-label="Where the slides simplify">
-      <table style="--c2:'More exactly'">
-        <thead>
-          <tr>
-            <th>On the slide</th>
-            <th>More exactly</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th>The loop continues until the task is complete</th>
-            <td>It continues until Claude ends its turn. Claude may think that it finished when it didn't, so check important
-              results.</td>
-          </tr>
-          <tr>
-            <th>Claude pauses, then resumes</th>
-            <td>The response is complete, and nothing waits on the server. Each round is a new request with the full history.
-            </td>
-          </tr>
-          <tr>
-            <th>"Iteration replaces generation"</th>
-            <td>Each round still generates text or tool calls. The loop adds real results between them.</td>
-          </tr>
-          <tr>
-            <th><code>tool_use</code> drives the loop</th>
-            <td>Correct, but it is only half. You also need <code>end_turn</code> to stop, and a plan for the <a
-                href="api-response.html#stop">other stop reasons</a>.</td>
-          </tr>
-          <tr>
-            <th>API call: one decision, static text</th>
-            <td>A loop is made of the same API calls. A single call can also return a tool call or structured data.</td>
-          </tr>
-          <tr>
-            <th>Trigger: tool call and observation</th>
-            <td>A user prompt starts a loop too. The tool calls keep it going.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
 
     <h2 id="check">Check yourself</h2>
     <details>
@@ -300,12 +260,14 @@ def run_agent(
 
     <h2 id="sources">Sources</h2>
     <ul>
+      <li><a href="https://cc.bruniaux.com/diagrams/#architecture">Bruniaux: diagrams</a>. Open "Architecture Internals": the master loop.</li>
       <li>Bruniaux glossary: <a href="https://cc.bruniaux.com/glossary/master-loop/">master loop</a>, <a
           href="https://cc.bruniaux.com/guide/glossary/#agent">agent</a></li>
       <li>Anthropic: <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works">how tool use
           works</a>, <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls">handling tool
           calls</a>, <a href="https://code.claude.com/docs/en/agent-sdk/agent-loop">Agent SDK loop</a>, <a
           href="https://www.anthropic.com/engineering/building-effective-agents">building effective agents</a></li>
+      <li>Video: "Agentic Loops" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
     </ul>
 
     <nav class="pn" aria-label="Previous and next page">

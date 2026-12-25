@@ -17,11 +17,8 @@
         href="https://cc.bruniaux.com/glossary/context-window/">context window</a>, is limited, you pay for what you put
       in it, and answers get worse when it is full of things that don't matter. So your application must choose what goes
       in.</p>
-    <p class="dim">Notes from the "Managing context &amp; budget" lesson in the <a
-        href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt CCAR-F
-        course</a> by <a href="https://www.linkedin.com/in/reachguptakaran/">Karan Gupta</a>, checked against Anthropic's
-      docs and <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=20">exam guide v1.2</a> on 24
-      December 2026. See also <a href="#slides">where the slides simplify</a>.</p>
+    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=20">exam guide v1.2</a> and Anthropic's docs on 25
+      December 2026.</p>
 
     <div class="warn">
       <p><strong>For the exam:</strong> study how to keep important facts, not the arithmetic.</p>
@@ -59,8 +56,7 @@
     </ul>
 
     <h2 id="full">What happens when the window is full</h2>
-    <p>The slides show the oldest messages falling out. That can happen in a chat app. <strong>The API doesn't do it for
-        you:</strong></p>
+    <p>In some chat apps, the oldest messages fall out. <strong>The API doesn't do that for you:</strong></p>
     <div class="tw" tabindex="0" role="region" aria-label="What happens when the context window is full">
       <table style="--c2:'What happens'">
         <thead>
@@ -81,7 +77,7 @@
           </tr>
           <tr>
             <th>claude.ai and similar chats</th>
-            <td>The app can manage the window as "first in, first out", as on the slide.</td>
+            <td>The app can manage the window as "first in, first out".</td>
           </tr>
           <tr>
             <th>Claude Code</th>
@@ -96,8 +92,8 @@
         </tbody>
       </table>
     </div>
-    <p>When a fact is no longer in the context, Claude may ask for it again, or fill the gap with a plausible guess. That is
-      the "hallucination" note on the slide.</p>
+    <p>When a fact is no longer in the context, Claude may ask for it again, or fill the gap with a plausible
+      guess. Your app can still store the fact outside the conversation and add it again.</p>
 
     <h2 id="choose">Choosing what to keep</h2>
     <div class="tw" tabindex="0" role="region" aria-label="Ways to manage a long conversation">
@@ -203,7 +199,7 @@ promised to customer: reply by 2026-12-28
     </ul>
 
     <h2 id="cost">What it costs</h2>
-    <p>Input and output have different prices, so calculate them separately. The slide's 10,000 input and 2,000 output
+    <p>Input and output have different prices, so calculate them separately. For example, 10,000 input and 2,000 output
       tokens on Claude Opus 5.6, at $4 and $20 per million:</p>
     <pre tabindex="0"><code>input    10,000 × $4  / 1,000,000 = $0.04
 output    2,000 × $20 / 1,000,000 = $0.04
@@ -219,8 +215,7 @@ total                               $0.08</code></pre>
     <p><a href="https://cc.bruniaux.com/glossary/context-engineering/">Context engineering</a> means choosing everything that
       Claude sees at each step, not only the wording of the prompt. Anthropic's advice is to aim for the smallest set of
       useful tokens that gets the result (<a
-        href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">article</a>). The four parts
-      on the slide:</p>
+        href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">article</a>). Four things help:</p>
     <div class="tw" tabindex="0" role="region" aria-label="Four parts of context engineering">
       <table style="--c2:'What it does for context';--c3:'Example'">
         <thead>
@@ -255,41 +250,6 @@ total                               $0.08</code></pre>
       </table>
     </div>
 
-    <h2 id="slides">Where the slides simplify</h2>
-    <div class="tw" tabindex="0" role="region" aria-label="Where the slides simplify">
-      <table style="--c2:'More exactly'">
-        <thead>
-          <tr>
-            <th>On the slide</th>
-            <th>More exactly</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th>Older messages drop out (FIFO)</th>
-            <td>True for some chat apps. The API returns an error or cuts off the answer. A sliding window is something you
-              build.</td>
-          </tr>
-          <tr>
-            <th>Older data falls out permanently</th>
-            <td>It leaves the context, but your app can still store it and add it again.</td>
-          </tr>
-          <tr>
-            <th>1 token ≈ 0.75 words</th>
-            <td>It underestimates tokens on current models. Add about 30% to the result.</td>
-          </tr>
-          <tr>
-            <th>Cost = (input + output) × price per token</th>
-            <td>There are two prices. On Opus 5.6, output costs five times as much as input.</td>
-          </tr>
-          <tr>
-            <th>Better prompts can't fix context limits</th>
-            <td>They can't make the window larger, but a shorter, clearer prompt is part of the solution.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
     <h2 id="check">Check yourself</h2>
     <details>
       <summary>An API request is larger than the context window. Which messages does Claude forget?</summary>
@@ -313,12 +273,14 @@ total                               $0.08</code></pre>
 
     <h2 id="sources">Sources</h2>
     <ul>
+      <li><a href="https://cc.bruniaux.com/diagrams/#context-sessions">Bruniaux: diagrams</a>. Open "Context &amp; Sessions": how to manage a full context.</li>
       <li>Anthropic: <a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">context windows</a>, <a
           href="https://platform.claude.com/docs/en/build-with-claude/token-counting">token counting</a>, <a
           href="https://platform.claude.com/docs/en/build-with-claude/compaction">compaction</a>, <a
           href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">context engineering for
           agents</a></li>
       <li>Bruniaux glossary: linked in the text. Cheat sheets: <a href="https://cc.bruniaux.com/cheatsheets/m02-context-management/">context management</a>, <a href="https://cc.bruniaux.com/cheatsheets/m04-compact-vs-clear/">compact or clear</a>, <a href="https://cc.bruniaux.com/cheatsheets/t19-context-window-200k-1m/">context window sizes</a></li>
+      <li>Video: "Managing context &amp; budget" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
     </ul>
 
     <nav class="pn" aria-label="Previous and next page">

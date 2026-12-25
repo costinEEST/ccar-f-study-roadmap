@@ -15,11 +15,8 @@
     <h1>Hooks</h1>
     <p>A <strong>hook</strong> is your own code that runs at a fixed moment, for example just before or just after a tool. A
       prompt <em>asks</em> Claude to follow a rule. A hook can <em>enforce</em> it, because the check runs in code.</p>
-    <p class="dim">Notes from the "Hooks" lesson in the <a
-        href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt CCAR-F
-        course</a> by <a href="https://www.linkedin.com/in/reachguptakaran/">Karan Gupta</a>, checked against Anthropic's
-      docs and <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=7">exam guide v1.2</a> on 24
-      December 2026. The configuration on the slide needs <a href="#settings">two fixes</a>.</p>
+    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=7">exam guide v1.2</a> and Anthropic's docs on 25
+      December 2026.</p>
 
     <div class="warn">
       <p><strong>For the exam:</strong></p>
@@ -74,6 +71,8 @@
     </div>
     <p>There are other events too, such as <code>SessionStart</code> and <code>Stop</code>. If a tool fails,
       <code>PostToolUseFailure</code> runs instead of <code>PostToolUse</code>.</p>
+    <p><strong>If you change the input:</strong> <code>updatedInput</code> replaces all of it, so include the fields that stay the
+      same. Use it for safe defaults. Don't guess an amount or a customer; deny the call and say what is missing.</p>
 
     <h2 id="sdk">Example in the Agent SDK</h2>
     <p>A shop agent can look up orders and give refunds. Two rules must hold: no refund over $500 without a person, and Claude
@@ -250,8 +249,7 @@ options = ClaudeAgentOptions(
     <p>This keeps the ID in memory, which is fine for one process. If you run several, save it in a database. For money, the refund service should check it as well.</p>
 
     <h2 id="settings">The same idea in Claude Code</h2>
-    <p>In Claude Code, you put hooks in a settings file, such as <code>.claude/settings.json</code>. The slide shows a short
-      version that won't work as written. This is the full form:</p>
+    <p>In Claude Code, you put hooks in a settings file, such as <code>.claude/settings.json</code>. For example:</p>
     <pre tabindex="0"><code>{
   "hooks": {
     "PreToolUse": [
@@ -269,12 +267,13 @@ options = ClaudeAgentOptions(
     ]
   }
 }</code></pre>
-    <p>The two fixes:</p>
+    <p>Three things to get right:</p>
     <ul>
       <li><strong>Structure.</strong> The command goes in an inner <code>hooks</code> list, with
         <code>"type": "command"</code>. Everything goes inside an outer <code>"hooks"</code>.</li>
-      <li><strong>Timeout.</strong> It is in <strong>seconds</strong>. The slide's <code>5000</code> would be about 83 minutes,
-        not 5 seconds.</li>
+      <li><strong>Timeout.</strong> It is in <strong>seconds</strong>, not milliseconds: <code>5000</code> would be about 83 minutes.</li>
+      <li><strong>Trust.</strong> The command runs with all the rights of your user account, so read a hook before you add it (<a
+          href="https://code.claude.com/docs/en/hooks#security-considerations">docs</a>).</li>
     </ul>
     <p>Claude Code sends the tool call to the script as JSON on stdin:</p>
     <pre tabindex="0"><code>import json
@@ -392,47 +391,6 @@ if "drop database" in command.lower():
     <p>This choice is also in task 3.1 (<a
         href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=13">p.13</a>).</p>
 
-    <h2 id="slides">Where the slides simplify</h2>
-    <div class="tw" tabindex="0" role="region" aria-label="Where the slides simplify">
-      <table style="--c2:'More exactly'">
-        <thead>
-          <tr>
-            <th>On the slide</th>
-            <th>More exactly</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th><code>block_tool()</code></th>
-            <td>Just an illustration. In the SDK, return <code>permissionDecision: "deny"</code>. In a script, use exit code 2.
-            </td>
-          </tr>
-          <tr>
-            <th>The dangerous action is structurally blocked</th>
-            <td>Yes, if the matcher covers every way to do it and the hook works.</td>
-          </tr>
-          <tr>
-            <th>Modify: correct missing parameters</th>
-            <td>Good for safe defaults. Don't guess an amount or a customer; deny the call and say what is missing.
-              <code>updatedInput</code> replaces the whole input, so include the other fields too.</td>
-          </tr>
-          <tr>
-            <th>Remove sensitive data after the tool</th>
-            <td>Only Claude's view changes. See <a href="#fail">what can go wrong</a>.</td>
-          </tr>
-          <tr>
-            <th>Add confidence scores</th>
-            <td>Only if a real check produces them. Source and date are usually more useful.</td>
-          </tr>
-          <tr>
-            <th>A hook is a subprocess with full shell credentials</th>
-            <td>True for command hooks in settings: they run with your user's permissions, so review them first. In the SDK, a
-              hook can be a function in your own program.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
     <h2 id="check">Check yourself</h2>
     <details>
       <summary>In 12% of cases, the agent skips the identity check before a refund. Do you improve the prompt?</summary>
@@ -459,12 +417,14 @@ if "drop database" in command.lower():
 
     <h2 id="sources">Sources</h2>
     <ul>
+      <li><a href="https://cc.bruniaux.com/diagrams/#configuration">Bruniaux: diagrams</a>. Open "Configuration System": the hook events in order.</li>
       <li>Bruniaux glossary: <a href="https://cc.bruniaux.com/guide/glossary/#hook">hook</a>, <a
           href="https://cc.bruniaux.com/glossary/pretooluse/">PreToolUse</a>, <a href="https://cc.bruniaux.com/glossary/failclosed/">fail-closed</a>. Cheat sheets: <a href="https://cc.bruniaux.com/cheatsheets/m11-hooks-evenements-systeme/">hook events</a>, <a href="https://cc.bruniaux.com/cheatsheets/m12-hooks-patterns-concrets/">hook examples</a></li>
       <li>Anthropic: <a href="https://code.claude.com/docs/en/agent-sdk/hooks">hooks in the Agent SDK</a>, <a
           href="https://code.claude.com/docs/en/hooks">hooks reference for Claude Code</a>, <a
           href="https://code.claude.com/docs/en/hooks-guide">hooks guide</a>, <a
           href="https://code.claude.com/docs/en/permissions">permissions</a></li>
+      <li>Video: "Hooks" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
     </ul>
 
     <nav class="pn" aria-label="Previous and next page">

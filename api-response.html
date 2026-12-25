@@ -16,11 +16,8 @@
     <p>Every successful call to Claude returns one JSON object. It says who answered, what the answer is, why
       generation stopped, and how many tokens it used. An agent loop is mostly code that reads the third part,
       <code>stop_reason</code>.</p>
-    <p class="dim">Notes from two lessons, on the response and on stop reasons, in the <a
-        href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt CCAR-F
-        course</a> by <a href="https://www.linkedin.com/in/reachguptakaran/">Karan Gupta</a>, checked against Anthropic's
-      docs and <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=5">exam guide v1.2</a> on 24
-      December 2026. Where the slides simplify, see <a href="#slides">what they leave out</a>.</p>
+    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=5">exam guide v1.2</a> and Anthropic's docs on 25
+      December 2026.</p>
 
     <div class="warn">
       <p><strong>For the exam:</strong> learn <a href="#stop">stop_reason</a> thoroughly. It is in task 1.1 (<a
@@ -89,7 +86,8 @@
       <li><code>type</code> is always <code>"message"</code> for this endpoint.</li>
       <li><code>role</code> is always <code>"assistant"</code>, meaning that Claude wrote it. Your own turns, including
         tool results, use <code>"user"</code>. See <a href="message-roles.html">message roles</a>.</li>
-      <li><code>model</code> is the model that answered. Log it with the token counts, because prices depend on the model.
+      <li><code>model</code> is the model that answered. Log it with the token counts, because prices depend on the model. Copy current IDs from the <a
+          href="https://platform.claude.com/docs/en/models/overview">models page</a>.
       </li>
     </ul>
 
@@ -105,7 +103,7 @@
     </ul>
 
     <h2 id="stop">stop_reason: what your code should do next</h2>
-    <p>The first three are the ones on the slide. The exam guide names only <code>end_turn</code> and <code>tool_use</code> as
+    <p>The exam guide names only <code>end_turn</code> and <code>tool_use</code> as
       <code>stop_reason</code> values, and lists <code>max_tokens</code> next to them. The rest come from the current docs; know
       that they exist.</p>
     <div class="tw" tabindex="0" role="region" aria-label="Stop reasons">
@@ -162,7 +160,18 @@
         </tbody>
       </table>
     </div>
-    <p>A beta feature adds one more, <code>server_timeout</code>. Sources: <a
+    <p><strong>Plan for the others too.</strong> Give your code a branch for every other value, and never treat an unknown one
+      as success.</p>
+    <p><strong>This table is for normal requests.</strong> If your request turns on <a href="https://platform.claude.com/docs/en/build-with-claude/resumption">Resumable
+        Messages</a> (beta), one turn can span several requests, and two things change:</p>
+    <ul>
+      <li>There is one more value, <code>server_timeout</code>: the API ended the request at its time limit. Treat the
+        response as cut off. Resume the turn only if <code>stop_details.resumption.type</code> is <code>available</code>. For
+        any other type, see <a href="https://platform.claude.com/docs/en/build-with-claude/resumption-troubleshooting#the-response-has-no-token">the response has no token</a>.</li>
+      <li>For <code>max_tokens</code>, <code>tool_use</code>, <code>pause_turn</code>, <code>refusal</code> and
+        <code>model_context_window_exceeded</code>, follow the Resumable Messages docs, not the steps on this page.</li>
+    </ul>
+    <p>Sources: <a
         href="https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons">Anthropic: stop reasons</a> ·
       <a href="https://cc.bruniaux.com/glossary/stopreason/">Bruniaux glossary: stop_reason</a></p>
 
@@ -193,12 +202,15 @@
         <code>tool_use_id</code>.</li>
       <li>Send the whole conversation again, with the same tools.</li>
     </ol>
+    <p>Nothing waits for you on the server. The response is complete, and the work continues only with your next request.</p>
     <p>If the tool fails, still return a result, with <code>"is_error": true</code> and a message that says what went wrong
       and what to try next. Claude can then retry or explain. A missing result makes the next request fail. Source: <a
         href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls">Anthropic: handling tool
         calls</a>.</p>
 
     <h3 id="max-tokens">max_tokens: cut off</h3>
+    <p>The same name is used twice: <code>max_tokens</code> in your request is the limit, and <code>max_tokens</code> in
+      <code>stop_reason</code> means that the answer reached it.</p>
     <p>With <code>max_tokens</code> set to 50, an answer can stop at "automates deployment, scaling, and". Nothing failed, so
       you get no error: only <code>stop_reason</code> tells you. The right fix depends on what was cut:</p>
     <div class="tw" tabindex="0" role="region" aria-label="What to do after a max_tokens stop">
@@ -259,7 +271,7 @@ raise RuntimeError("Reached the request limit before Claude finished")</code></p
       English word, or less on current models (<a href="context-budget.html#tokens">why</a>). Input and output tokens have different prices, so you can't just add them:</p>
     <pre
       tabindex="0"><code>cost = input_tokens × input price + output_tokens × output price   (no caching or extra tool fees)</code></pre>
-    <p><strong>Example:</strong> the slide's 500 input and 100 output tokens on Claude Opus 5.6, at $4 and $20 per million
+    <p><strong>Example:</strong> 500 input and 100 output tokens on Claude Opus 5.6, at $4 and $20 per million
       tokens, cost $0.002 + $0.002 = $0.004. A fifth of the tokens, but half of the cost. Prices are from the <a
         href="https://platform.claude.com/docs/en/about-claude/pricing">pricing page</a> on 24 December 2026.</p>
     <ul>
@@ -275,64 +287,6 @@ raise RuntimeError("Reached the request limit before Claude finished")</code></p
     <p>Sources: <a href="https://platform.claude.com/docs/en/api/messages/create">Anthropic: Messages API reference</a> ·
       <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">prompt caching</a> · <a
         href="https://platform.claude.com/docs/en/build-with-claude/thinking/pricing">thinking pricing</a></p>
-
-    <h2 id="slides">What the slides leave out</h2>
-    <div class="tw" tabindex="0" role="region" aria-label="Where the slides simplify">
-      <table style="--c2:'More exactly'">
-        <thead>
-          <tr>
-            <th>On the slide</th>
-            <th>More exactly</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th>Cost = input tokens + output tokens</th>
-            <td>That is the token count. For cost, multiply each by its own price first.</td>
-          </tr>
-          <tr>
-            <th>Input = system prompt + history + user input</th>
-            <td>Tool definitions and tool results count too. In an agent they can be a large share.</td>
-          </tr>
-          <tr>
-            <th>Three stop reasons</th>
-            <td>These are the main ones for the exam, but the API has more, so the slide's matrix doesn't cover every response. Add a branch
-              for the others, and don't treat an unknown value as success.</td>
-          </tr>
-          <tr>
-            <th><code>tool_use</code>: execute tool</th>
-            <td>That is half of the job. You must also send the result back, or Claude never sees it.</td>
-          </tr>
-          <tr>
-            <th>The <code>tool_use</code> block has a name and input</th>
-            <td>It also has an <code>id</code>, which the slide omits. You need it to return the result.</td>
-          </tr>
-          <tr>
-            <th><code>max_tokens</code>: continue generation</th>
-            <td>Good for prose. For a cut-off tool call, retry with a higher limit instead.</td>
-          </tr>
-          <tr>
-            <th><code>"max_tokens": 50</code> next to <code>stop_reason</code></th>
-            <td><code>max_tokens</code> the number is a setting in your request. The response has only the
-              <code>stop_reason</code> with the same name.</td>
-          </tr>
-          <tr>
-            <th><code>stop_reason</code> controls agent behaviour</th>
-            <td>It is a signal. Your code, or the SDK's, reads it and controls the loop.</td>
-          </tr>
-          <tr>
-            <th><code>tool_use</code>: Claude is waiting</th>
-            <td>Nothing is running on the API side for your tool. The response is complete, and work continues only when you
-              send a new request with the history and the results.</td>
-          </tr>
-          <tr>
-            <th><code>"model": "claude-sonnet-4"</code></th>
-            <td>An illustration. Claude Sonnet 4 is retired on the Claude API; copy current IDs from the <a
-                href="https://platform.claude.com/docs/en/about-claude/models/overview">models page</a>.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
 
     <h2 id="check">Check yourself</h2>
     <details>
@@ -368,6 +322,7 @@ raise RuntimeError("Reached the request limit before Claude finished")</code></p
       <li>Anthropic: linked in each section</li>
       <li>To read more: <a
           href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/01-the-agentic-loop.md">chapter 1 of the vkorost book</a></li>
+      <li>Video: "Understanding Responses" and "Understanding stop reasons" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
     </ul>
 
     <nav class="pn" aria-label="Previous and next page">

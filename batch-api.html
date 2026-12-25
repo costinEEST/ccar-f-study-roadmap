@@ -15,12 +15,8 @@
     <h1>The Message Batches API</h1>
     <p>Send many independent requests together, continue with other work, and collect the answers later. You pay half the
       normal price. In return, you don't know when the results will be ready.</p>
-    <p class="dim">Notes from the "Understanding the Batch API" lesson in the <a
-        href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt CCAR-F
-        course</a> by <a href="https://www.linkedin.com/in/reachguptakaran/">Karan Gupta</a>, checked against <a
-        href="https://platform.claude.com/docs/en/build-with-claude/batch-processing">Anthropic's docs</a> and <a
-        href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=19">exam guide v1.2</a> on 24 December
-      2026. See also <a href="#slides">where the slides simplify</a>.</p>
+    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=19">exam guide v1.2</a> and Anthropic's docs on 25
+      December 2026.</p>
 
     <div class="warn">
       <p><strong>For the exam (task 4.5, <a
@@ -72,8 +68,9 @@
     <ul>
       <li><code>custom_id</code>: your own unique label, such as <code>invoice-0042</code>. Results can come back in any
         order, so this is the only safe way to match an answer to its document.</li>
-      <li><code>params</code>: the same fields as a normal request, including <code>model</code> and
-        <code>max_tokens</code>.</li>
+      <li><code>params</code>: the same fields as a normal request, including
+        <code>model</code> and <code>max_tokens</code>. A few options don't work in a batch, such as streaming, fast mode and
+        automatic fallback models (<a href="https://platform.claude.com/docs/en/build-with-claude/batch-processing">docs</a>).</li>
     </ul>
 
     <h2 id="steps">The four steps in Python</h2>
@@ -218,42 +215,6 @@ for item in client.messages.batches.results(batch.id):  # any order
       <li><strong>Anthropic's server tools</strong>, such as web search, do run inside a batch request.</li>
     </ul>
 
-    <h2 id="slides">Where the slides simplify</h2>
-    <div class="tw" tabindex="0" role="region" aria-label="Where the slides simplify">
-      <table style="--c2:'More exactly'">
-        <thead>
-          <tr>
-            <th>On the slide</th>
-            <th>More exactly</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th>Status: "Completed"</th>
-            <td>The value is <code>ended</code>. Some requests may have failed, so check each result.</td>
-          </tr>
-          <tr>
-            <th>Every request works identically to a standard call</th>
-            <td>Almost. Streaming, fast mode and automatic fallback models aren't supported.</td>
-          </tr>
-          <tr>
-            <th><code>params</code> contains only <code>messages</code></th>
-            <td>It is shortened. You also need <code>model</code> and <code>max_tokens</code>. The extra quotes and
-              backslashes in the JSON are mistakes; don't copy them.</td>
-          </tr>
-          <tr>
-            <th>With the standard API, the application halts entirely</th>
-            <td>Only if you write it that way. Normal calls can run in the background too. Choose a batch for the price and
-              volume, when the results can wait.</td>
-          </tr>
-          <tr>
-            <th>The slides shown don't mention the price</th>
-            <td>The 50% discount is the main reason to use a batch, and the exam expects it.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
     <h2 id="check">Check yourself</h2>
     <details>
       <summary>A manager wants to move both a pre-merge check and an overnight report to batches, to save 50%. What do you
@@ -279,6 +240,7 @@ for item in client.messages.batches.results(batch.id):  # any order
     <ul>
       <li>Bruniaux glossary: <a href="https://cc.bruniaux.com/glossary/message-batches-api/">Message Batches API</a></li>
       <li>Anthropic: <a href="https://platform.claude.com/docs/en/build-with-claude/batch-processing">batch processing</a></li>
+      <li>Video: "Understanding the Batch API" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
     </ul>
 
     <nav class="pn" aria-label="Previous and next page">

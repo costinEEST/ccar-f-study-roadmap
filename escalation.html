@@ -15,18 +15,15 @@
     <h1>Escalation triggers</h1>
     <p><strong>To escalate</strong> is to pass a case to a person. An agent should do this for clear reasons that you define, not
       because a customer sounds angry or because the agent says it is unsure.</p>
-    <p class="dim">Notes from the "Escalation Triggers" lesson in the <a
-        href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt CCAR-F
-        course</a> by <a href="https://www.linkedin.com/in/reachguptakaran/">Karan Gupta</a>, checked against <a
-        href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=21">exam guide v1.2</a> and Anthropic's docs on
-      24 December 2026. See also <a href="#slides">where the slides simplify</a>.</p>
+    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=21">exam guide v1.2</a> and Anthropic's docs on 25
+      December 2026.</p>
 
     <div class="warn">
       <p><strong>For the exam (task 5.2, <a
             href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=21">p.21–22</a>):</strong></p>
       <ul>
         <li><strong>Escalate when</strong> the customer asks for a person, the policy has a gap or an exception is needed, or the
-          agent can't make progress. <strong>The slides I have don't show the last one.</strong></li>
+          agent can't make progress.</li>
         <li><strong>Don't use</strong> the customer's mood or the agent's own confidence score as the trigger.</li>
         <li><strong>A difficult case is not enough.</strong> If the policy is clear and the agent has the tools, it should solve
           it.</li>
@@ -111,6 +108,8 @@
     <h2 id="ask">Ask the customer, or escalate?</h2>
     <p>Sometimes the agent only needs one more detail. If a search for "Maria Pop" finds three customers, it should ask for an
       email address or an order number. It shouldn't choose the most likely one, and it doesn't need a person yet.</p>
+    <p>The same applies to policies. "No policy found" can mean that the search failed or used the wrong words. Check that
+      before you call it a policy gap.</p>
 
     <h2 id="several">One message, several problems</h2>
     <p>"My mug arrived broken, I was charged twice, and I want to change my address." Split this into three problems, look into them
@@ -157,44 +156,6 @@ Done so far: order and delivery date checked, no refund made
 Why it needs you: the amount is over my $500 limit
 Suggestion: approve the full refund</code></pre>
 
-    <h2 id="slides">Where the slides simplify</h2>
-    <div class="tw" tabindex="0" role="region" aria-label="Where the slides simplify">
-      <table style="--c2:'More exactly'">
-        <thead>
-          <tr>
-            <th>On the slide</th>
-            <th>More exactly</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th>A closed system with four walls</th>
-            <td>The guide also has "no meaningful progress". Without it, the agent could keep trying for a long time.</td>
-          </tr>
-          <tr>
-            <th>"0 results found" means a policy gap</th>
-            <td>Maybe the search failed or used the wrong words. Check that first.</td>
-          </tr>
-          <tr>
-            <th>Rules make the system predictable</th>
-            <td>A limit in code is predictable. A rule in a prompt helps a lot, but Claude can still make a mistake.</td>
-          </tr>
-          <tr>
-            <th>The agent can approve anything under $500</th>
-            <td>Exactly $500 is allowed too (the slide says ≤ $500). The other refund rules still apply.</td>
-          </tr>
-          <tr>
-            <th>Ignore if the customer is happy or angry</th>
-            <td>Ignore it for the <em>decision</em>, not for the reply. A kind answer still matters.</td>
-          </tr>
-          <tr>
-            <th>Security risk level as a threshold</th>
-            <td>Only when clear rules set the level, not when the model guesses it.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
     <h2 id="check">Check yourself</h2>
     <details>
       <summary>A customer writes "I want a human". The agent can solve the problem in 10 seconds. What should it do?</summary>
@@ -224,6 +185,7 @@ Suggestion: approve the full refund</code></pre>
       <li>Anthropic: <a
           href="https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat">customer support
           agent</a>, <a href="https://code.claude.com/docs/en/agent-sdk/hooks">hooks in the Agent SDK</a></li>
+      <li>Video: "Escalation Triggers" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
     </ul>
 
     <nav class="pn" aria-label="Previous and next page">

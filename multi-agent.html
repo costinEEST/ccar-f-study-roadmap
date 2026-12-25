@@ -16,11 +16,8 @@
     <p>One agent with too many tools, topics and roles can get confused. You can split the work: a <strong>coordinator</strong>
       gives tasks to <strong>subagents</strong>, and each has its own instructions, tools and context. This helps with some
       problems, but it costs more, so try simpler fixes first.</p>
-    <p class="dim">Notes from the "Multi-Agent Systems" lesson in the <a
-        href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt CCAR-F
-        course</a> by <a href="https://www.linkedin.com/in/reachguptakaran/">Karan Gupta</a>, checked against Anthropic's
-      docs and <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=5">exam guide v1.2</a> on 24
-      December 2026. See also <a href="#slides">where the slides simplify</a>.</p>
+    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=5">exam guide v1.2</a> and Anthropic's docs on 25
+      December 2026.</p>
 
     <div class="warn">
       <p><strong>For the exam:</strong></p>
@@ -70,7 +67,7 @@
         </tbody>
       </table>
     </div>
-    <p><strong>Example, too many tools:</strong> the note on the slide lists GitLab, Jenkins and GitHub Actions. If an agent has a
+    <p><strong>Example, too many tools:</strong> your projects use GitLab, Jenkins and GitHub Actions. If an agent has a
       "run pipeline" tool for each, a request to "run the build" is unclear. First, say in each description which projects it
       is for. If one project uses only GitHub Actions, don't load the other two.</p>
 
@@ -92,10 +89,10 @@
         href="https://claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them">article</a>). The benefit can also
       be large: in its own research test, a multi-agent system did 90.2% better than a single agent (<a
         href="https://www.anthropic.com/engineering/multi-agent-research-system">article</a>). That was for broad research, so
-      don't expect the same for every task.</p>
+      don't expect the same for every task. More agents also mean more prompts and handoffs to test.</p>
 
     <h2 id="split">Split by context, not by job title</h2>
-    <p>The slide shows an analyst, a writer, an email assistant and a project manager. It is tempting to make each one an agent,
+    <p>Think of an analyst, a writer, an email assistant and a project manager. It is tempting to make each one an agent,
       but they work on the same material, one after another. Every handoff can lose details. Anthropic found that agents
       split by role can spend more tokens on coordination than on the work.</p>
     <p><strong>Ask:</strong> can this part be done with a short brief, and return a short result?</p>
@@ -129,7 +126,7 @@
     </div>
 
     <h2 id="hub">Coordinator and subagents</h2>
-    <p>This is the "hub and spokes" on the slide. For "Compare three suppliers", the coordinator:</p>
+    <p>This pattern is called <a href="hub-and-spoke.html">hub-and-spoke</a>. For "Compare three suppliers", the coordinator:</p>
     <ol>
       <li><strong>Splits</strong> the work, so that the parts cover everything and don't overlap.</li>
       <li><strong>Gives each <a href="https://cc.bruniaux.com/guide/glossary/#subagent">subagent</a> a full brief</strong>: the goal,
@@ -201,46 +198,6 @@
     </ul>
     <p>This is in task 2.3 (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=11">p.11</a>) and official sample question 9 (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=33">p.33</a>).</p>
 
-    <h2 id="slides">Where the slides simplify</h2>
-    <div class="tw" tabindex="0" role="region" aria-label="Where the slides simplify">
-      <table style="--c2:'More exactly'">
-        <thead>
-          <tr>
-            <th>On the slide</th>
-            <th>More exactly</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th>The winning architecture is usually several agents</th>
-            <td>Anthropic advises the simplest design that works, which is often one agent. Split for a clear reason.</td>
-          </tr>
-          <tr>
-            <th>1 agent + 20 tools = infinite paths</th>
-            <td>Not literally. More tools do make the choice harder, especially when their descriptions are similar.</td>
-          </tr>
-          <tr>
-            <th>Large agents fail because the context is too large</th>
-            <td>Quality often drops <a href="context-budget.html#window">before the limit</a>. Several agents also use more
-              tokens in total; each one just has less in its own window.</td>
-          </tr>
-          <tr>
-            <th>Monolith → microservices</th>
-            <td>Useful, with the same warning: more parts mean more coordination and more places to fail. Unlike normal
-              services, agents can also answer the same request differently each time.</td>
-          </tr>
-          <tr>
-            <th>5. Learn and get better</th>
-            <td>The model doesn't learn from your run. Your app can save notes, and load them next time.</td>
-          </tr>
-          <tr>
-            <th>Structured outputs are part of the context</th>
-            <td>They control the shape of the answer. They help when one agent passes its result to another.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
     <h2 id="check">Check yourself</h2>
     <details>
       <summary>An agent with 18 tools often chooses the wrong one. What are good first steps?</summary>
@@ -264,12 +221,14 @@
 
     <h2 id="sources">Sources</h2>
     <ul>
+      <li><a href="https://cc.bruniaux.com/diagrams/#multi-agent">Bruniaux: diagrams</a>. Open "Multi-Agent Patterns": when to use one agent or several.</li>
       <li>Bruniaux glossary: <a href="https://cc.bruniaux.com/guide/glossary/#subagent">sub-agent</a>, <a
           href="https://cc.bruniaux.com/guide/glossary/#agent">agent</a>. Cheat sheet: <a href="https://cc.bruniaux.com/cheatsheets/m16-multi-agent-topologie/">ways to connect agents</a></li>
       <li>Anthropic: <a href="https://claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them">when to use
           multi-agent systems</a>, <a href="https://www.anthropic.com/engineering/multi-agent-research-system">how it built its
           research system</a>, <a href="https://code.claude.com/docs/en/agent-sdk/subagents">subagents in the Agent SDK</a>
       </li>
+      <li>Video: "Multi-Agent Systems" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
     </ul>
 
     <nav class="pn" aria-label="Previous and next page">

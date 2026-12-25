@@ -15,11 +15,8 @@
     <h1>Context isolation</h1>
     <p>Each subagent works in its own context. It doesn't see the coordinator's conversation, and the coordinator doesn't see
       its working steps, only its final report. So the coordinator must put everything that the subagent needs in the brief.</p>
-    <p class="dim">Notes from the "Context Isolation" lesson in the <a
-        href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt CCAR-F
-        course</a> by <a href="https://www.linkedin.com/in/reachguptakaran/">Karan Gupta</a>, checked against Anthropic's
-      docs and <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=5">exam guide v1.2</a> on 24
-      December 2026. See also <a href="#slides">where the slides simplify</a>.</p>
+    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=5">exam guide v1.2</a> and Anthropic's docs on 25
+      December 2026.</p>
 
     <div class="warn">
       <p><strong>For the exam:</strong></p>
@@ -156,6 +153,8 @@ If something is missing, say so. Don't guess.</code></pre>
     <p>The subagent may read 30 files, but the coordinator gets only its report. This keeps the coordinator's context small. It
       also means that anything missing from the report is lost to the coordinator. So say in the brief what must come back:
       findings, sources, dates and problems.</p>
+    <p>The coordinator needs the goal, the plan and the reports, not every log line. Its own context can get too full as well.
+      And it should still check the reports: isolation removes distractions, not mistakes.</p>
 
     <h2 id="fork">The exception: a fork</h2>
     <p>A <strong>fork</strong> is a subagent that starts with a copy of the whole conversation. It is useful when:</p>
@@ -176,41 +175,6 @@ If something is missing, say so. Don't guess.</code></pre>
       <strong>doesn't</strong> see your conversation (<a
         href="https://code.claude.com/docs/en/skills#run-skills-in-a-subagent">docs</a>). The exam guide has this in task 3.2 (<a
         href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=13">p.13</a>).</p>
-
-    <h2 id="slides">Where the slides simplify</h2>
-    <div class="tw" tabindex="0" role="region" aria-label="Where the slides simplify">
-      <table style="--c2:'More exactly'">
-        <thead>
-          <tr>
-            <th>On the slide</th>
-            <th>More exactly</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th>Should subagents get the full history? No.</th>
-            <td>Right as the usual answer, and for the exam. A fork is the exception.</td>
-          </tr>
-          <tr>
-            <th>Full context: guaranteed failure</th>
-            <td>Not guaranteed. It is usually wasteful, and quality can drop.</td>
-          </tr>
-          <tr>
-            <th>Isolation reduces cost</th>
-            <td>Compared with sending everything to every agent, yes. Several agents still usually <a
-                href="multi-agent.html#when">cost more than one</a>.</td>
-          </tr>
-          <tr>
-            <th>Isolation guarantees predictable reasoning</th>
-            <td>Nothing guarantees that. Isolation removes distractions, but you still need to check the result.</td>
-          </tr>
-          <tr>
-            <th>The coordinator should know everything</th>
-            <td>It needs the goal, the plan and the reports, not every log line. Its own context can get too full as well.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
 
     <h2 id="check">Check yourself</h2>
     <details>
@@ -238,11 +202,13 @@ If something is missing, say so. Don't guess.</code></pre>
 
     <h2 id="sources">Sources</h2>
     <ul>
+      <li><a href="https://cc.bruniaux.com/diagrams/#architecture">Bruniaux: diagrams</a>. Open "Architecture Internals": subagent context isolation.</li>
       <li>Bruniaux glossary: <a href="https://cc.bruniaux.com/guide/glossary/#subagent">sub-agent</a>, <a
           href="https://cc.bruniaux.com/glossary/context-engineering/">context engineering</a>. Cheat sheet: <a href="https://cc.bruniaux.com/cheatsheets/m03-sessions-continuite/">sessions</a></li>
       <li>Anthropic: <a href="https://code.claude.com/docs/en/agent-sdk/subagents#what-subagents-inherit">what subagents
           inherit</a>, <a href="https://code.claude.com/docs/en/sub-agents#fork-the-current-conversation">forks</a>, <a
           href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">context engineering</a></li>
+      <li>Video: "Context Isolation" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
     </ul>
 
     <nav class="pn" aria-label="Previous and next page">
