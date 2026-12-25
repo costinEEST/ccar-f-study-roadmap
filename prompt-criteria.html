@@ -14,7 +14,7 @@
   <main>
     <p><a href="roadmap.html#domains">← Roadmap, tasks 4.1 and 4.2</a> · <a href="notes.html">All notes</a></p>
     <h1>Clear criteria and examples</h1>
-    <p>"Be careful" doesn't tell Claude what to do differently. A list of what to report and what to skip does. When rules still leave room for doubt, a few well-chosen examples remove it.</p>
+    <p>A good prompt says exactly what you want. "Be careful" doesn't tell Claude what to do differently. A list of what to report and what to skip does. When rules still leave room for doubt, a few well-chosen examples remove it.</p>
     <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=16">exam guide v1.2</a> and Anthropic's docs on 25 December 2026.</p>
     <div class="warn">
     <p><strong>For the exam:</strong></p>
@@ -23,6 +23,125 @@
       <li><strong>Too many false alarms (task 4.1, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=16">p.16</a>):</strong> say exactly what to report and what to skip. "Only high confidence" doesn't help.</li>
       <li><strong>Inconsistent output (task 4.2, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=17">p.17</a>):</strong> add 2–4 examples of the <em>difficult</em> cases, with the reason for each decision.</li>
     </ul>
+    </div>
+
+    <h2 id="parts">The parts of a good prompt</h2>
+
+    <p>"Analyze this" leaves Claude to guess what you want. Imagine a new colleague who is very good but knows nothing about your project. If your prompt would confuse them, it will confuse Claude too.</p>
+
+    <p>Here is a complete prompt for one task, explaining what went wrong on a server:</p>
+
+<pre style="white-space: pre-wrap"><code>You help the on-call engineer understand incidents.
+
+&lt;instructions&gt;
+Read the log and explain the incident.
+1. List the errors, with the time of each one.
+2. Give the most probable cause, and the log lines that support it.
+3. Suggest the next step.
+The engineer reads this on a phone at night, so use at most 150 words.
+&lt;/instructions&gt;
+
+&lt;rules&gt;
+Use only facts from the log.
+If the log doesn't show the cause, write "Cause: not shown in the log" and say what to check.
+&lt;/rules&gt;
+
+&lt;format&gt;
+Errors:
+Cause:
+Evidence:
+Next step:
+&lt;/format&gt;
+
+&lt;log&gt;
+…
+&lt;/log&gt;</code></pre>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Parts of a prompt and what goes wrong without them">
+      <table style="--c2:&#x27;What it does&#x27;;--c3:&#x27;Without it&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Part</th>
+            <th scope="col">What it does</th>
+            <th scope="col">Without it</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Role</th>
+            <td>Sets the focus and the tone. One sentence is enough.</td>
+            <td>The answer is too general</td>
+          </tr>
+          <tr>
+            <th scope="row">Task</th>
+            <td>Says exactly what to do, in steps if the order matters</td>
+            <td>Claude guesses what you want</td>
+          </tr>
+          <tr>
+            <th scope="row">Reason</th>
+            <td>Says why, so Claude can decide cases that you didn’t mention</td>
+            <td>Rules are followed too literally, or in the wrong places</td>
+          </tr>
+          <tr>
+            <th scope="row">Rules</th>
+            <td>Set the limits, and say what to do when information is missing</td>
+            <td>Gaps can be filled with guesses</td>
+          </tr>
+          <tr>
+            <th scope="row">Format</th>
+            <td>Names the sections or fields</td>
+            <td>Each answer looks different</td>
+          </tr>
+          <tr>
+            <th scope="row">Examples</th>
+            <td>Show the difficult cases (<a href="#examples">below</a>)</td>
+            <td>Similar cases get different answers</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>You don't always need all six. A small, clear request can be one sentence. Add a part when you see the problem that it solves.</p>
+
+    <p><strong>Why the tags?</strong> Tags such as <code>&lt;rules&gt;</code> and <code>&lt;log&gt;</code> show Claude which text is an instruction and which is data. Choose clear names and use the same ones everywhere. Tags make mistakes less likely, but they don't protect you from harmful instructions hidden in the data (<a href="https://cc.bruniaux.com/cheatsheets/c03-xml-prompting-anchors/">XML in prompts</a>).</p>
+
+    <h3 id="unknown">Let Claude say "I don't know"</h3>
+
+    <p>"Don't guess" is only half a rule. Also say what to do instead, as in the prompt above: write "not shown in the log". Anthropic's docs recommend this against invented facts, together with asking for the lines that support each claim (<a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations">docs</a>).</p>
+
+    <p>The same is true for style: "write in full paragraphs" works better than "don't use lists".</p>
+
+    <h3 id="limits">What a prompt can't guarantee</h3>
+
+    <p>A good prompt makes the right answer much more likely, but never certain. When it must be certain, use something stronger:</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="When a prompt is not enough">
+      <table style="--c2:&#x27;A prompt is enough when&#x27;;--c3:&#x27;Otherwise use&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">You need</th>
+            <th scope="col">A prompt is enough when</th>
+            <th scope="col">Otherwise use</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">A fixed format</th>
+            <td>A person reads the answer</td>
+            <td><a href="structured-output.html">A schema</a>, when a program reads it</td>
+          </tr>
+          <tr>
+            <th scope="row">True facts</th>
+            <td>A mistake is cheap and easy to see</td>
+            <td><a href="structured-output.html#semantic">Checks in code</a>, or a person</td>
+          </tr>
+          <tr>
+            <th scope="row">A rule that is never broken</th>
+            <td>An exception does no harm</td>
+            <td><a href="hooks.html#choose">A hook or a permission rule</a>, for example for refunds</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
 
     <h2 id="criteria">From vague to clear</h2>
@@ -132,7 +251,10 @@ Reason: an outage would look like "no orders".
 
     <p>The two look alike, but the answers differ. The reason lets Claude decide new cases that aren't in the examples.</p>
 
+    <p>This is called <em>few-shot prompting</em>: you show a few inputs with the right answers.</p>
+
     <ul>
+      <li><strong>One example isn't enough to show a rule.</strong> "Server restart → infrastructure, medium" doesn't say why it's medium. For "database timeout", Claude still has to guess the priority. Define the levels, and show cases with different ones.</li>
       <li><strong>How many?</strong> The guide says 2–4; Anthropic's docs say 3–5. A few different ones are better than many similar ones.</li>
       <li><strong>Show the format too:</strong> place, problem, severity, suggested fix.</li>
       <li><strong>Mix the results.</strong> If every example has a finding, Claude learns to always find something.</li>
@@ -196,6 +318,16 @@ Reason: an outage would look like "no orders".
     <h2 id="check">Check yourself</h2>
 
     <details>
+      <summary>Your prompt says "don't guess", but Claude still invents a cause when the log doesn't show one. What do you add?</summary>
+      <p>Say what to write instead, such as "Cause: not shown in the log", and ask for the lines that support each cause.</p>
+    </details>
+
+    <details>
+      <summary>The prompt lists the exact sections, and a program reads the answer. Once a week, it fails to read one. Do you write the format rule in capitals?</summary>
+      <p>No. A prompt can't guarantee a format. Use a schema.</p>
+    </details>
+
+    <details>
       <summary>A review bot reports 40 style problems for each real bug. Do you ask it to report only what it's 90% sure about?</summary>
       <p>No. List what to report and what to skip. The model's own certainty isn't a reliable filter.</p>
     </details>
@@ -218,8 +350,9 @@ Reason: an outage would look like "no orders".
     <h2 id="sources">Sources</h2>
 
     <ul>
-      <li>Bruniaux: <a href="https://cc.bruniaux.com/glossary/fewshot-prompting/">few-shot prompting</a>, <a href="https://cc.bruniaux.com/guide/glossary/#evaluation">evaluation</a></li>
-      <li>Anthropic: <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">prompting best practices</a></li>
+      <li>Bruniaux: <a href="https://cc.bruniaux.com/glossary/fewshot-prompting/">few-shot prompting</a>, <a href="https://cc.bruniaux.com/cheatsheets/c02-prompting-basics/">prompting basics</a>, <a href="https://cc.bruniaux.com/guide/glossary/#evaluation">evaluation</a></li>
+      <li>Anthropic: <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">prompting best practices</a>, <a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations">fewer invented facts</a></li>
+      <li>Video: "Understanding Prompting" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
       <li>To read more: <a href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/09-prompting-for-precision.md">chapter 9 of the vkorost book</a></li>
     </ul>
 
