@@ -27,6 +27,18 @@
     </ul>
     </div>
 
+    <h2 id="what">What problem does it solve?</h2>
+
+    <p>Say that you have three AI apps and four systems: Jira, GitHub, a database and a calendar. Without a standard, each app needs its own connection to each system: 3 × 4 = 12. With MCP, each system has one server and each app speaks MCP: 3 + 4 = 7 parts.</p>
+
+    <p>The MCP docs compare it with <a href="https://modelcontextprotocol.io/docs/getting-started/intro">a USB-C port</a>: one shape of plug for many devices. The plug is standard, but you still decide what to connect, sign in to it, and check that you trust it.</p>
+
+    <ul>
+      <li><strong>Host:</strong> the app that you use, such as Claude Code.</li>
+      <li><strong>Client:</strong> the part of the host that talks to one server. Each server gets its own client.</li>
+      <li><strong>Server:</strong> the program that offers tools and data.</li>
+    </ul>
+
     <h2 id="parts">Tools, resources and prompts</h2>
 
     <div class="tw" tabindex="0" role="region" aria-label="The three MCP building blocks">
@@ -60,7 +72,67 @@
 
     <p><strong>Why resources matter in the exam:</strong> without a list of tables, Claude calls <code>describe_table</code> again and again to find out what exists. If the server offers the list as a resource, Claude can see it first and make fewer calls.</p>
 
+    <p>In Claude Code, you add a resource by typing <code>@</code> and choosing it. Claude can also list and read resources itself.</p>
+
     <p>A resource is still text from another system. Treat it as data, not as instructions.</p>
+
+    <h2 id="discover">How Claude learns about the tools</h2>
+
+    <ol>
+      <li><strong>Connect.</strong> Claude Code starts the server or opens its address.</li>
+      <li><strong>Ask.</strong> It requests the list of tools (<code>tools/list</code>).</li>
+      <li><strong>Receive.</strong> The server sends each tool's name, description and <a href="input-schema.html">input schema</a>.</li>
+      <li><strong>Use.</strong> Claude chooses a tool, and Claude Code sends the call to the server (<code>tools/call</code>).</li>
+    </ol>
+
+    <p>So you configure the server, not each tool. If the server later changes its tools, it can tell Claude Code, which reads the list again (<a href="https://code.claude.com/docs/en/mcp#dynamic-tool-updates">docs</a>).</p>
+
+    <p><strong>Found isn't the same as loaded.</strong> By default, Claude Code first shows Claude only the tools' names and the server's own instructions. Claude loads a full description when it needs it. This is <a href="https://cc.bruniaux.com/guide/glossary/#mcp-tool-search">tool search</a>, and it saves context.</p>
+
+    <p><strong>Found isn't the same as allowed.</strong> Your permission rules still decide which tools Claude may use.</p>
+
+    <h2 id="local">Local or remote server</h2>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Local and remote MCP servers">
+      <table style="--c2:&#x27;Local&#x27;;--c3:&#x27;Remote&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Question</th>
+            <th scope="col">Local</th>
+            <th scope="col">Remote</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Where does it run?</th>
+            <td>On your computer</td>
+            <td>On another computer, often in the cloud</td>
+          </tr>
+          <tr>
+            <th scope="row">How does it connect?</th>
+            <td><code>stdio</code>: Claude Code starts a program</td>
+            <td><code>http</code>: Claude Code calls an address</td>
+          </tr>
+          <tr>
+            <th scope="row">Good for</th>
+            <td>Your files, a local database, your own scripts</td>
+            <td>Shared systems: GitHub, Jira, company services</td>
+          </tr>
+          <tr>
+            <th scope="row">Who updates it?</th>
+            <td>Each person</td>
+            <td>The team or company that runs it</td>
+          </tr>
+          <tr>
+            <th scope="row">Sign-in</th>
+            <td>Usually a key in an environment variable</td>
+            <td>Usually a login (OAuth) or a token in a header</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>Local doesn't mean private.</strong> A local server is a program with your rights. It can read your files and send data over the network. Check who wrote it before you install it. What a tool returns also goes to Claude, wherever the server runs.</p>
 
     <h2 id="where">Where the configuration goes</h2>
 
@@ -95,7 +167,11 @@
 
     <p>The exam guide names only the first two. If the same server name appears in several places, local wins, then project, then user. Claude Code takes the <strong>whole entry</strong> from the winner and doesn't mix the fields. So a personal copy with a new address, but without the login header, simply has no login.</p>
 
-    <p>A <code>.mcp.json</code> for a team:</p>
+    <p><strong>Don't mix up two meanings of "local".</strong> A local <em>server</em> runs on your computer. The local <em>scope</em> says who gets the configuration. A remote server can have local scope.</p>
+
+    <h3 id="file">A <code>.mcp.json</code> for a team</h3>
+
+    <p>It has one remote and one local server:</p>
 
 <pre><code>{
   "mcpServers": {
@@ -103,22 +179,38 @@
       "type": "http",
       "url": "https://tickets.example.com/mcp",
       "headers": { "Authorization": "Bearer ${TICKETS_TOKEN}" }
+    },
+    "docs": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem@2.5.0",
+        "--read-only",
+        "--confine-roots",
+        "${DOCS_DIR:-./docs}"
+      ]
     }
   }
 }</code></pre>
 
     <ul>
+      <li><strong><code>mcpServers</code></strong> holds all the servers. You choose the names: <code>tickets</code> and <code>docs</code>.</li>
+      <li><strong>A remote server needs <code>type</code> and <code>url</code>.</strong> Without <code>type</code>, Claude Code expects a local program and skips the server.</li>
+      <li><strong>A local server needs <code>command</code>,</strong> and often <code>args</code>. Here, the server may only read, and only in the last folder. <code>--confine-roots</code> stops the app from choosing a wider one.</li>
+      <li><strong>The version number, <code>@2.5.0</code>,</strong> gives everyone the same program. Without it, <code>npx</code> can bring a newer one that nobody checked.</li>
       <li><strong><code>${TICKETS_TOKEN}</code></strong> is read from each person's environment. The file goes into Git; the token doesn't.</li>
-      <li><strong><code>${NAME:-value}</code></strong> gives a default.</li>
+      <li><strong><code>${NAME:-value}</code></strong> gives a default. Here, <code>./docs</code> is used if <code>DOCS_DIR</code> isn't set.</li>
       <li><strong>People must approve</strong> a project's servers the first time. In a <code>-p</code> run there is nobody to ask, so they load without approval. Use only repositories that you trust there.</li>
     </ul>
+
+    <p>To see if a server works, run <code>claude mcp list</code> in the terminal, or <code>/mcp</code> in Claude Code.</p>
 
     <h2 id="many">Several servers at once</h2>
 
     <p>All connected servers are available at the same time. In Claude Code, a tool's full name shows its server: <code>mcp__tickets__create_ticket</code>. You use this name in permission rules and <a href="hooks.html#matcher">hook matchers</a>.</p>
 
     <ul>
-      <li><strong>Many servers mean many tools.</strong> Connect only what the project uses.</li>
+      <li><strong>Many servers mean many tools.</strong> Tool search keeps their descriptions out of the context, but similar tools are still easy to confuse. Connect only what the project uses.</li>
       <li><strong>Different servers use different formats.</strong> One returns a Unix time, another an ISO date. A <a href="hooks.html"><code>PostToolUse</code> hook</a> can make them the same.</li>
     </ul>
 
@@ -135,7 +227,7 @@
       <li><strong>Write your own</strong> for what only your team has, such as your own deployment steps.</li>
     </ul>
 
-    <p>Two ways to connect: <strong>stdio</strong> starts a program on your computer, and <strong>HTTP</strong> calls a remote server. The older SSE type is deprecated. Hosting servers is outside the exam (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=41">p.41</a>).</p>
+    <p>For a remote server, choose HTTP. The older SSE type is deprecated. Hosting servers is outside the exam (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=41">p.41</a>).</p>
 
     <h2 id="check">Check yourself</h2>
 
@@ -147,6 +239,21 @@
     <details>
       <summary>How do you share a server that needs a token?</summary>
       <p>Commit <code>.mcp.json</code> with <code>${TOKEN_NAME}</code>. Each person sets the variable.</p>
+    </details>
+
+    <details>
+      <summary>The server adds a new tool. Do you add it to <code>.mcp.json</code>?</summary>
+      <p>No. The file names the server. Claude Code asks the server for its tools.</p>
+    </details>
+
+    <details>
+      <summary>An entry has a <code>url</code> but no <code>type</code>. Why doesn't it work?</summary>
+      <p>Without <code>type</code>, Claude Code expects a local program. Add <code>"type": "http"</code>.</p>
+    </details>
+
+    <details>
+      <summary>A server runs on your laptop. Is your data safe because it's local?</summary>
+      <p>Not automatically. It has your rights and can use the network, and its results go to Claude.</p>
     </details>
 
     <details>
@@ -162,10 +269,11 @@
     <h2 id="sources">Sources</h2>
 
     <ul>
-      <li>Bruniaux: <a href="https://cc.bruniaux.com/cheatsheets/t12-mcp-servers-overview/">MCP overview</a>, <a href="https://cc.bruniaux.com/cheatsheets/t15-mcp-secrets-management/">keeping secrets out of the configuration</a></li>
+      <li>Bruniaux: <a href="https://cc.bruniaux.com/guide/glossary/#mcp-model-context-protocol">MCP in short</a>, <a href="https://cc.bruniaux.com/cheatsheets/t12-mcp-servers-overview/">MCP overview</a>, <a href="https://cc.bruniaux.com/cheatsheets/t15-mcp-secrets-management/">keeping secrets out of the configuration</a></li>
       <li>Anthropic, for scopes and approval: <a href="https://code.claude.com/docs/en/mcp">MCP in Claude Code</a></li>
-      <li>MCP: <a href="https://modelcontextprotocol.io/specification/2026-07-28">specification of 28 July 2026</a></li>
+      <li>MCP: <a href="https://modelcontextprotocol.io/docs/learn/architecture">architecture</a>, <a href="https://modelcontextprotocol.io/specification/2026-07-28">specification of 28 July 2026</a></li>
       <li>To read more: <a href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/05-mcp-and-the-built-in-toolkit.md">chapter 5 of the vkorost book</a></li>
+      <li>Video: "MCP" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
     </ul>
 
     <nav class="pn" aria-label="Previous and next page">
