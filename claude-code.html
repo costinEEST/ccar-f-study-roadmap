@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>How Claude Code works – CCAR-F notes</title>
+  <meta name="description" content="CCAR-F domain 3, background: what Claude Code is, how it works through a task, what it can access and which file controls what.">
+  <link rel="stylesheet" href="notes.css">
+</head>
+
+<body>
+  <main>
+    <p><a href="roadmap.html#domains">← Roadmap, domain 3</a> · <a href="notes.html">All notes</a></p>
+    <h1>How Claude Code works</h1>
+    <p>Claude Code is an agent for software work. You describe a goal. It reads your project, changes files, runs commands and checks the result. This page gives you the overview; the next pages explain each part.</p>
+    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=12">exam guide v1.2</a> and Anthropic's docs on 25 December 2026.</p>
+    <div class="warn">
+    <p><strong>For the exam:</strong></p>
+
+    <ul>
+      <li><strong>This page is background.</strong> No exam task asks what Claude Code is. Two scenarios are built around it: code generation and CI (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=4">p.4</a>).</li>
+      <li><strong>The questions ask how to set it up:</strong> which file, which mode, which option. Start with <a href="#files">which file does what</a>.</li>
+    </ul>
+    </div>
+
+    <h2 id="what">More than autocomplete</h2>
+
+    <p>Autocomplete suggests the next lines while you type. Claude Code works on a whole task:</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Autocomplete compared with Claude Code">
+      <table style="--c2:&#x27;Autocomplete&#x27;;--c3:&#x27;Claude Code&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Question</th>
+            <th scope="col">Autocomplete</th>
+            <th scope="col">Claude Code</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">What do you give it?</th>
+            <td>The code around your cursor</td>
+            <td>A goal: "Fix the login error"</td>
+          </tr>
+          <tr>
+            <th scope="row">What does it look at?</th>
+            <td>Usually the open file, and some related code</td>
+            <td>Any file in the project that it needs</td>
+          </tr>
+          <tr>
+            <th scope="row">What does it do?</th>
+            <td>Suggests text</td>
+            <td>Reads, edits, runs commands and tests</td>
+          </tr>
+          <tr>
+            <th scope="row">Who checks the result?</th>
+            <td>You</td>
+            <td>Claude can run the tests first. Then you review the change</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>It isn't only for the terminal.</strong> Claude Code also runs in VS Code and JetBrains, in a desktop app, on the web and in <a href="ci.html">CI</a> (<a href="https://code.claude.com/docs/en/overview">docs</a>).</p>
+
+    <p><strong>It doesn't read the whole project first.</strong> It can open any file, but it searches and reads only what the task needs. Everything it reads uses <a href="context-budget.html">context</a>.</p>
+
+    <h2 id="loop">How it works through a task</h2>
+
+    <ol>
+      <li><strong>Gather context:</strong> search and read.</li>
+      <li><strong>Take action:</strong> edit files, run commands.</li>
+      <li><strong>Verify:</strong> run the tests, read the errors.</li>
+    </ol>
+
+    <p>Then it repeats until the task is done. These aren't fixed steps. A question may need only the first one. A bug may need all three, several times. After each result, Claude decides what to do next. It's the same <a href="agentic-loop.html">agentic loop</a> as in domain 1.</p>
+
+    <p><strong>Two parts work together.</strong> The model decides. Claude Code, the program around it, provides the <a href="built-in-tools.html">tools</a>, runs them and checks permissions. This program is called the <a href="https://cc.bruniaux.com/guide/glossary/#agent-harness">harness</a>.</p>
+
+    <p><strong>You are part of the loop.</strong> Press <kbd>Esc</kbd> to stop Claude, or type a correction while it works.</p>
+
+    <h3 id="example">Example: check a build pipeline</h3>
+
+    <p>You ask: "Review our <code>Jenkinsfile</code>. List the problems, but don't change anything yet."</p>
+
+    <ol>
+      <li><strong>Gather:</strong> Claude reads the <code>Jenkinsfile</code> and the scripts that it calls. It finds a password in the text, two stages that do the same work, and no message when a build fails.</li>
+      <li><strong>You decide:</strong> "Fix all three."</li>
+      <li><strong>Act:</strong> Claude edits the file. The password now comes from the Jenkins credentials store.</li>
+      <li><strong>Verify:</strong> a test build runs on a branch, and you review the change before it reaches the main branch.</li>
+    </ol>
+
+    <p><strong>One step is left for you:</strong> replace the old password. It's still in the Git history, so removing it from the file isn't enough.</p>
+
+    <h2 id="files">Which file does what?</h2>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Files that control Claude Code in a project">
+      <table style="--c2:&#x27;What it is for&#x27;;--c3:&#x27;Example&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">File</th>
+            <th scope="col">What it is for</th>
+            <th scope="col">Example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><code>CLAUDE.md</code></th>
+            <td><a href="claude-md.html">Instructions</a> for every session</td>
+            <td>"Run <code>npm test</code> before you finish"</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>.claude/rules/</code></th>
+            <td><a href="claude-md.html#paths">Instructions</a> for certain files</td>
+            <td>Rules for all test files</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>.claude/settings.json</code></th>
+            <td><a href="claude-md.html#settings">Settings</a>: permissions, hooks and more</td>
+            <td>Never read <code>.env</code></td>
+          </tr>
+          <tr>
+            <th scope="row"><code>.claude/skills/</code></th>
+            <td><a href="skills.html">Steps for a task</a>, loaded when needed</td>
+            <td>How to prepare a release</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>.claude/agents/</code></th>
+            <td><a href="tool-design.html#limit">Subagents</a> with their own tools</td>
+            <td>A reviewer that can only read</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>.mcp.json</code></th>
+            <td><a href="mcp.html#file">Connections</a> to other systems</td>
+            <td>The team's ticket system</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>Hooks don't have a special folder.</strong> You register a <a href="hooks.html#settings">hook</a> in <code>settings.json</code>. The script can be anywhere; many teams use <code>.claude/hooks/</code>. A script in that folder does nothing until the settings name it.</p>
+
+    <p><strong>Remember the difference:</strong> CLAUDE.md is advice that Claude reads. Permission rules and hooks are carried out by Claude Code itself. See <a href="claude-md.html#enforce">advice, ban or automatic action</a>.</p>
+
+    <h2 id="safe">Staying in control</h2>
+
+    <ul>
+      <li><strong>Permissions</strong> decide what runs without a question. You choose a <a href="plan-mode.html#modes">permission mode</a> and add rules.</li>
+      <li><strong>Checkpoints</strong> undo file edits: press <kbd>Esc</kbd> twice, or use <code>/rewind</code>. They usually don't cover files that only a Bash command changed, and they can't undo a deployment or a change in a database (<a href="https://code.claude.com/docs/en/checkpointing#limitations">docs</a>).</li>
+      <li><strong>Git</strong> is still your real history. Commit before a large change.</li>
+    </ul>
+
+    <h2 id="ask">How to give it a task</h2>
+
+    <p>Say what is wrong, where to look and how to check it. You don't have to list every step:</p>
+
+<pre style="white-space: pre-wrap"><code>Checkout fails for customers with an expired card.
+The code is in src/payments/.
+Write a test that shows the problem, fix it, and run the tests.</code></pre>
+
+    <p>The last line matters most. With a test, Claude can see for itself if the fix works. For large or unclear work, <a href="plan-mode.html">plan first</a>.</p>
+
+    <h2 id="check">Check yourself</h2>
+
+    <details>
+      <summary>What is the main difference between autocomplete and Claude Code?</summary>
+      <p>Autocomplete suggests text, and you do the rest. Claude Code works towards a goal: it uses tools, looks at the results and decides the next step.</p>
+    </details>
+
+    <details>
+      <summary>You put a format script in <code>.claude/hooks/</code>, but it never runs. Why?</summary>
+      <p>It isn't registered. Add the hook to <code>settings.json</code> and name the script there.</p>
+    </details>
+
+    <details>
+      <summary>Claude ran a command that deleted a folder of files that it had never edited. Can you go back with a checkpoint?</summary>
+      <p>No. Checkpoints follow the files that Claude edits with its file tools. Use Git to get the folder back.</p>
+    </details>
+
+    <details>
+      <summary>Your CLAUDE.md says "never push to main". Is that enough?</summary>
+      <p>No. It's advice. Use a permission rule or a hook, and protect the branch on the Git server.</p>
+    </details>
+
+    <h2 id="sources">Sources</h2>
+
+    <ul>
+      <li>Bruniaux: <a href="https://cc.bruniaux.com/guide/architecture/#1-the-master-loop">the loop as a diagram</a>, <a href="https://cc.bruniaux.com/cheatsheets/t05-hierarchie-configuration/">which file does what</a>, <a href="https://cc.bruniaux.com/guide/glossary/#checkpoint">checkpoint</a></li>
+      <li>Anthropic: <a href="https://code.claude.com/docs/en/how-claude-code-works">how Claude Code works</a>, <a href="https://code.claude.com/docs/en/overview">overview</a>, <a href="https://code.claude.com/docs/en/best-practices">best practices</a></li>
+      <li>Video: "Understanding Claude Code" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
+    </ul>
+
+    <nav class="pn" aria-label="Previous and next page">
+      <a href="built-in-tools.html" rel="prev">← Built-in tools</a>
+      <a href="claude-md.html" rel="next">CLAUDE.md, rules and settings →</a>
+    </nav>
+  </main>
+  <script src="guide.js"></script>
+</body>
+
+</html>
