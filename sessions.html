@@ -67,6 +67,34 @@
       </table>
     </div>
 
+    <h2 id="example">An example over two days</h2>
+
+    <p>An online shop is sometimes slow, and you look for the cause.</p>
+
+<pre><code># Monday: start, with a name
+claude -n slow-checkout
+
+# Tuesday: continue
+claude --resume slow-checkout
+
+# Tuesday: try a second idea in a copy
+claude --resume slow-checkout --fork-session</code></pre>
+
+    <ol>
+      <li><strong>Monday:</strong> Claude reads the logs and finds two possible causes. You close the terminal. Claude Code saves the session while you work, so you don't have to save it.</li>
+      <li><strong>Tuesday:</strong> you resume, and first say what changed: "We released a new version last night. Read the new logs before you go on."</li>
+      <li><strong>Two ideas:</strong> you test a cache in the original session, and a database index in the fork. Both know Monday's analysis. If both change files, give each its own <a href="#commands">worktree</a>.</li>
+    </ol>
+
+    <h2 id="keeps">What comes back when you resume?</h2>
+
+    <ul>
+      <li><strong>The conversation comes back:</strong> messages, tool calls and results. After a <code>/compact</code>, you get the summary and what came after it, not every old detail.</li>
+      <li><strong>Files don't go back.</strong> They are as they are on the disk now.</li>
+      <li><strong>Some settings must be given again,</strong> for example <code>--mcp-config</code>, <code>--add-dir</code> and <code>--allowedTools</code> (<a href="https://code.claude.com/docs/en/sessions#what-a-resumed-session-restores">docs</a>).</li>
+      <li><strong>Sessions stay on your computer,</strong> for 30 days unless you change it. A colleague who takes over can't resume yours by its name. Give them a <a href="#summary">summary</a>.</li>
+    </ul>
+
     <h2 id="stale">Why old results are dangerous</h2>
 
     <p>A session keeps what Claude <em>read</em>, not a live view of the file. If it read <code>prices.py</code> on Monday and you changed it on Tuesday, the Monday version is still in the conversation. Claude may answer from it, and nothing looks wrong.</p>
@@ -102,6 +130,11 @@ Check again: the test results are from 20 December.</code></pre>
         </thead>
         <tbody>
           <tr>
+            <th scope="row">Start with a name</th>
+            <td><code>claude -n checkout-fix</code></td>
+            <td>Save the <code>session_id</code> from the result</td>
+          </tr>
+          <tr>
             <th scope="row">Continue the last session</th>
             <td><code>claude --continue</code></td>
             <td><code>continue_conversation=True</code></td>
@@ -121,7 +154,9 @@ Check again: the test results are from 20 December.</code></pre>
     </div>
 
     <ul>
-      <li><strong>Name sessions</strong> that you want to find again: <code>/rename checkout-fix</code>.</li>
+      <li><strong>Name sessions</strong> that you want to find again. In an open session, use <code>/rename checkout-fix</code>. There is no <code>--session-name</code> option: the exam guide writes <code>--resume &lt;session-name&gt;</code>, where you put the name itself.</li>
+      <li><strong>Forgot the name?</strong> <code>claude --resume</code> alone shows a list.</li>
+      <li><strong>Don't resume one session in two terminals.</strong> Both write to the same history, and messages can get lost. Fork it.</li>
       <li><strong>A fork copies the conversation, not the files.</strong> Two forks in one folder change the same files. To keep them apart, use a <a href="https://cc.bruniaux.com/cheatsheets/m13-worktrees/">git worktree</a> for each.</li>
       <li><strong>Fork, then compare.</strong> The original stays as it was.</li>
     </ul>
@@ -146,6 +181,11 @@ Check again: the test results are from 20 December.</code></pre>
     </details>
 
     <details>
+      <summary>Your shift ends, and a colleague continues the investigation on their computer. Do they use <code>--resume</code> with your session's name?</summary>
+      <p>No. The session is saved on your computer. Give them a summary: what you know, what you decided, and what to check next.</p>
+    </details>
+
+    <details>
       <summary>Two forks edit the same file at the same time. Does the fork protect you?</summary>
       <p>No. Only the conversation is copied. Use separate worktrees.</p>
     </details>
@@ -155,6 +195,7 @@ Check again: the test results are from 20 December.</code></pre>
     <ul>
       <li>Bruniaux: <a href="https://cc.bruniaux.com/cheatsheets/m03-sessions-continuite/">sessions</a>, <a href="https://cc.bruniaux.com/glossary/session-handoff/">session handoff</a></li>
       <li>Anthropic, for exact commands: <a href="https://code.claude.com/docs/en/sessions">sessions in Claude Code</a>, <a href="https://code.claude.com/docs/en/agent-sdk/sessions">sessions in the Agent SDK</a></li>
+      <li>Video: "Sessions in Claude Code Chat" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
       <li>Next to this page: <a href="context-isolation.html#fork-session"><code>fork_session</code> and other meanings of "fork"</a></li>
     </ul>
 
