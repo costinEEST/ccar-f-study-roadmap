@@ -33,6 +33,10 @@
 
 <pre style="white-space: pre-wrap"><code>You help the on-call engineer understand incidents.
 
+&lt;context&gt;
+Online shop on AWS. The payment service was updated at 02:10.
+&lt;/context&gt;
+
 &lt;instructions&gt;
 Read the log and explain the incident.
 1. List the errors, with the time of each one.
@@ -78,6 +82,11 @@ Next step:
             <td>Claude guesses what you want</td>
           </tr>
           <tr>
+            <th scope="row">Context</th>
+            <td>Gives the facts that Claude can't know: your systems, versions, recent changes</td>
+            <td>The advice is correct in general, but wrong for you</td>
+          </tr>
+          <tr>
             <th scope="row">Reason</th>
             <td>Says why, so Claude can decide cases that you didn’t mention</td>
             <td>Rules are followed too literally, or in the wrong places</td>
@@ -101,7 +110,13 @@ Next step:
       </table>
     </div>
 
-    <p>You don't always need all six. A small, clear request can be one sentence. Add a part when you see the problem that it solves.</p>
+    <p>You don't always need all seven. A small, clear request can be one sentence. Add a part when you see the problem that it solves.</p>
+
+    <ul>
+      <li><strong>A role isn't knowledge.</strong> "You are a senior engineer" changes the style and the focus. It doesn't tell Claude which version you use. That's the job of the context.</li>
+      <li><strong>Give context that matters for the question,</strong> not everything you have. Too much hides the important part (<a href="context-budget.html#choose">choosing what to keep</a>).</li>
+      <li><strong>Long documents go first.</strong> Above about 20,000 tokens, put the documents at the top and the question at the end. Anthropic measured clearly better answers this way (<a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#long-context-prompting">docs</a>). In a short prompt like this one, the log can stay last.</li>
+    </ul>
 
     <p><strong>Why the tags?</strong> Tags such as <code>&lt;rules&gt;</code> and <code>&lt;log&gt;</code> show Claude which text is an instruction and which is data. Choose clear names and use the same ones everywhere. Tags make mistakes less likely, but they don't protect you from harmful instructions hidden in the data (<a href="https://cc.bruniaux.com/cheatsheets/c03-xml-prompting-anchors/">XML in prompts</a>).</p>
 
@@ -251,7 +266,14 @@ Reason: an outage would look like "no orders".
 
     <p>The two look alike, but the answers differ. The reason lets Claude decide new cases that aren't in the examples.</p>
 
-    <p>This is called <em>few-shot prompting</em>: you show a few inputs with the right answers.</p>
+    <p>This is called <em>few-shot prompting</em>: you show a few inputs with the right answers. A prompt without examples is <em>zero-shot</em>.</p>
+
+    <ul>
+      <li><strong>Start with zero-shot</strong> for a common task with clear instructions, such as "explain Kubernetes to a beginner". It's shorter and costs less.</li>
+      <li><strong>Add examples</strong> when the answers differ from run to run, the format is unusual, or your team has its own idea of what is right.</li>
+    </ul>
+
+    <p>When you choose the examples:</p>
 
     <ul>
       <li><strong>One example isn't enough to show a rule.</strong> "Server restart → infrastructure, medium" doesn't say why it's medium. For "database timeout", Claude still has to guess the priority. Define the levels, and show cases with different ones.</li>
@@ -259,6 +281,49 @@ Reason: an outage would look like "no orders".
       <li><strong>Show the format too:</strong> place, problem, severity, suggested fix.</li>
       <li><strong>Mix the results.</strong> If every example has a finding, Claude learns to always find something.</li>
       <li><strong>Use different document types</strong> when you extract data: a table, a letter, a list. Include one where the value is missing and the answer is <code>null</code>.</li>
+    </ul>
+
+    <h2 id="big">Big or difficult tasks</h2>
+
+    <h3 id="split">Split it</h3>
+
+    <p>"Design our whole cloud platform" asks for too many decisions at once. Go in steps: network, then servers, then storage, then a review of everything together.</p>
+
+    <p>One prompt with numbered steps is often enough. Use separate calls when you want to check a result before the next step uses it, or when the order must always be the same. See <a href="decomposition.html">splitting a task</a>.</p>
+
+    <h3 id="thinking">Let Claude think first</h3>
+
+    <p>For math, logic or finding a cause, Claude does better when it works through the problem before it answers. There are two ways:</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Two ways to let Claude reason before it answers">
+      <table style="--c2:&#x27;How it works&#x27;;--c3:&#x27;When&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Way</th>
+            <th scope="col">How it works</th>
+            <th scope="col">When</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Chain-of-thought prompt</th>
+            <td>You ask Claude to think the problem through first, and to put the final answer in <code>&lt;answer&gt;</code> tags</td>
+            <td>Thinking is off</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="https://platform.claude.com/docs/en/build-with-claude/thinking">Adaptive thinking</a></th>
+            <td>Claude decides when and how much to think. You set the <code>effort</code> level.</td>
+            <td>Current models; it is on by default from Claude 5</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ul>
+      <li><strong>With thinking on, "think step by step" is usually not needed.</strong> A general request, such as "consider several causes before you decide", often works better than your own list of thinking steps.</li>
+      <li><strong>Ask for evidence, not for all the thoughts.</strong> "Give the log lines that support the cause" is something you can check. Some new models may refuse a prompt that asks for their full reasoning; a short explanation is fine (<a href="https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/categories#reasoning-extraction">docs</a>).</li>
+      <li><strong>Thinking costs time and output tokens.</strong> A simple task doesn't need much of it.</li>
+      <li><strong>More thinking doesn't fix unclear criteria.</strong> If Claude doesn't know what counts as a bug, say it.</li>
     </ul>
 
     <h2 id="first">Which fix first?</h2>
@@ -343,6 +408,16 @@ Reason: an outage would look like "no orders".
     </details>
 
     <details>
+      <summary>You add "You are a senior cloud engineer", but the advice still doesn't fit your systems. What is missing?</summary>
+      <p>Context: which systems and versions you use, and what changed. A role only sets the focus and the style.</p>
+    </details>
+
+    <details>
+      <summary>You ask a question about a 100-page report. Where do you put the question?</summary>
+      <p>At the end, after the report.</p>
+    </details>
+
+    <details>
       <summary>All your examples show a bug. What can go wrong?</summary>
       <p>Claude may report a bug every time. Add examples where the right answer is "nothing to report".</p>
     </details>
@@ -352,7 +427,7 @@ Reason: an outage would look like "no orders".
     <ul>
       <li>Bruniaux: <a href="https://cc.bruniaux.com/glossary/fewshot-prompting/">few-shot prompting</a>, <a href="https://cc.bruniaux.com/cheatsheets/c02-prompting-basics/">prompting basics</a>, <a href="https://cc.bruniaux.com/guide/glossary/#evaluation">evaluation</a></li>
       <li>Anthropic: <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">prompting best practices</a>, <a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations">fewer invented facts</a></li>
-      <li>Video: "Understanding Prompting" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
+      <li>Videos: "Understanding Prompting" and "Understanding Prompting Techniques" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
       <li>To read more: <a href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/09-prompting-for-precision.md">chapter 9 of the vkorost book</a></li>
     </ul>
 
