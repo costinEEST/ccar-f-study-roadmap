@@ -108,16 +108,7 @@
       <li><strong>For complicated input,</strong> add complete examples in the <code>input_examples</code> field.</li>
     </ul>
 
-    <h3 id="rules">Rules that the schema can't hold</h3>
-
-    <p>Example: <code>find_customer</code> accepts a customer ID, an email address or a phone number, and needs at least one of them. None of the three is always required, so <code>required</code> can't say this. Strict mode doesn't accept <code>anyOf</code> next to <code>properties</code> either (<a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules#unsupported-features">docs</a>). So do both:</p>
-
-    <ol>
-      <li><strong>Say it in the description:</strong> "Give at least one: customer_id, email or phone."</li>
-      <li><strong>Check it in the tool.</strong> If all three are missing, return an <a href="tool-errors.html">error</a> that says what to send.</li>
-    </ol>
-
-    <p>The same is true for facts. A schema can't tell you that the order belongs to this customer. Check that in the tool.</p>
+    <p>A schema can't check facts, such as whether the order belongs to this customer. Check those in the tool. More in <a href="input-schema.html">input schemas</a>: types, nested data, <code>null</code>, and what strict mode really checks.</p>
 
     <h2 id="outputs">Say what comes back, and return less</h2>
 
@@ -289,7 +280,7 @@
 
     <nav class="pn" aria-label="Previous and next page">
       <a href="sessions.html" rel="prev">← Sessions</a>
-      <a href="tool-errors.html" rel="next">Tool errors →</a>
+      <a href="input-schema.html" rel="next">Input schemas →</a>
     </nav>
   </main>
   <script src="guide.js"></script>
