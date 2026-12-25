@@ -127,6 +127,57 @@
       <li><strong>Never by itself:</strong> <code>shop/web/CLAUDE.md</code>, if Claude doesn't work with files there.</li>
     </ol>
 
+    <h3 id="which">Which file for which rule?</h3>
+
+    <p>Ask: who needs this rule, and for which files? Then use the smallest level that covers them all.</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Where to put a rule">
+      <table style="--c2:&#x27;Who needs it, and where&#x27;;--c3:&#x27;Put it in&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">The rule</th>
+            <th scope="col">Who needs it, and where</th>
+            <th scope="col">Put it in</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">"Explain things to me in short sentences"</th>
+            <td>You, in every project</td>
+            <td><code>~/.claude/CLAUDE.md</code></td>
+          </tr>
+          <tr>
+            <th scope="row">"Run <code>pytest</code> before you commit"</th>
+            <td>The team, in the whole project</td>
+            <td><code>CLAUDE.md</code> in the project</td>
+          </tr>
+          <tr>
+            <th scope="row">"Call the bank only through <code>bank_client.py</code>"</th>
+            <td>The team, in the payment service</td>
+            <td><code>services/payment/CLAUDE.md</code></td>
+          </tr>
+          <tr>
+            <th scope="row">"My test server is on port 8081"</th>
+            <td>You, in this project</td>
+            <td><code>CLAUDE.local.md</code></td>
+          </tr>
+          <tr>
+            <th scope="row">"Never send customer data to other services"</th>
+            <td>Everyone in the company</td>
+            <td>The organization file</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ul>
+      <li><strong>Team rules don't go in your user file.</strong> It isn't in Git, so your teammates don't get them.</li>
+      <li><strong>A folder file adds rules. It doesn't cancel the ones above.</strong> If one service is different, say so in the project file too: "Use <code>pytest</code>, except in <code>services/legacy/</code>".</li>
+      <li><strong>Must it always happen?</strong> The level doesn't change that: every CLAUDE.md is advice. "Never write card numbers to logs" also needs a check in code. See <a href="#enforce">advice, ban or automatic action</a>.</li>
+    </ul>
+
+    <h3 id="loaded">What really loaded?</h3>
+
     <p><strong>To see what loaded:</strong> the exam's answer is <code>/memory</code>, for example when Claude behaves differently for two people. Today, <code>/memory</code> lists where the files <em>can</em> be, also ones that don't exist yet. <code>/context all</code> shows what is really in the context (<a href="https://code.claude.com/docs/en/memory">docs</a>).</p>
 
     <p><strong>AGENTS.md:</strong> many projects have this file for other coding tools. Claude Code reads it if it finds no CLAUDE.md or CLAUDE.local.md in the current folder or above. If both exist, put <code>@AGENTS.md</code> in your CLAUDE.md. The exam guide doesn't mention it (<a href="https://code.claude.com/docs/en/memory#agents-md">docs</a>).</p>
@@ -307,6 +358,16 @@ paths:
     <details>
       <summary>A new developer's Claude ignores the team's test rules. Everyone else's works. What do you check?</summary>
       <p>Whether the rules are in the project. They may be in one person's <code>~/.claude/CLAUDE.md</code>. In the exam, use <code>/memory</code> to check; today, <code>/context all</code> shows what really loaded.</p>
+    </details>
+
+    <details>
+      <summary>Only the payment service must use a special library. The project's CLAUDE.md is already long. Where does the rule go?</summary>
+      <p>In <code>services/payment/CLAUDE.md</code>. It loads only when Claude works with files there, and the whole team gets it through Git.</p>
+    </details>
+
+    <details>
+      <summary>Your user file says "use tabs", and the project says "use spaces". Which one wins?</summary>
+      <p>Neither, for sure. Claude gets both and may follow either one. Remove the conflict. For formatting, a formatter that runs in a hook is safer.</p>
     </details>
 
     <details>
