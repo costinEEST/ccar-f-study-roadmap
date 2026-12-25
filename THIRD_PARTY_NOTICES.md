@@ -2,7 +2,7 @@
 
 ## CLAUDE-CERTIFICATIONS by Amey Thakur
 
-The "One-page review" section of `roadmap.html`, including "On the day", is adapted from the [Architect – Foundations cheat sheet](https://github.com/Amey-Thakur/CLAUDE-CERTIFICATIONS/blob/e921bd2084dfcf1b6f77cb0ef95cb0975ed332df/architect-foundations/cheat-sheet.md). The text was shortened, reworded and corrected to match exam guide v1.2.
+The "One-page review" section of `index.html`, including "On the day", is adapted from the [Architect – Foundations cheat sheet](https://github.com/Amey-Thakur/CLAUDE-CERTIFICATIONS/blob/e921bd2084dfcf1b6f77cb0ef95cb0975ed332df/architect-foundations/cheat-sheet.md). The text was shortened, reworded and corrected to match exam guide v1.2.
 
 ```text
 MIT License
