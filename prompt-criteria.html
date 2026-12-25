@@ -202,7 +202,7 @@ Next step:
 
     <h2 id="severity">Severity levels</h2>
 
-    <p>"High, medium, low" means something different to everyone. Define each level with an example from your code:</p>
+    <p>"High, medium, low" means something different to everyone. Define each level with real code, not only with a description (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=17">task 4.1, p.17</a>):</p>
 
     <div class="tw" tabindex="0" role="region" aria-label="Severity levels with examples">
       <table style="--c2:&#x27;Means&#x27;;--c3:&#x27;Example&#x27;">
@@ -217,17 +217,17 @@ Next step:
           <tr>
             <th scope="row">High</th>
             <td>Wrong data, or a security hole</td>
-            <td>The user ID in the address isn't checked, so anyone can open any invoice</td>
+            <td><code>Invoice.get(request.args["id"])</code>, and nobody checks who owns the invoice</td>
           </tr>
           <tr>
             <th scope="row">Medium</th>
             <td>Fails in some cases</td>
-            <td>The list crashes when it's empty</td>
+            <td><code>total / len(items)</code> crashes when the list is empty</td>
           </tr>
           <tr>
             <th scope="row">Low</th>
             <td>Works, but costs time later</td>
-            <td>The same tax rule is written in three places</td>
+            <td><code>price * 1.19</code> is written in three files</td>
           </tr>
         </tbody>
       </table>
@@ -246,7 +246,44 @@ Next step:
       <li><strong>Turn it on again</strong> when the numbers are good.</li>
     </ol>
 
-    <p>To find out what goes wrong, add a field such as <code>detected_pattern</code> to each finding: "string joined into SQL". When developers dismiss findings, count which pattern they dismiss. The guide has this in <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=18">task 4.4, p.18–19</a>.</p>
+    <p>Turning it off helps today. Better criteria solve the cause. The guide asks for both (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=16">task 4.1, p.16–17</a>).</p>
+
+    <h3 id="tempting">Fixes that sound good</h3>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Tempting fixes for false alarms">
+      <table style="--c2:&#x27;Why it is not the first step&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Tempting fix</th>
+            <th scope="col">Why it is not the first step</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">"Report only what you are very sure about"</th>
+            <td>Claude can be sure and wrong. The prompt still doesn't say what counts as a problem.</td>
+          </tr>
+          <tr>
+            <th scope="row">A second pass that checks each finding</th>
+            <td>With the same unclear rule, it can make the same mistake, and it costs more. It helps later, when it must <a href="ci.html#verify">look for proof</a>.</td>
+          </tr>
+          <tr>
+            <th scope="row">A larger model</th>
+            <td>It gets the same unclear rule, at a higher price.</td>
+          </tr>
+          <tr>
+            <th scope="row">Keep the category on while you improve it</th>
+            <td>The false alarms continue, and people keep ignoring the good findings too.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Example: a bot often says that a comment doesn't match the code, and it's often wrong. Turn off this category. Then write the rule: "Report a comment only if it says something that the code doesn't do. Quote the comment and the line of code." Add one real mismatch, and one comment that is only short or old-fashioned, with "nothing to report". The docs also recommend asking for such proof when findings turn out to be wrong (<a href="https://code.claude.com/docs/en/code-review-customize#choose-what-to-write-in-review-md">docs</a>).</p>
+
+    <h3 id="pattern">Find out what goes wrong</h3>
+
+    <p>Add a field such as <code>detected_pattern</code> to each finding: "string joined into SQL". When developers dismiss findings, count which pattern they dismiss. The guide has this in <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=18">task 4.4, p.18–19</a>.</p>
 
     <h2 id="examples">Good examples</h2>
 
@@ -403,6 +440,11 @@ Reason: an outage would look like "no orders".
     </details>
 
     <details>
+      <summary>"Report only what you're sure about" didn't reduce the false alarms in that category. Do you add a checking pass, or use a larger model?</summary>
+      <p>Neither, as a first step. Both would work with the same unclear rule. Turn the category off, and write clear criteria with code examples.</p>
+    </details>
+
+    <details>
       <summary>Your instructions are detailed, but two similar cases still get different answers. What do you add?</summary>
       <p>A few examples of exactly those cases, with the reason for each.</p>
     </details>
@@ -426,7 +468,7 @@ Reason: an outage would look like "no orders".
 
     <ul>
       <li>Bruniaux: <a href="https://cc.bruniaux.com/glossary/fewshot-prompting/">few-shot prompting</a>, <a href="https://cc.bruniaux.com/cheatsheets/c02-prompting-basics/">prompting basics</a>, <a href="https://cc.bruniaux.com/guide/glossary/#evaluation">evaluation</a></li>
-      <li>Anthropic: <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">prompting best practices</a>, <a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations">fewer invented facts</a></li>
+      <li>Anthropic: <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">prompting best practices</a>, <a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations">fewer invented facts</a>, <a href="https://code.claude.com/docs/en/code-review-customize#choose-what-to-write-in-review-md">what to write in REVIEW.md</a></li>
       <li>Videos: "Understanding Prompting" and "Understanding Prompting Techniques" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
       <li>To read more: <a href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/09-prompting-for-precision.md">chapter 9 of the vkorost book</a></li>
     </ul>
