@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Tool errors and recovery – CCAR-F notes</title>
+  <meta name="description" content="CCAR-F tasks 2.2 and 5.3: isError, error categories, retry decisions, empty results, and passing failures to a coordinator.">
+  <link rel="stylesheet" href="notes.css">
+</head>
+
+<body>
+  <main>
+    <p><a href="roadmap.html#domains">← Roadmap, tasks 2.2 and 5.3</a> · <a href="notes.html">All notes</a></p>
+    <h1>Tool errors and recovery</h1>
+    <p>Tools fail. A good error tells Claude what happened, whether to try again, and what else it can do. A bad one leaves it to guess, or hides the failure completely.</p>
+    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=9">exam guide v1.2</a> and Anthropic's docs on 25 December 2026.</p>
+    <div class="warn">
+    <p><strong>For the exam:</strong></p>
+
+    <ul>
+      <li><strong>Task 2.2 (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=9">p.9–10</a>):</strong> return <code>isError</code> with a category, a retry flag and a readable message.</li>
+      <li><strong>Task 5.3 (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=22">p.22</a>):</strong> try to recover locally, then report what failed, what you tried, what you did find and what else could work.</li>
+      <li><strong>"No results" is an answer, not an error.</strong></li>
+    </ul>
+    </div>
+
+    <h2 id="empty">Failed, or nothing found?</h2>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Failure compared with an empty result">
+      <table style="--c2:&#x27;What to return&#x27;;--c3:&#x27;What Claude should do&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">What happened</th>
+            <th scope="col">What to return</th>
+            <th scope="col">What Claude should do</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">The database didn't answer</th>
+            <td>An error</td>
+            <td>Try again, or say that it couldn't check</td>
+          </tr>
+          <tr>
+            <th scope="row">The search worked and found no orders</th>
+            <td>A normal result: "0 orders for this customer"</td>
+            <td>Tell the customer that there are none</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>If a timeout returns an empty list, Claude tells the customer "you have no orders". It's wrong, and nothing in the logs shows it. This is the worst kind of error, because nobody knows that it happened.</p>
+
+    <h2 id="types">Four kinds of error</h2>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Error categories and what to do">
+      <table style="--c2:&#x27;Example&#x27;;--c3:&#x27;Try again?&#x27;;--c4:&#x27;Next step&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Category</th>
+            <th scope="col">Example</th>
+            <th scope="col">Try again?</th>
+            <th scope="col">Next step</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Transient</th>
+            <td>Timeout, service busy</td>
+            <td>Yes, a few times, with a pause</td>
+            <td>If it still fails, use another way or report it</td>
+          </tr>
+          <tr>
+            <th scope="row">Validation</th>
+            <td>"5 digits needed, got <code>ORD-48213</code>"</td>
+            <td>Yes, after fixing the input</td>
+            <td>Correct the format, or ask the customer</td>
+          </tr>
+          <tr>
+            <th scope="row">Permission</th>
+            <td>This account can't see salaries</td>
+            <td>No</td>
+            <td>Report it, or pass it to someone with access</td>
+          </tr>
+          <tr>
+            <th scope="row">Business rule</th>
+            <td>The refund is over the limit</td>
+            <td>No</td>
+            <td>Explain the rule and offer another way, such as a person</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>The same request again helps only with the first one.</strong> That is why one message for everything, "Operation failed", is so bad: Claude can't tell which row it's in.</p>
+
+    <h2 id="example">A useful error</h2>
+
+    <p>An MCP tool returns this after a refund that breaks a rule:</p>
+
+<pre><code>{
+  "isError": true,
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"errorCategory\": \"business\", \"isRetryable\": false, \"message\": \"Refunds over $500 need approval. Use escalate_to_human.\", \"customerMessage\": \"I'll ask a colleague to approve this refund.\"}"
+    }
+  ]
+}</code></pre>
+
+    <ul>
+      <li><strong><code>isError</code> is part of MCP.</strong> In the Claude API, the same field is called <code>is_error</code>.</li>
+      <li><strong><code>errorCategory</code> and <code>isRetryable</code> are your own fields.</strong> The protocol doesn't define them, but the exam guide expects them. Use the same names in all your tools.</li>
+      <li><strong>The message says what to do next.</strong> "Error 403" doesn't.</li>
+      <li><strong>Catch errors yourself.</strong> If a tool in the Agent SDK raises an exception that you don't catch, the loop continues, but Claude sees only the raw message (<a href="https://code.claude.com/docs/en/agent-sdk/custom-tools#handle-errors">docs</a>).</li>
+      <li><strong>Leave out private details,</strong> such as passwords or internal addresses.</li>
+    </ul>
+
+    <h2 id="write">Be careful with writes</h2>
+
+    <p>A lookup can run twice without harm. A payment can't.</p>
+
+    <p>Say that <code>issue_refund</code> times out. Did the money go out? You don't know, because the timeout tells you only that no answer came back. So:</p>
+
+    <ol>
+      <li>Check the status first: "is there a refund for order 48213?"</li>
+      <li>Try again only if there isn't one.</li>
+      <li>Better, send a unique key with each refund, so that the server ignores a second copy.</li>
+    </ol>
+
+    <p>A transient error on a write is therefore not automatically safe to retry. The guide doesn't mention this, but it matters in real systems.</p>
+
+    <h2 id="local">Who should fix it?</h2>
+
+    <ol>
+      <li><strong>The tool or subagent</strong> handles small problems itself: a retry after a timeout, a corrected format.</li>
+      <li><strong>The coordinator</strong> decides when that isn't enough: another source, another agent, or go on without it.</li>
+      <li><strong>A person</strong> decides when the agents can't.</li>
+    </ol>
+
+    <p>What the subagent sends up:</p>
+
+<pre><code>failure: timeout
+tried: "EV range in winter" on the news search, 3 times
+found so far: 2 articles, both from 2024
+could work: search by model name, or use the test reports</code></pre>
+
+    <p>With this, the coordinator can choose. With "search unavailable", it can't (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=32">sample question 8</a>).</p>
+
+    <h2 id="wrong">Two wrong extremes</h2>
+
+    <ul>
+      <li><strong>Hide it:</strong> return an empty list as if all went well. The report has a hole that nobody sees.</li>
+      <li><strong>Stop everything:</strong> one of five searches fails, and the whole report is cancelled. Four good results are lost.</li>
+    </ul>
+
+    <p><strong>Between them:</strong> continue with what you have, and say what is missing. "Prices: three sources agree. Winter range: only one source, because the test database was offline." The guide calls these <a href="https://cc.bruniaux.com/glossary/coverage-annotations/"><em>coverage annotations</em></a>.</p>
+
+    <h2 id="check">Check yourself</h2>
+
+    <details>
+      <summary>A tool returns "Operation failed" for everything, and the agent retries forbidden refunds five times. What do you change?</summary>
+      <p>Return a category and a retry flag. A business rule is not retryable, and the message should name the next step.</p>
+    </details>
+
+    <details>
+      <summary>A customer search finds nobody. Should <code>isError</code> be true?</summary>
+      <p>No. The search worked. Return an empty result that says so.</p>
+    </details>
+
+    <details>
+      <summary>A payment call times out. Do you retry at once?</summary>
+      <p>No. First check whether the payment happened, or use a unique key that makes a second call harmless.</p>
+    </details>
+
+    <details>
+      <summary>One of four research agents fails. Should the coordinator stop?</summary>
+      <p>No. It can try another way or continue, and must say in the report what is missing.</p>
+    </details>
+
+    <h2 id="sources">Sources</h2>
+
+    <ul>
+      <li>Anthropic: <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls">handling tool errors</a>, <a href="https://code.claude.com/docs/en/agent-sdk/custom-tools">custom tools in the Agent SDK</a></li>
+      <li>MCP: <a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools#error-handling">tool errors in the specification</a></li>
+      <li>Next to this page: <a href="hub-and-spoke.html#errors">when a subagent fails</a></li>
+    </ul>
+
+    <nav class="pn" aria-label="Previous and next page">
+      <a href="tool-design.html" rel="prev">← Tool design</a>
+      <a href="mcp.html" rel="next">MCP servers →</a>
+    </nav>
+  </main>
+  <script src="guide.js"></script>
+</body>
+
+</html>

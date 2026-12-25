@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>How to think in the exam – CCAR-F notes</title>
+  <meta name="description" content="A method for CCAR-F questions: find the layer that fails, then choose the smallest fix there. With a map of the Claude products and the six scenarios.">
+  <link rel="stylesheet" href="notes.css">
+</head>
+
+<body>
+  <main>
+    <p><a href="roadmap.html#domains">← Roadmap</a> · <a href="notes.html">All notes</a></p>
+    <h1>How to think in the exam</h1>
+    <p>Most questions show a system that fails, and four fixes that all sound reasonable. You choose the one that fits the cause. This page gives you a method for that, and a short map of the products and scenarios.</p>
+    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=28">exam guide v1.2</a> and Anthropic's docs on 25 December 2026.</p>
+    <div class="warn">
+    <p><strong>For the exam:</strong> the wrong answers are often good techniques used in the wrong place. A few-shot example, a larger model or a second agent can all be right somewhere. Ask what failed first, then which option fixes exactly that.</p>
+    </div>
+
+    <h2 id="method">Three rules for choosing an answer</h2>
+
+    <p>Three rules explain most of the official sample questions.</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Three rules and the sample questions they explain">
+      <table style="--c2:&#x27;What it means&#x27;;--c3:&#x27;Sample question&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Rule</th>
+            <th scope="col">What it means</th>
+            <th scope="col">Sample question</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Limit before you add</th>
+            <td>Before a new agent, model or service, try clearer rules, fewer tools or a tighter schema.</td>
+            <td><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=29">Question 3</a>: write clear escalation rules; don't train a classifier.</td>
+          </tr>
+          <tr>
+            <th scope="row">Fix the earliest cause</th>
+            <td>Repair the first step that went wrong, not the step where you noticed it.</td>
+            <td><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=31">Question 7</a>: the coordinator split the topic badly, so don't change the search agent.</td>
+          </tr>
+          <tr>
+            <th scope="row">Put hard rules in code</th>
+            <td>If breaking a rule costs money or trust, a prompt is not enough.</td>
+            <td><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=28">Question 1</a>: block the refund until the customer is verified.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>The first two can pull in different directions from the third.</strong> A hook is new code, so is it "adding"? No: use the smallest fix that can <em>really</em> do the job. For a preference, that is a sentence in the prompt. For a refund limit, it is a check in code.</p>
+
+    <h3 id="filter">A quick test for each option</h3>
+
+    <ul>
+      <li><strong>Does this make the result certain, or only more likely?</strong> Prompts, examples and CLAUDE.md make it more likely. Hooks, permission rules, schemas and checks in the tool make it certain, for the part they check.</li>
+      <li><strong>Does the question need certainty?</strong> Look for "must", "never", "always", money, identity or law.</li>
+      <li><strong>Does the option fix the cause that the question describes?</strong> The logs or numbers in the question usually point to it.</li>
+      <li><strong>Does the option exist?</strong> Sample question 10 has an invented flag and an invented environment variable (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=33">p.33</a>).</li>
+    </ul>
+
+    <h2 id="symptoms">From symptom to cause</h2>
+
+    <p>Use this as a drill: cover the right side and answer aloud.</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Symptoms, likely causes and first fixes">
+      <table style="--c2:&#x27;Likely cause&#x27;;--c3:&#x27;First fix&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">You see</th>
+            <th scope="col">Likely cause</th>
+            <th scope="col">First fix</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">The agent stops halfway</th>
+            <td>The code looks for words like "done"</td>
+            <td><a href="agentic-loop.html">Read <code>stop_reason</code></a></td>
+          </tr>
+          <tr>
+            <th scope="row">The wrong tool is called</th>
+            <td>Two descriptions are too similar</td>
+            <td><a href="tool-design.html">Rewrite the descriptions</a></td>
+          </tr>
+          <tr>
+            <th scope="row">The agent retries something that can never work</th>
+            <td>The error doesn't say if a retry can help</td>
+            <td><a href="tool-errors.html">Return a category and a retry flag</a></td>
+          </tr>
+          <tr>
+            <th scope="row">The report misses whole topics</th>
+            <td>The coordinator split the work too narrowly</td>
+            <td><a href="decomposition.html#coverage">Fix the split</a></td>
+          </tr>
+          <tr>
+            <th scope="row">The writer has no research to use</th>
+            <td>The findings weren't in its prompt</td>
+            <td><a href="context-isolation.html">Pass them in the brief</a></td>
+          </tr>
+          <tr>
+            <th scope="row">A required step is sometimes skipped</th>
+            <td>Only the prompt asks for it</td>
+            <td><a href="hooks.html#order">Block the next step in code</a></td>
+          </tr>
+          <tr>
+            <th scope="row">A new colleague's Claude ignores team rules</th>
+            <td>The rules are in someone's home folder</td>
+            <td><a href="claude-md.html">Move them to the project</a></td>
+          </tr>
+          <tr>
+            <th scope="row">The CI job never ends</th>
+            <td>Claude Code waits for a person</td>
+            <td><a href="ci.html">Use <code>-p</code></a></td>
+          </tr>
+          <tr>
+            <th scope="row">Developers ignore the review comments</th>
+            <td>Too many false alarms in one category</td>
+            <td><a href="prompt-criteria.html#trust">Turn that category off, fix its criteria</a></td>
+          </tr>
+          <tr>
+            <th scope="row">The JSON is valid but the total is wrong</th>
+            <td>A schema checks shape, not meaning</td>
+            <td><a href="structured-output.html#semantic">Check the values in code</a></td>
+          </tr>
+          <tr>
+            <th scope="row">Missing data is invented</th>
+            <td>The field is required and can't be null</td>
+            <td><a href="structured-output.html#schema">Allow null</a></td>
+          </tr>
+          <tr>
+            <th scope="row">Exact amounts become "about $100"</th>
+            <td>A summary replaced the details</td>
+            <td><a href="context-budget.html#choose">Keep a facts block</a></td>
+          </tr>
+          <tr>
+            <th scope="row">97% accuracy, but one customer always complains</th>
+            <td>The average hides a weak group</td>
+            <td><a href="human-review.html">Measure each group</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="stack">Four things called "Claude"</h2>
+
+    <p>Many wrong answers use a feature of one product to solve a problem in another.</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="The four parts of the stack">
+      <table style="--c2:&#x27;Who runs the loop&#x27;;--c3:&#x27;Use it when&#x27;;--c4:&#x27;Exam words&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Part</th>
+            <th scope="col">Who runs the loop</th>
+            <th scope="col">Use it when</th>
+            <th scope="col">Exam words</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Claude API</th>
+            <td>Your code</td>
+            <td>You want full control of each request</td>
+            <td><code>tool_use</code>, <code>tool_choice</code>, <code>stop_reason</code>, batches</td>
+          </tr>
+          <tr>
+            <th scope="row">Agent SDK</th>
+            <td>The SDK, in your program</td>
+            <td>You build your own agent</td>
+            <td><code>AgentDefinition</code>, <code>allowedTools</code>, hooks, <code>fork_session</code></td>
+          </tr>
+          <tr>
+            <th scope="row">Claude Code</th>
+            <td>Claude Code</td>
+            <td>You or your team work on code</td>
+            <td>CLAUDE.md, rules, skills, plan mode, <code>-p</code></td>
+          </tr>
+          <tr>
+            <th scope="row">MCP</th>
+            <td>Nobody: it is a protocol, not an agent</td>
+            <td>Several agents need the same tools or data</td>
+            <td>servers, tools, resources, <code>isError</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ul>
+      <li><strong>Claude doesn't run your tools itself.</strong> It asks for a tool, and your program runs it. The exception is Anthropic's own server tools, such as web search, which run on Anthropic's side.</li>
+      <li><strong>They combine.</strong> One MCP server can serve your SDK agent and your team's Claude Code.</li>
+      <li><strong>CLAUDE.md is not a feature of the API.</strong> If the question is about a plain API call, instructions go in the <code>system</code> field.</li>
+    </ul>
+
+    <h2 id="scenarios">The six scenarios</h2>
+
+    <p>You get four of them (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=3">guide, p.3–5</a>). For each one, know the typical mistake. The <a href="roadmap.html#scenarios">roadmap</a> links practice material.</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Scenarios with their main pressure and typical mistake">
+      <table style="--c2:&#x27;What makes it hard&#x27;;--c3:&#x27;Typical mistake&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Scenario</th>
+            <th scope="col">What makes it hard</th>
+            <th scope="col">Typical mistake</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Customer support agent</th>
+            <td>Money and identity</td>
+            <td>Trusting a prompt to check who the customer is</td>
+          </tr>
+          <tr>
+            <th scope="row">Code generation with Claude Code</th>
+            <td>A whole team shares the setup</td>
+            <td>Putting team rules in a personal file</td>
+          </tr>
+          <tr>
+            <th scope="row">Multi-agent research</th>
+            <td>Facts travel between agents</td>
+            <td>Losing the source, the date or half of the topic</td>
+          </tr>
+          <tr>
+            <th scope="row">Developer productivity</th>
+            <td>Large, unknown code</td>
+            <td>Reading every file into one context</td>
+          </tr>
+          <tr>
+            <th scope="row">Claude Code in CI</th>
+            <td>Nobody is there to answer</td>
+            <td>Too many comments, or a job that hangs</td>
+          </tr>
+          <tr>
+            <th scope="row">Structured data extraction</th>
+            <td>Documents are messy</td>
+            <td>Treating valid JSON as correct data</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="bigger">"Use a better model" is rarely the answer</h2>
+
+    <p>A stronger model or a larger window helps when the task is truly too hard, and you have checked that everything else is right. It doesn't fix a vague description, a missing brief or a rule that nothing enforces. In sample question 12, a larger window is a wrong answer for a review of 14 files (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=34">p.34–35</a>).</p>
+
+    <h2 id="check">Check yourself</h2>
+
+    <details>
+      <summary>An agent picks the wrong one of two tools. The options are: better descriptions, five examples in the prompt, a routing service, or merging the tools. What is the best first step?</summary>
+      <p>Better descriptions. They are the cause and the cheapest fix. The others can work, but they add tokens, code or a larger change (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=29">sample question 2</a>).</p>
+    </details>
+
+    <details>
+      <summary>"The agent must never delete a production table." Is a line in CLAUDE.md enough?</summary>
+      <p>No. Use a deny rule or a hook, and an account without that right. CLAUDE.md is guidance.</p>
+    </details>
+
+    <details>
+      <summary>A question describes good search results and a good final text, but missing topics. Which agent do you look at?</summary>
+      <p>The coordinator. The other agents did what they were asked.</p>
+    </details>
+
+    <details>
+      <summary>An option says to wait for a problem and then change the approach, but the question already says the task is large and unclear. Is that option right?</summary>
+      <p>Usually not. The difficulty is already known, so plan for it now (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=30">sample question 5</a>).</p>
+    </details>
+
+    <h2 id="sources">Sources</h2>
+
+    <ul>
+      <li>Official: <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=28">sample questions</a>, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=40">list of topics in and out of scope</a></li>
+      <li>Bruniaux: <a href="https://cc.bruniaux.com/guide/glossary/#agent-sdk">Agent SDK</a>, <a href="https://cc.bruniaux.com/guide/glossary/#agent-harness">agent harness</a>, <a href="https://cc.bruniaux.com/guide/glossary/#mcp-model-context-protocol">MCP</a></li>
+    </ul>
+
+    <nav class="pn" aria-label="Previous and next page">
+      <a href="notes.html">← All notes</a>
+      <a href="message-roles.html" rel="next">Message roles →</a>
+    </nav>
+  </main>
+  <script src="guide.js"></script>
+</body>
+
+</html>

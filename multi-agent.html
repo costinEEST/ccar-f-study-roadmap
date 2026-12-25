@@ -6,191 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Multi-agent systems – CCAR-F notes</title>
-  <style>
-    :root {
-      color-scheme: light dark;
-      --bg: light-dark(#fbfaf7, #191817);
-      --card: light-dark(#fff, #232220);
-      --ink: light-dark(#22201d, #ece9e2);
-      --dim: light-dark(#625d55, #aba599);
-      --line: light-dark(#dedad1, #3b3935);
-      --acc: light-dark(#a8472a, #ef9a7c);
-      --warn: light-dark(#fff3dc, #3a2f18);
-      --code: light-dark(#f0ede5, #302e2b);
-    }
-
-    * {
-      box-sizing: border-box
-    }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font: 16px/1.55 system-ui, sans-serif
-    }
-
-    main {
-      max-width: 60rem;
-      margin-inline: auto;
-      padding: 1.5rem 1.25rem 5rem
-    }
-
-    h1 {
-      font-size: 1.8rem;
-      line-height: 1.2;
-      margin: .5rem 0
-    }
-
-    h2 {
-      font-size: 1.35rem;
-      margin: 2.5rem 0 .5rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--line)
-    }
-
-    h3 {
-      font-size: 1.05rem;
-      margin: 1.6rem 0 .4rem
-    }
-
-    p,
-    li {
-      max-width: 74ch
-    }
-
-    a {
-      color: var(--acc);
-      text-underline-offset: .15em
-    }
-
-    code {
-      background: var(--code);
-      padding: .08em .3em;
-      border-radius: 4px;
-      font-size: .88em;
-      overflow-wrap: anywhere
-    }
-
-    pre {
-      background: var(--code);
-      padding: .8rem 1rem;
-      border-radius: 8px;
-      overflow-x: auto;
-      font-size: .88rem;
-      line-height: 1.5
-    }
-
-    pre code {
-      background: none;
-      padding: 0;
-      overflow-wrap: normal;
-      font-size: 1em
-    }
-
-    .dim {
-      color: var(--dim)
-    }
-
-    .warn {
-      background: var(--warn);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: .5rem 1rem;
-      margin: 1rem 0
-    }
-
-    .tw {
-      overflow-x: auto;
-      container-type: inline-size;
-      margin: .6rem 0
-    }
-
-    table {
-      border-collapse: collapse;
-      width: 100%;
-      font-size: .93rem
-    }
-
-    th,
-    td {
-      text-align: start;
-      vertical-align: top;
-      padding: .5rem .6rem;
-      border-bottom: 1px solid var(--line)
-    }
-
-    thead th {
-      color: var(--dim);
-      font-weight: 600
-    }
-
-    @container (width < 620px) {
-
-      table,
-      tbody,
-      tr,
-      th,
-      td {
-        display: block
-      }
-
-      thead {
-        display: none
-      }
-
-      tr {
-        border-bottom: 2px solid var(--line);
-        padding-block: .4rem
-      }
-
-      th,
-      td {
-        border: 0;
-        padding: .2rem 0
-      }
-
-      td:nth-child(2)::before {
-        content: var(--c2) ": ";
-        color: var(--dim)
-      }
-
-      td:nth-child(3)::before {
-        content: var(--c3) ": ";
-        color: var(--dim)
-      }
-
-      td:nth-child(4)::before {
-        content: var(--c4) ": ";
-        color: var(--dim)
-      }
-    }
-
-    details {
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: var(--card);
-      padding: 0 1rem;
-      margin: .7rem 0
-    }
-
-    summary {
-      cursor: pointer;
-      padding: .8rem 0;
-      font-weight: 600
-    }
-
-    :focus-visible {
-      outline: 3px solid var(--acc);
-      outline-offset: 2px
-    }
-  </style>
+  <link rel="stylesheet" href="notes.css">
 </head>
 
 <body>
   <main>
-    <p><a href="roadmap.html#domains">← Roadmap, tasks 1.2 and 2.3</a> · <a href="course-map.html">Course map</a> · <a
-        href="agent-sdk.html">← Agent SDK</a></p>
+    <p><a href="roadmap.html#domains">← Roadmap, tasks 1.2 and 2.3</a> · <a href="notes.html">All notes</a></p>
     <h1>Multi-agent systems</h1>
     <p>One agent with too many tools, topics and roles can get confused. You can split the work: a <strong>coordinator</strong>
       gives tasks to <strong>subagents</strong>, and each has its own instructions, tools and context. This helps with some
@@ -311,7 +132,7 @@
     <p>This is the "hub and spokes" on the slide. For "Compare three suppliers", the coordinator:</p>
     <ol>
       <li><strong>Splits</strong> the work, so that the parts cover everything and don't overlap.</li>
-      <li><strong>Gives each <a href="https://cc.bruniaux.com/glossary/subagent/">subagent</a> a full brief</strong>: the goal,
+      <li><strong>Gives each <a href="https://cc.bruniaux.com/guide/glossary/#subagent">subagent</a> a full brief</strong>: the goal,
         what to return, which sources to use and what to leave out. A subagent doesn't see the coordinator's conversation.
       </li>
       <li><strong>Collects the results</strong>, looks for gaps and asks again if something is missing.</li>
@@ -322,6 +143,53 @@
       coordinator, which split the topic too narrowly. In official sample question 7, "creative industries" became only
       digital art, graphic design and photography (<a
         href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=31">p.31–32</a>).</p>
+
+    <h2 id="layer">Fix the step that failed</h2>
+
+    <p>When a report is bad, it's tempting to change the last agent, because that is where you see the problem. Follow the work back to the first step that went wrong:</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Problems in a multi-agent system and where to fix them">
+      <table style="--c2:&#x27;First wrong step&#x27;;--c3:&#x27;Fix&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">You see</th>
+            <th scope="col">First wrong step</th>
+            <th scope="col">Fix</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Whole topics are missing</th>
+            <td>The split</td>
+            <td>The coordinator's plan</td>
+          </tr>
+          <tr>
+            <th scope="row">Two agents did the same work</th>
+            <td>The split</td>
+            <td>Clear limits in each brief</td>
+          </tr>
+          <tr>
+            <th scope="row">The writer guesses</th>
+            <td>The handoff</td>
+            <td>Put the findings in its brief</td>
+          </tr>
+          <tr>
+            <th scope="row">Claims have no source</th>
+            <td>The format of the findings</td>
+            <td><a href="provenance.html">Require source and date</a></td>
+          </tr>
+          <tr>
+            <th scope="row">Everything stops after one timeout</th>
+            <td>Error handling</td>
+            <td><a href="tool-errors.html#wrong">Report the failure, continue with the rest</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="teams">Agent teams are something else</h2>
+
+    <p>Claude Code also has <em>agent teams</em>. There, several full sessions share a task list and can send messages to each other. They are experimental and off by default (<a href="https://cc.bruniaux.com/guide/glossary/#agent-teams">more</a>). Subagents that have a name can send messages to each other too. In the exam's pattern, subagents report only to the coordinator, so "let the agents talk to each other" is a wrong answer there.</p>
 
     <h2 id="extra">The exception: one small extra tool</h2>
     <p>The agent that writes the report often needs to check a date or a name. If every check goes through the coordinator to the
@@ -391,18 +259,23 @@
       <summary>Should the search agent send its results directly to the writing agent?</summary>
       <p>Not in this pattern. They go through the coordinator, so that you can see the flow and handle errors in one place.</p>
     </details>
-    <p>Next: <a href="hub-and-spoke.html">hub-and-spoke architecture</a>. To read more, see <a
+    <p>To read more, see <a
         href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/02-hub-and-spoke.md">chapter 2 of the vkorost book</a>.</p>
 
     <h2 id="sources">Sources</h2>
     <ul>
+      <li>Bruniaux glossary: <a href="https://cc.bruniaux.com/guide/glossary/#subagent">sub-agent</a>, <a
+          href="https://cc.bruniaux.com/guide/glossary/#agent">agent</a>. Cheat sheet: <a href="https://cc.bruniaux.com/cheatsheets/m16-multi-agent-topologie/">ways to connect agents</a></li>
       <li>Anthropic: <a href="https://claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them">when to use
           multi-agent systems</a>, <a href="https://www.anthropic.com/engineering/multi-agent-research-system">how it built its
           research system</a>, <a href="https://code.claude.com/docs/en/agent-sdk/subagents">subagents in the Agent SDK</a>
       </li>
-      <li>Bruniaux glossary: <a href="https://cc.bruniaux.com/glossary/subagent/">sub-agent</a>, <a
-          href="https://cc.bruniaux.com/glossary/agent/">agent</a>. Cheat sheet: <a href="https://cc.bruniaux.com/cheatsheets/m16-multi-agent-topologie/">ways to connect agents</a></li>
     </ul>
+
+    <nav class="pn" aria-label="Previous and next page">
+      <a href="agent-sdk.html" rel="prev">← The Agent SDK</a>
+      <a href="hub-and-spoke.html" rel="next">Hub-and-spoke →</a>
+    </nav>
   </main>
   <script src="guide.js"></script>
 </body>

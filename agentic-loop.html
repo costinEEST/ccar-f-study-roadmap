@@ -6,191 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Agentic loops – CCAR-F notes</title>
-  <style>
-    :root {
-      color-scheme: light dark;
-      --bg: light-dark(#fbfaf7, #191817);
-      --card: light-dark(#fff, #232220);
-      --ink: light-dark(#22201d, #ece9e2);
-      --dim: light-dark(#625d55, #aba599);
-      --line: light-dark(#dedad1, #3b3935);
-      --acc: light-dark(#a8472a, #ef9a7c);
-      --warn: light-dark(#fff3dc, #3a2f18);
-      --code: light-dark(#f0ede5, #302e2b);
-    }
-
-    * {
-      box-sizing: border-box
-    }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font: 16px/1.55 system-ui, sans-serif
-    }
-
-    main {
-      max-width: 60rem;
-      margin-inline: auto;
-      padding: 1.5rem 1.25rem 5rem
-    }
-
-    h1 {
-      font-size: 1.8rem;
-      line-height: 1.2;
-      margin: .5rem 0
-    }
-
-    h2 {
-      font-size: 1.35rem;
-      margin: 2.5rem 0 .5rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--line)
-    }
-
-    h3 {
-      font-size: 1.05rem;
-      margin: 1.6rem 0 .4rem
-    }
-
-    p,
-    li {
-      max-width: 74ch
-    }
-
-    a {
-      color: var(--acc);
-      text-underline-offset: .15em
-    }
-
-    code {
-      background: var(--code);
-      padding: .08em .3em;
-      border-radius: 4px;
-      font-size: .88em;
-      overflow-wrap: anywhere
-    }
-
-    pre {
-      background: var(--code);
-      padding: .8rem 1rem;
-      border-radius: 8px;
-      overflow-x: auto;
-      font-size: .88rem;
-      line-height: 1.5
-    }
-
-    pre code {
-      background: none;
-      padding: 0;
-      overflow-wrap: normal;
-      font-size: 1em
-    }
-
-    .dim {
-      color: var(--dim)
-    }
-
-    .warn {
-      background: var(--warn);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: .5rem 1rem;
-      margin: 1rem 0
-    }
-
-    .tw {
-      overflow-x: auto;
-      container-type: inline-size;
-      margin: .6rem 0
-    }
-
-    table {
-      border-collapse: collapse;
-      width: 100%;
-      font-size: .93rem
-    }
-
-    th,
-    td {
-      text-align: start;
-      vertical-align: top;
-      padding: .5rem .6rem;
-      border-bottom: 1px solid var(--line)
-    }
-
-    thead th {
-      color: var(--dim);
-      font-weight: 600
-    }
-
-    @container (width < 620px) {
-
-      table,
-      tbody,
-      tr,
-      th,
-      td {
-        display: block
-      }
-
-      thead {
-        display: none
-      }
-
-      tr {
-        border-bottom: 2px solid var(--line);
-        padding-block: .4rem
-      }
-
-      th,
-      td {
-        border: 0;
-        padding: .2rem 0
-      }
-
-      td:nth-child(2)::before {
-        content: var(--c2) ": ";
-        color: var(--dim)
-      }
-
-      td:nth-child(3)::before {
-        content: var(--c3) ": ";
-        color: var(--dim)
-      }
-
-      td:nth-child(4)::before {
-        content: var(--c4) ": ";
-        color: var(--dim)
-      }
-    }
-
-    details {
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: var(--card);
-      padding: 0 1rem;
-      margin: .7rem 0
-    }
-
-    summary {
-      cursor: pointer;
-      padding: .8rem 0;
-      font-weight: 600
-    }
-
-    :focus-visible {
-      outline: 3px solid var(--acc);
-      outline-offset: 2px
-    }
-  </style>
+  <link rel="stylesheet" href="notes.css">
 </head>
 
 <body>
   <main>
-    <p><a href="roadmap.html#domains">← Roadmap, task 1.1</a> · <a href="course-map.html">Course map</a> · <a
-        href="api-response.html">← The Messages API response</a></p>
+    <p><a href="roadmap.html#domains">← Roadmap, task 1.1</a> · <a href="notes.html">All notes</a></p>
     <h1>Agentic loops</h1>
     <p>In a normal call, you ask and Claude answers. In an agentic loop, Claude can ask your code to run a tool, read the
       result, and decide what to do next. This repeats until Claude finishes its turn.</p>
@@ -337,6 +158,15 @@ def run_agent(
       your tools, and the <a href="https://code.claude.com/docs/en/agent-sdk/agent-loop">Agent SDK</a> adds built-in tools
       too. For the exam, you must understand what they do.</p>
 
+    <h2 id="results">Returning results without surprises</h2>
+
+    <ul>
+      <li><strong>One message for all results.</strong> If Claude asks for three tools, send the three results together. If you spread them over several messages, Claude tends to ask for fewer tools at once.</li>
+      <li><strong>Results come first.</strong> Inside that message, put the <code>tool_result</code> blocks before any text.</li>
+      <li><strong>Better, add no text at all.</strong> Text after the results can make Claude end its turn with an empty answer.</li>
+      <li><strong>Every call needs a result,</strong> also when the tool failed or you refused to run it. <a href="tool-errors.html">Say what went wrong</a>.</li>
+    </ul>
+
     <h2 id="mistakes">Three wrong ways to stop</h2>
     <div class="tw" tabindex="0" role="region" aria-label="Wrong ways to end the loop">
       <table style="--c2:'What goes wrong'">
@@ -363,7 +193,7 @@ def run_agent(
         </tbody>
       </table>
     </div>
-    <p>In the Agent SDK, the caps are <a href="https://cc.bruniaux.com/glossary/maxturns/"><code>max_turns</code></a> and
+    <p>In the Agent SDK, the caps are <a href="https://code.claude.com/docs/en/agent-sdk/agent-loop#turns-and-budget"><code>max_turns</code></a> and
       <code>max_budget_usd</code>. Reaching one gives an error result, not a normal finish.</p>
 
     <h2 id="when">When to use a loop</h2>
@@ -390,7 +220,7 @@ def run_agent(
             <td>Known steps: extract, validate, save.</td>
           </tr>
           <tr>
-            <th><a href="https://cc.bruniaux.com/glossary/agent/">Agent</a> (loop)</th>
+            <th><a href="https://cc.bruniaux.com/guide/glossary/#agent">Agent</a> (loop)</th>
             <td>Claude, from each result.</td>
             <td>Steps you can't predict: find the cause of a bug.</td>
           </tr>
@@ -464,20 +294,24 @@ def run_agent(
       <summary>The loop reaches its cap of 25 requests. Do you return the last text to the user as the answer?</summary>
       <p>No. The task isn't finished. Report it, then find out why it needed so many rounds.</p>
     </details>
-    <p>Next: <a href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/01-the-agentic-loop.md">chapter 1 of the vkorost
+    <p>To read more: <a href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/01-the-agentic-loop.md">chapter 1 of the vkorost
         book</a>, then build <a
         href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=25">official exercise 1</a>.</p>
 
     <h2 id="sources">Sources</h2>
     <ul>
+      <li>Bruniaux glossary: <a href="https://cc.bruniaux.com/glossary/master-loop/">master loop</a>, <a
+          href="https://cc.bruniaux.com/guide/glossary/#agent">agent</a></li>
       <li>Anthropic: <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works">how tool use
           works</a>, <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls">handling tool
           calls</a>, <a href="https://code.claude.com/docs/en/agent-sdk/agent-loop">Agent SDK loop</a>, <a
           href="https://www.anthropic.com/engineering/building-effective-agents">building effective agents</a></li>
-      <li>Bruniaux glossary: <a href="https://cc.bruniaux.com/glossary/master-loop/">master loop</a>, <a
-          href="https://cc.bruniaux.com/glossary/agent/">agent</a>, <a
-          href="https://cc.bruniaux.com/glossary/maxturns/">max_turns</a></li>
     </ul>
+
+    <nav class="pn" aria-label="Previous and next page">
+      <a href="api-response.html" rel="prev">← The API response</a>
+      <a href="agent-sdk.html" rel="next">The Agent SDK →</a>
+    </nav>
   </main>
   <script src="guide.js"></script>
 </body>

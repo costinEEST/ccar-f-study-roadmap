@@ -6,191 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Managing context and budget – CCAR-F notes</title>
-  <style>
-    :root {
-      color-scheme: light dark;
-      --bg: light-dark(#fbfaf7, #191817);
-      --card: light-dark(#fff, #232220);
-      --ink: light-dark(#22201d, #ece9e2);
-      --dim: light-dark(#625d55, #aba599);
-      --line: light-dark(#dedad1, #3b3935);
-      --acc: light-dark(#a8472a, #ef9a7c);
-      --warn: light-dark(#fff3dc, #3a2f18);
-      --code: light-dark(#f0ede5, #302e2b);
-    }
-
-    * {
-      box-sizing: border-box
-    }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font: 16px/1.55 system-ui, sans-serif
-    }
-
-    main {
-      max-width: 60rem;
-      margin-inline: auto;
-      padding: 1.5rem 1.25rem 5rem
-    }
-
-    h1 {
-      font-size: 1.8rem;
-      line-height: 1.2;
-      margin: .5rem 0
-    }
-
-    h2 {
-      font-size: 1.35rem;
-      margin: 2.5rem 0 .5rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--line)
-    }
-
-    h3 {
-      font-size: 1.05rem;
-      margin: 1.6rem 0 .4rem
-    }
-
-    p,
-    li {
-      max-width: 74ch
-    }
-
-    a {
-      color: var(--acc);
-      text-underline-offset: .15em
-    }
-
-    code {
-      background: var(--code);
-      padding: .08em .3em;
-      border-radius: 4px;
-      font-size: .88em;
-      overflow-wrap: anywhere
-    }
-
-    pre {
-      background: var(--code);
-      padding: .8rem 1rem;
-      border-radius: 8px;
-      overflow-x: auto;
-      font-size: .88rem;
-      line-height: 1.5
-    }
-
-    pre code {
-      background: none;
-      padding: 0;
-      overflow-wrap: normal;
-      font-size: 1em
-    }
-
-    .dim {
-      color: var(--dim)
-    }
-
-    .warn {
-      background: var(--warn);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: .5rem 1rem;
-      margin: 1rem 0
-    }
-
-    .tw {
-      overflow-x: auto;
-      container-type: inline-size;
-      margin: .6rem 0
-    }
-
-    table {
-      border-collapse: collapse;
-      width: 100%;
-      font-size: .93rem
-    }
-
-    th,
-    td {
-      text-align: start;
-      vertical-align: top;
-      padding: .5rem .6rem;
-      border-bottom: 1px solid var(--line)
-    }
-
-    thead th {
-      color: var(--dim);
-      font-weight: 600
-    }
-
-    @container (width < 620px) {
-
-      table,
-      tbody,
-      tr,
-      th,
-      td {
-        display: block
-      }
-
-      thead {
-        display: none
-      }
-
-      tr {
-        border-bottom: 2px solid var(--line);
-        padding-block: .4rem
-      }
-
-      th,
-      td {
-        border: 0;
-        padding: .2rem 0
-      }
-
-      td:nth-child(2)::before {
-        content: var(--c2) ": ";
-        color: var(--dim)
-      }
-
-      td:nth-child(3)::before {
-        content: var(--c3) ": ";
-        color: var(--dim)
-      }
-
-      td:nth-child(4)::before {
-        content: var(--c4) ": ";
-        color: var(--dim)
-      }
-    }
-
-    details {
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: var(--card);
-      padding: 0 1rem;
-      margin: .7rem 0
-    }
-
-    summary {
-      cursor: pointer;
-      padding: .8rem 0;
-      font-weight: 600
-    }
-
-    :focus-visible {
-      outline: 3px solid var(--acc);
-      outline-offset: 2px
-    }
-  </style>
+  <link rel="stylesheet" href="notes.css">
 </head>
 
 <body>
   <main>
-    <p><a href="roadmap.html#domains">← Roadmap, task 5.1</a> · <a href="message-roles.html">← Message roles</a> · <a
-        href="api-response.html">← The Messages API response</a></p>
+    <p><a href="roadmap.html#domains">← Roadmap, task 5.1</a> · <a href="notes.html">All notes</a></p>
     <h1>Managing context and budget</h1>
     <p>Claude knows only what is in the current request. That space, the <a
         href="https://cc.bruniaux.com/glossary/context-window/">context window</a>, is limited, you pay for what you put
@@ -216,8 +37,9 @@
 
     <h2 id="tokens">Tokens: a rough estimate</h2>
     <p>The common rule is 1 <a href="https://cc.bruniaux.com/glossary/token/">token</a> ≈ 0.75 English words, so 750 words
-      ≈ 1,000 tokens. On current models, expect more: since Claude 4.7, a newer tokenizer produces about 30% more tokens
-      for the same text. By my arithmetic, that makes 750 words ≈ 1,300 tokens, or about 0.6 words per token.</p>
+      ≈ 1,000 tokens. On current models, expect more. Since Claude 4.7, 1 million tokens hold about 555,000 words, not
+      750,000 (<a href="https://platform.claude.com/docs/en/about-claude/models/overview">docs</a>). So 750 words are
+      about 1,350 tokens.</p>
     <p>Code and other languages can differ a lot from this. When the number matters, use the free <a
         href="https://platform.claude.com/docs/en/build-with-claude/token-counting">token counting endpoint</a> with the
       model that you plan to use.</p>
@@ -329,6 +151,57 @@ promised to customer: reply by 2026-12-28
     <p><strong>With several agents</strong> (task 5.1, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=21">p.21</a>): ask each one to return key facts, sources and dates, not its
       long reasoning. The next agent then has less to read.</p>
 
+    <h3 id="facts">Four rules for a facts block</h3>
+
+    <ol>
+      <li><strong>Put it where Claude looks:</strong> near the start, under a clear heading, not in the middle.</li>
+      <li><strong>Keep it current.</strong> If the refund changes from $129.90 to $99.90, replace the line. Two amounts are worse than none.</li>
+      <li><strong>Take facts from your systems.</strong> "The customer says it's order 48213" becomes a fact only after a lookup.</li>
+      <li><strong>Keep it short.</strong> If everything is important, nothing is.</li>
+    </ol>
+
+    <h3 id="trim">Remove it early, or clear it later?</h3>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Trimming tool results early compared with clearing them later">
+      <table style="--c2:&#x27;When&#x27;;--c3:&#x27;Good for&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Method</th>
+            <th scope="col">When</th>
+            <th scope="col">Good for</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Return fewer fields from the tool</th>
+            <td>Before Claude sees anything</td>
+            <td>Tools that you write</td>
+          </tr>
+          <tr>
+            <th scope="row">Shorten the result in a <a href="hooks.html#two"><code>PostToolUse</code> hook</a></th>
+            <td>Before Claude sees it</td>
+            <td>Tools from other people</td>
+          </tr>
+          <tr>
+            <th scope="row">Clear old results (<a href="https://platform.claude.com/docs/en/build-with-claude/context-editing">context editing</a>, beta)</th>
+            <td>When the context gets large</td>
+            <td>Results that were useful once</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Early is better. Once 40 fields are in the conversation, you send them again with each request. But keep the fields that you may need for an error message or a later step.</p>
+
+    <h3 id="compact">Before you summarize</h3>
+
+    <ul>
+      <li><strong>Save the exact facts first,</strong> outside the summary.</li>
+      <li><strong>Say what to keep:</strong> "keep order numbers, amounts, dates and what we promised".</li>
+      <li><strong>Don't summarize a summary many times.</strong> Each round loses a little more.</li>
+      <li><strong>In Claude Code,</strong> the CLAUDE.md in the project's main folder is loaded again after <code>/compact</code>. Something that you only said in the conversation may be gone.</li>
+    </ul>
+
     <h2 id="cost">What it costs</h2>
     <p>Input and output have different prices, so calculate them separately. The slide's 10,000 input and 2,000 output
       tokens on Claude Opus 5.6, at $4 and $20 per million:</p>
@@ -369,7 +242,7 @@ total                               $0.08</code></pre>
             <td><code>lookup_order</code> returns 5 fields.</td>
           </tr>
           <tr>
-            <th><a href="https://cc.bruniaux.com/glossary/memory/">Memory</a></th>
+            <th><a href="https://cc.bruniaux.com/guide/glossary/#memory">Memory</a></th>
             <td>Keeps notes outside the window and loads them later.</td>
             <td>A progress file that the next session reads.</td>
           </tr>
@@ -436,7 +309,7 @@ total                               $0.08</code></pre>
       <summary>Does prompt caching free space in the context window?</summary>
       <p>No. It lowers the price of repeated input. The tokens still count toward the window.</p>
     </details>
-    <p>Next: the <a href="practice.html">v1.2 practice questions</a> include sliding windows and tool definitions.</p>
+    <p>The <a href="practice.html">v1.2 practice questions</a> include sliding windows and tool definitions.</p>
 
     <h2 id="sources">Sources</h2>
     <ul>
@@ -447,6 +320,11 @@ total                               $0.08</code></pre>
           agents</a></li>
       <li>Bruniaux glossary: linked in the text. Cheat sheets: <a href="https://cc.bruniaux.com/cheatsheets/m02-context-management/">context management</a>, <a href="https://cc.bruniaux.com/cheatsheets/m04-compact-vs-clear/">compact or clear</a>, <a href="https://cc.bruniaux.com/cheatsheets/t19-context-window-200k-1m/">context window sizes</a></li>
     </ul>
+
+    <nav class="pn" aria-label="Previous and next page">
+      <a href="batch-api.html" rel="prev">← Batches</a>
+      <a href="escalation.html" rel="next">Escalation →</a>
+    </nav>
   </main>
   <script src="guide.js"></script>
 </body>

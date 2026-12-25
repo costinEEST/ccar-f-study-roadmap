@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>CLAUDE.md, rules and settings – CCAR-F notes</title>
+  <meta name="description" content="CCAR-F tasks 3.1 and 3.3: CLAUDE.md levels, imports, path-specific rules, and when to use permission rules or hooks.">
+  <link rel="stylesheet" href="notes.css">
+</head>
+
+<body>
+  <main>
+    <p><a href="roadmap.html#domains">← Roadmap, tasks 3.1 and 3.3</a> · <a href="notes.html">All notes</a></p>
+    <h1>CLAUDE.md, rules and settings</h1>
+    <p>Claude Code reads your instructions from files. Where you put a file decides who gets it and when it loads. What kind of file you use decides whether it's advice or a real limit.</p>
+    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=12">exam guide v1.2</a> and Anthropic's docs on 25 December 2026.</p>
+    <div class="warn">
+    <p><strong>For the exam:</strong></p>
+
+    <ul>
+      <li><strong>A teammate doesn't get the rules (task 3.1, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=12">p.12</a>):</strong> they are in someone's home folder. Move them to the project.</li>
+      <li><strong>Files of one type in many folders (task 3.3, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=13">p.13–14</a>):</strong> use <code>.claude/rules/</code> with a path pattern.</li>
+      <li><strong>Must always hold:</strong> a permission rule or a hook, not CLAUDE.md.</li>
+    </ul>
+    </div>
+
+    <h2 id="levels">Where CLAUDE.md can live</h2>
+
+    <div class="tw" tabindex="0" role="region" aria-label="CLAUDE.md levels">
+      <table style="--c2:&#x27;File&#x27;;--c3:&#x27;Who gets it&#x27;;--c4:&#x27;Loads&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Level</th>
+            <th scope="col">File</th>
+            <th scope="col">Who gets it</th>
+            <th scope="col">Loads</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Organization</th>
+            <td>A system folder, set up by IT</td>
+            <td>Everyone on the computer</td>
+            <td>At the start</td>
+          </tr>
+          <tr>
+            <th scope="row">User</th>
+            <td><code>~/.claude/CLAUDE.md</code></td>
+            <td>Only you, in all projects</td>
+            <td>At the start</td>
+          </tr>
+          <tr>
+            <th scope="row">Project</th>
+            <td><code>CLAUDE.md</code> or <code>.claude/CLAUDE.md</code></td>
+            <td>Everyone who has the repository</td>
+            <td>At the start</td>
+          </tr>
+          <tr>
+            <th scope="row">Folder</th>
+            <td><code>src/api/CLAUDE.md</code></td>
+            <td>Everyone who has the repository</td>
+            <td>When Claude works with files there</td>
+          </tr>
+          <tr>
+            <th scope="row">Local</th>
+            <td><code>CLAUDE.local.md</code>, not in Git</td>
+            <td>Only you, in this project</td>
+            <td>At the start</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>The exam guide names three: user, project and folder. The other two exist in the docs.</p>
+
+    <p><strong>The files add up.</strong> Claude reads all of them together. A project file doesn't replace your user file. If two of them disagree, Claude may follow either one, so remove the conflict.</p>
+
+    <p><strong>To see what loaded:</strong> the exam's answer is <code>/memory</code>, for example when Claude behaves differently for two people. Today, <code>/memory</code> lists where the files <em>can</em> be, also ones that don't exist yet. <code>/context all</code> shows what is really in the context (<a href="https://code.claude.com/docs/en/memory">docs</a>).</p>
+
+    <p><strong>AGENTS.md:</strong> many projects have this file for other coding tools. Claude Code reads it if it finds no CLAUDE.md or CLAUDE.local.md in the current folder or above. If both exist, put <code>@AGENTS.md</code> in your CLAUDE.md. The exam guide doesn't mention it (<a href="https://code.claude.com/docs/en/memory#agents-md">docs</a>).</p>
+
+    <h2 id="write">What to write</h2>
+
+    <ul>
+      <li><strong>Write</strong> what Claude can't learn from the code: the test command, team decisions, unusual rules.</li>
+      <li><strong>Be exact.</strong> "Run <code>npm test</code> before you finish" is better than "test your work".</li>
+      <li><strong>Keep it short.</strong> The docs suggest fewer than 200 lines. A long file uses context in every session, and important lines get lost.</li>
+    </ul>
+
+    <p><code>/init</code> writes a first version from your code. Check it and shorten it.</p>
+
+    <h2 id="split">When the file gets long</h2>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Ways to split a long CLAUDE.md">
+      <table style="--c2:&#x27;Loads&#x27;;--c3:&#x27;Good for&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Method</th>
+            <th scope="col">Loads</th>
+            <th scope="col">Good for</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><code>@docs/testing.md</code> inside CLAUDE.md</th>
+            <td>Always, with the file</td>
+            <td>Sharing one document between several packages</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>.claude/rules/testing.md</code></th>
+            <td>Always</td>
+            <td>One topic in each file</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>.claude/rules/testing.md</code> with <code>paths</code></th>
+            <td>Only with matching files</td>
+            <td>Rules for one type of file</td>
+          </tr>
+          <tr>
+            <th scope="row">A <a href="skills.html">skill</a></th>
+            <td>When it's needed</td>
+            <td>Steps for a task</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>A trap:</strong> <code>@</code> imports make the file easier to manage, but save no context, because everything still loads. An imported file can import others, up to four levels.</p>
+
+    <h2 id="paths">Rules for certain files</h2>
+
+    <p>Test files sit next to the code, in 50 folders. You want the same rules for all of them:</p>
+
+<pre><code>---
+paths:
+  - "**/*.test.ts"
+  - "**/*.test.tsx"
+---
+
+- Use the helpers in `test/builders`. Don't write test data by hand.
+- One behavior in each test.</code></pre>
+
+    <p>The rule loads when Claude reads or changes a matching file. Otherwise, it uses no context.</p>
+
+    <p><strong>Rule or folder file?</strong></p>
+
+    <ul>
+      <li><strong>Files in many places:</strong> a rule with a pattern. A CLAUDE.md in each of 50 folders would be 50 copies (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=31">sample question 6</a>).</li>
+      <li><strong>Everything in one folder:</strong> a CLAUDE.md in that folder is fine.</li>
+    </ul>
+
+    <p>Without <code>paths</code>, a rule loads in every session, like CLAUDE.md.</p>
+
+    <h2 id="enforce">Advice, ban or automatic action?</h2>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Choosing between CLAUDE.md, permission rules and hooks">
+      <table style="--c2:&#x27;Use&#x27;;--c3:&#x27;Example&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">You need</th>
+            <th scope="col">Use</th>
+            <th scope="col">Example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">A preference</th>
+            <td>CLAUDE.md or a rule file</td>
+            <td>"Prefer small functions"</td>
+          </tr>
+          <tr>
+            <th scope="row">A ban</th>
+            <td>A deny rule in settings</td>
+            <td>Never read <code>.env</code></td>
+          </tr>
+          <tr>
+            <th scope="row">Something that must run each time</th>
+            <td>A <a href="hooks.html">hook</a></td>
+            <td>Format the file after every edit</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>"IMPORTANT: NEVER read .env" in capital letters is still advice. This is the enforcement:</p>
+
+<pre><code>{
+  "permissions": {
+    "deny": ["Read(./.env)", "Read(./secrets/**)"]
+  }
+}</code></pre>
+
+    <p>It covers the Read tool and simple commands such as <code>cat</code>, but not every program that Bash can start. For real secrets, use the sandbox too, or don't keep them there.</p>
+
+    <h2 id="settings">Settings work differently</h2>
+
+    <p>CLAUDE.md files add up. In <code>settings.json</code>, the higher level <strong>wins</strong>:</p>
+
+    <ol>
+      <li>Organization (managed)</li>
+      <li>Command line</li>
+      <li><code>.claude/settings.local.json</code>: you, in this project</li>
+      <li><code>.claude/settings.json</code>: the team</li>
+      <li><code>~/.claude/settings.json</code>: you, everywhere</li>
+    </ol>
+
+    <p><strong>Permission rules are the exception.</strong> Claude Code checks them in the order deny, ask, allow. A deny at <em>any</em> level wins, and no allow rule can make an exception to it.</p>
+
+    <h2 id="check">Check yourself</h2>
+
+    <details>
+      <summary>A new developer's Claude ignores the team's test rules. Everyone else's works. What do you check?</summary>
+      <p>Whether the rules are in the project. They may be in one person's <code>~/.claude/CLAUDE.md</code>. In the exam, use <code>/memory</code> to check; today, <code>/context all</code> shows what really loaded.</p>
+    </details>
+
+    <details>
+      <summary>You split a 900-line CLAUDE.md into six files and import them all. Does each session use less context?</summary>
+      <p>No. Imports always load. Use rules with <code>paths</code>, or skills.</p>
+    </details>
+
+    <details>
+      <summary>The team allows <code>Bash(git push *)</code>, but your own settings deny it. What happens?</summary>
+      <p>It's denied for you. Deny wins at any level.</p>
+    </details>
+
+    <details>
+      <summary>Database rules should apply to <code>migrations/</code> only. What do you use?</summary>
+      <p>A CLAUDE.md in that folder, or a rule with <code>paths: ["migrations/**"]</code>. Both load only when they are needed.</p>
+    </details>
+
+    <h2 id="sources">Sources</h2>
+
+    <ul>
+      <li>Bruniaux: <a href="https://cc.bruniaux.com/cheatsheets/t07-claudemd-best-practices/">good CLAUDE.md files</a>, <a href="https://cc.bruniaux.com/cheatsheets/t05-hierarchie-configuration/">which file does what</a>, <a href="https://cc.bruniaux.com/guide/glossary/#rules">rules</a>, <a href="https://cc.bruniaux.com/guide/glossary/#permission-rule">permission rule</a></li>
+      <li>Anthropic, for exact rules: <a href="https://code.claude.com/docs/en/memory">memory</a>, <a href="https://code.claude.com/docs/en/settings">settings</a>, <a href="https://code.claude.com/docs/en/permissions">permissions</a></li>
+      <li>To read more: <a href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/06-the-claude-md-hierarchy.md">chapter 6 of the vkorost book</a></li>
+    </ul>
+
+    <nav class="pn" aria-label="Previous and next page">
+      <a href="built-in-tools.html" rel="prev">← Built-in tools</a>
+      <a href="skills.html" rel="next">Skills and commands →</a>
+    </nav>
+  </main>
+  <script src="guide.js"></script>
+</body>
+
+</html>

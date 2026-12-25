@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Study notes – CCAR-F notes</title>
+  <meta name="description" content="Short CCAR-F study notes for all 30 exam tasks, grouped by exam domain, with examples and self-check questions.">
+  <link rel="stylesheet" href="notes.css">
+</head>
+
+<body>
+  <main>
+    <p><a href="roadmap.html">← Roadmap</a> · <a href="course-map.html">Course map</a></p>
+    <h1>Study notes</h1>
+    <p>26 short pages that cover all 30 exam tasks, in reading order. Each one starts with what matters for the exam, explains it with examples, and ends with questions to test yourself.</p>
+    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=1">exam guide v1.2</a> and Anthropic's docs on 25 December 2026. Where the exam and the docs differ, the page says so. For a short explanation of a term, most pages link to the <a href="https://cc.bruniaux.com/guide/glossary/">Bruniaux glossary</a>; for exact values, to the docs.</p>
+
+    <p><strong>Short of time?</strong> Read <em>How to think in the exam</em>, then the yellow box at the top of each page, then try the questions at the bottom.</p>
+
+    <h2 id="start">Start here</h2>
+
+    <div class="tw" tabindex="0" role="region" aria-label="First page to read">
+      <table style="--c2:&#x27;Exam tasks&#x27;;--c3:&#x27;What you learn&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Page</th>
+            <th scope="col">Exam tasks</th>
+            <th scope="col">What you learn</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><a href="exam-thinking.html">How to think in the exam</a></th>
+            <td>All</td>
+            <td>How to choose between four good-looking answers. The products and the six scenarios.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="d1">1. Agents (27%)</h2>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Notes for domain 1">
+      <table style="--c2:&#x27;Exam tasks&#x27;;--c3:&#x27;What you learn&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Page</th>
+            <th scope="col">Exam tasks</th>
+            <th scope="col">What you learn</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><a href="message-roles.html">Message roles</a></th>
+            <td>1.1, 5.1</td>
+            <td>What you send to Claude, and why you send it all again</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="api-response.html">The API response</a></th>
+            <td>1.1</td>
+            <td><code>stop_reason</code>, and what to do for each value</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="agentic-loop.html">Agentic loops</a></th>
+            <td>1.1</td>
+            <td>Ask, run the tool, return the result, repeat, stop</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="agent-sdk.html">The Agent SDK</a></th>
+            <td>1.1, 1.3</td>
+            <td>What the SDK does for you, and what stays your job</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="multi-agent.html">Multi-agent systems</a></th>
+            <td>1.2, 2.3</td>
+            <td>When several agents are worth the cost</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="hub-and-spoke.html">Hub-and-spoke</a></th>
+            <td>1.2, 1.3, 5.3</td>
+            <td>How a coordinator works with its subagents</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="context-isolation.html">Context isolation</a></th>
+            <td>1.2, 1.3, 5.6</td>
+            <td>What a subagent knows, and how to brief it</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="hooks.html">Hooks</a></th>
+            <td>1.4, 1.5</td>
+            <td>Rules that always hold, because code checks them</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="decomposition.html">Splitting a task</a></th>
+            <td>1.6, 1.2</td>
+            <td>A fixed chain or a plan that adapts</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="sessions.html">Sessions</a></th>
+            <td>1.7</td>
+            <td>Continue, fork or start again</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="d2">2. Tools and MCP (18%)</h2>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Notes for domain 2">
+      <table style="--c2:&#x27;Exam tasks&#x27;;--c3:&#x27;What you learn&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Page</th>
+            <th scope="col">Exam tasks</th>
+            <th scope="col">What you learn</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><a href="tool-design.html">Tool design</a></th>
+            <td>2.1, 2.3</td>
+            <td>Descriptions that Claude can't confuse, and <code>tool_choice</code></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="tool-errors.html">Tool errors</a></th>
+            <td>2.2, 5.3</td>
+            <td>Errors that help Claude to recover</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="mcp.html">MCP servers</a></th>
+            <td>2.4</td>
+            <td>Tools and resources for a team or for you</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="built-in-tools.html">Built-in tools</a></th>
+            <td>2.5, 5.4</td>
+            <td>Finding your way in a large codebase</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="d3">3. Claude Code (20%)</h2>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Notes for domain 3">
+      <table style="--c2:&#x27;Exam tasks&#x27;;--c3:&#x27;What you learn&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Page</th>
+            <th scope="col">Exam tasks</th>
+            <th scope="col">What you learn</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><a href="claude-md.html">CLAUDE.md, rules and settings</a></th>
+            <td>3.1, 3.3</td>
+            <td>Where instructions go, and which ones are really enforced</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="skills.html">Skills and commands</a></th>
+            <td>3.2</td>
+            <td>Instructions that load only when needed</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="plan-mode.html">Plan mode and working in rounds</a></th>
+            <td>3.4, 3.5</td>
+            <td>When to plan first, and how to say what you want</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="ci.html">CI and code review</a></th>
+            <td>3.6, 4.6</td>
+            <td>Running without a person, and why a new instance reviews better</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="d4">4. Prompts and structured output (20%)</h2>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Notes for domain 4">
+      <table style="--c2:&#x27;Exam tasks&#x27;;--c3:&#x27;What you learn&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Page</th>
+            <th scope="col">Exam tasks</th>
+            <th scope="col">What you learn</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><a href="prompt-criteria.html">Clear criteria and examples</a></th>
+            <td>4.1, 4.2</td>
+            <td>Fewer false alarms, more consistent answers</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="structured-output.html">Structured output</a></th>
+            <td>4.3, 4.4</td>
+            <td>A fixed shape, true values and useful retries</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="batch-api.html">Batches</a></th>
+            <td>4.5</td>
+            <td>Half the price when nobody is waiting</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="d5">5. Context and reliability (15%)</h2>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Notes for domain 5">
+      <table style="--c2:&#x27;Exam tasks&#x27;;--c3:&#x27;What you learn&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Page</th>
+            <th scope="col">Exam tasks</th>
+            <th scope="col">What you learn</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><a href="context-budget.html">Context and budget</a></th>
+            <td>5.1</td>
+            <td>Keeping exact facts in a long conversation</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="escalation.html">Escalation</a></th>
+            <td>5.2, 1.4</td>
+            <td>When a person should take over</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="human-review.html">Human review</a></th>
+            <td>5.5</td>
+            <td>What people should check, and when to trust a score</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="provenance.html">Sources and conflicts</a></th>
+            <td>5.6</td>
+            <td>Reports that can be checked</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Two tasks have no page of their own: 5.3 is in <a href="tool-errors.html#local">tool errors</a>, and 5.4 is in <a href="built-in-tools.html#long">built-in tools</a>.</p>
+
+    <h2 id="after">After reading</h2>
+
+    <p>Do the <a href="practice.html">26 practice questions</a>, then a full mock exam from the <a href="roadmap.html#practice">roadmap</a>. To find the video lesson for a topic, use the <a href="course-map.html">course map</a>.</p>
+
+    <p>To learn more: the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt video course</a> by Karan Gupta, and <a href="https://www.packtpub.com/en-us/product/the-claude-certified-architect-study-guide-9781808828126">The Claude Certified Architect Study Guide</a> by Daniel Vaughan.</p>
+  </main>
+  <script src="guide.js"></script>
+</body>
+
+</html>

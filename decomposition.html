@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Splitting a task into steps – CCAR-F notes</title>
+  <meta name="description" content="CCAR-F task 1.6: prompt chaining or dynamic decomposition, per-file and integration passes, and how to avoid gaps.">
+  <link rel="stylesheet" href="notes.css">
+</head>
+
+<body>
+  <main>
+    <p><a href="roadmap.html#domains">← Roadmap, tasks 1.6 and 1.2</a> · <a href="notes.html">All notes</a></p>
+    <h1>Splitting a task into steps</h1>
+    <p>A large task works better in parts. The question is who decides the parts: your code, before the work starts, or Claude, while it learns more.</p>
+    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=8">exam guide v1.2</a> and Anthropic's docs on 25 December 2026.</p>
+    <div class="warn">
+    <p><strong>For the exam (task 1.6, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=8">p.8</a>):</strong></p>
+
+    <ul>
+      <li><strong>You know the steps in advance:</strong> use a fixed chain.</li>
+      <li><strong>Each finding changes the next step:</strong> let the plan adapt.</li>
+      <li><strong>Large code review:</strong> one pass for each file, then one pass across the files.</li>
+    </ul>
+    </div>
+
+    <h2 id="choose">Fixed or adaptive?</h2>
+
+    <p>Ask: <em>could I write the list of steps before I see the data?</em></p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Fixed chain compared with adaptive plan">
+      <table style="--c2:&#x27;Fixed chain (prompt chaining)&#x27;;--c3:&#x27;Adaptive plan&#x27;">
+        <thead>
+          <tr>
+            <th scope="col"></th>
+            <th scope="col">Fixed chain (prompt chaining)</th>
+            <th scope="col">Adaptive plan</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Who chooses the steps</th>
+            <td>Your code</td>
+            <td>Claude, from what it finds</td>
+          </tr>
+          <tr>
+            <th scope="row">Good for</th>
+            <td>Extract, check, translate, save</td>
+            <td>Find the cause of a bug; add tests to old code</td>
+          </tr>
+          <tr>
+            <th scope="row">Strong point</th>
+            <td>Easy to test, same cost each time</td>
+            <td>Can follow a surprise</td>
+          </tr>
+          <tr>
+            <th scope="row">Weak point</th>
+            <td>Can't react to something new</td>
+            <td>Cost and path are hard to predict</td>
+          </tr>
+          <tr>
+            <th scope="row">Wrong use</th>
+            <td>An investigation</td>
+            <td>Four steps that never change</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Don't use an agent out of habit: for a fixed job, it costs more and can fail in more ways. The opposite is also wrong. A fixed chain can't investigate a crash, because step 3 depends on what step 2 finds.</p>
+
+    <h2 id="chain">A fixed chain</h2>
+
+    <p>Example: a supplier sends price lists as PDF files.</p>
+
+    <ol>
+      <li>Extract the prices.</li>
+      <li><strong>Check in code:</strong> is each price a number? Is the currency known?</li>
+      <li>Translate the product names.</li>
+      <li>Save.</li>
+    </ol>
+
+    <p>The check in step 2 is the reason to split. It stops a bad result before the next steps build on it. In one large prompt, you see the mistake only at the end.</p>
+
+    <h2 id="patterns">Other fixed shapes</h2>
+
+    <p>Anthropic describes these in <a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a>. The names are useful, because answer options use them.</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Workflow patterns">
+      <table style="--c2:&#x27;What happens&#x27;;--c3:&#x27;Example&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Pattern</th>
+            <th scope="col">What happens</th>
+            <th scope="col">Example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Chaining</th>
+            <td>Each step uses the last result</td>
+            <td>Outline, then text, then a check</td>
+          </tr>
+          <tr>
+            <th scope="row">Routing</th>
+            <td>A first step sends the input to the right path</td>
+            <td>Refund, bug or sales question</td>
+          </tr>
+          <tr>
+            <th scope="row">Parallel work</th>
+            <td>Parts run together, then you combine them</td>
+            <td>Security, speed and style reviews</td>
+          </tr>
+          <tr>
+            <th scope="row">Coordinator and workers</th>
+            <td>One model decides the parts for this input</td>
+            <td>Research a new topic</td>
+          </tr>
+          <tr>
+            <th scope="row">Writer and checker</th>
+            <td>One writes, another judges, and it repeats</td>
+            <td>Improve a translation until it passes</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>The checker should be separate.</strong> If the same conversation writes and judges, it still has the reasons for its own choices. See <a href="ci.html#review">independent review</a>.</p>
+
+    <h2 id="adaptive">An adaptive plan</h2>
+
+    <p>The guide's example is "add comprehensive tests to a legacy codebase". Don't start with the first file. Do this:</p>
+
+    <ol>
+      <li><strong>Map</strong> the code: which parts exist, and which have tests?</li>
+      <li><strong>Find what matters:</strong> code that changes often, or handles money.</li>
+      <li><strong>Plan</strong> in order of importance.</li>
+      <li><strong>Work, then update the plan.</strong> If the payment code needs a fake bank server, add that task and move it up.</li>
+    </ol>
+
+    <p>An adaptive plan still needs limits: a goal, a budget, and a clear point where the work is done.</p>
+
+    <h2 id="review">Reviewing many files</h2>
+
+    <p>One prompt with 14 files gives uneven results: careful comments on some, almost nothing on others, and opposite opinions about the same code. This is <em>attention dilution</em>. A larger context window doesn't fix it (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=34">sample question 12</a>).</p>
+
+    <ul>
+      <li><strong>First, one pass per file.</strong> Each file gets full attention for local problems. These can run together.</li>
+      <li><strong>Then one pass across files.</strong> It looks only at how they work together: who calls what, and which data goes where.</li>
+    </ul>
+
+    <p>You need both. File passes can't see that <code>orders.py</code> now returns cents while <code>invoice.py</code> still expects euros.</p>
+
+    <p><strong>A tempting wrong answer:</strong> run the full review three times and keep only what appears twice. This hides real bugs that one run found by luck.</p>
+
+    <h2 id="coverage">Don't leave gaps</h2>
+
+    <p>A split can be tidy and still wrong. "Creative industries" is not only drawing, design and photography (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=31">sample question 7</a>). Before the work starts, let the coordinator check:</p>
+
+    <ul>
+      <li><strong>Complete:</strong> do the parts together cover the whole question?</li>
+      <li><strong>Separate:</strong> does each part have clear limits, so that two agents don't do the same work?</li>
+      <li><strong>Right size:</strong> is each part big enough to be worth a separate agent?</li>
+    </ul>
+
+    <p>After the work, it compares the results with the original question, and asks again for what is missing. The guide calls this an iterative refinement loop (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=6">task 1.2, p.6</a>).</p>
+
+    <h2 id="check">Check yourself</h2>
+
+    <details>
+      <summary>Every invoice goes through the same five steps. Do you need an agent that plans?</summary>
+      <p>No. Use a fixed chain with a check between the steps.</p>
+    </details>
+
+    <details>
+      <summary>"Find out why the checkout is slow." Fixed or adaptive?</summary>
+      <p>Adaptive. What you measure first decides what you look at next.</p>
+    </details>
+
+    <details>
+      <summary>A review of 20 files is excellent for the first five and poor for the rest. What do you change?</summary>
+      <p>Review each file on its own, then add one pass across files. Don't only choose a larger model.</p>
+    </details>
+
+    <details>
+      <summary>The file reviews are all clean, but the release breaks. What was missing?</summary>
+      <p>The pass across files. Each file can be right alone and wrong together.</p>
+    </details>
+
+    <h2 id="sources">Sources</h2>
+
+    <ul>
+      <li>Anthropic: <a href="https://www.anthropic.com/engineering/building-effective-agents">building effective agents</a></li>
+      <li>Bruniaux: <a href="https://cc.bruniaux.com/guide/glossary/#dynamic-workflows">dynamic workflows</a> (many subagents run from a script; not named in the exam guide)</li>
+      <li>Next to this page: <a href="agentic-loop.html#when">when to use a loop</a>, <a href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/02-hub-and-spoke.md">chapter 2 of the vkorost book</a></li>
+    </ul>
+
+    <nav class="pn" aria-label="Previous and next page">
+      <a href="hooks.html" rel="prev">← Hooks</a>
+      <a href="sessions.html" rel="next">Sessions →</a>
+    </nav>
+  </main>
+  <script src="guide.js"></script>
+</body>
+
+</html>

@@ -6,191 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>The Agent SDK – CCAR-F notes</title>
-  <style>
-    :root {
-      color-scheme: light dark;
-      --bg: light-dark(#fbfaf7, #191817);
-      --card: light-dark(#fff, #232220);
-      --ink: light-dark(#22201d, #ece9e2);
-      --dim: light-dark(#625d55, #aba599);
-      --line: light-dark(#dedad1, #3b3935);
-      --acc: light-dark(#a8472a, #ef9a7c);
-      --warn: light-dark(#fff3dc, #3a2f18);
-      --code: light-dark(#f0ede5, #302e2b);
-    }
-
-    * {
-      box-sizing: border-box
-    }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font: 16px/1.55 system-ui, sans-serif
-    }
-
-    main {
-      max-width: 60rem;
-      margin-inline: auto;
-      padding: 1.5rem 1.25rem 5rem
-    }
-
-    h1 {
-      font-size: 1.8rem;
-      line-height: 1.2;
-      margin: .5rem 0
-    }
-
-    h2 {
-      font-size: 1.35rem;
-      margin: 2.5rem 0 .5rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--line)
-    }
-
-    h3 {
-      font-size: 1.05rem;
-      margin: 1.6rem 0 .4rem
-    }
-
-    p,
-    li {
-      max-width: 74ch
-    }
-
-    a {
-      color: var(--acc);
-      text-underline-offset: .15em
-    }
-
-    code {
-      background: var(--code);
-      padding: .08em .3em;
-      border-radius: 4px;
-      font-size: .88em;
-      overflow-wrap: anywhere
-    }
-
-    pre {
-      background: var(--code);
-      padding: .8rem 1rem;
-      border-radius: 8px;
-      overflow-x: auto;
-      font-size: .88rem;
-      line-height: 1.5
-    }
-
-    pre code {
-      background: none;
-      padding: 0;
-      overflow-wrap: normal;
-      font-size: 1em
-    }
-
-    .dim {
-      color: var(--dim)
-    }
-
-    .warn {
-      background: var(--warn);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: .5rem 1rem;
-      margin: 1rem 0
-    }
-
-    .tw {
-      overflow-x: auto;
-      container-type: inline-size;
-      margin: .6rem 0
-    }
-
-    table {
-      border-collapse: collapse;
-      width: 100%;
-      font-size: .93rem
-    }
-
-    th,
-    td {
-      text-align: start;
-      vertical-align: top;
-      padding: .5rem .6rem;
-      border-bottom: 1px solid var(--line)
-    }
-
-    thead th {
-      color: var(--dim);
-      font-weight: 600
-    }
-
-    @container (width < 620px) {
-
-      table,
-      tbody,
-      tr,
-      th,
-      td {
-        display: block
-      }
-
-      thead {
-        display: none
-      }
-
-      tr {
-        border-bottom: 2px solid var(--line);
-        padding-block: .4rem
-      }
-
-      th,
-      td {
-        border: 0;
-        padding: .2rem 0
-      }
-
-      td:nth-child(2)::before {
-        content: var(--c2) ": ";
-        color: var(--dim)
-      }
-
-      td:nth-child(3)::before {
-        content: var(--c3) ": ";
-        color: var(--dim)
-      }
-
-      td:nth-child(4)::before {
-        content: var(--c4) ": ";
-        color: var(--dim)
-      }
-    }
-
-    details {
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: var(--card);
-      padding: 0 1rem;
-      margin: .7rem 0
-    }
-
-    summary {
-      cursor: pointer;
-      padding: .8rem 0;
-      font-weight: 600
-    }
-
-    :focus-visible {
-      outline: 3px solid var(--acc);
-      outline-offset: 2px
-    }
-  </style>
+  <link rel="stylesheet" href="notes.css">
 </head>
 
 <body>
   <main>
-    <p><a href="roadmap.html#domains">← Roadmap, domain 1</a> · <a href="course-map.html">Course map</a> · <a
-        href="agentic-loop.html">← Agentic loops</a></p>
+    <p><a href="roadmap.html#domains">← Roadmap, tasks 1.1 and 1.3</a> · <a href="notes.html">All notes</a></p>
     <h1>The Agent SDK</h1>
     <p>The Claude Agent SDK is Claude Code as a library for Python and TypeScript. It runs the <a
         href="agentic-loop.html">agentic loop</a> for you, and comes with tools that can read files, edit them and run
@@ -373,7 +194,7 @@ if __name__ == "__main__":
           </tr>
           <tr>
             <th><code>error_max_turns</code></th>
-            <td>It reached <a href="https://cc.bruniaux.com/glossary/maxturns/"><code>max_turns</code></a>. There is no final
+            <td>It reached <a href="https://code.claude.com/docs/en/agent-sdk/agent-loop#turns-and-budget"><code>max_turns</code></a>. There is no final
               result.</td>
           </tr>
           <tr>
@@ -383,6 +204,10 @@ if __name__ == "__main__":
           <tr>
             <th><code>error_during_execution</code></th>
             <td>Something failed during the run.</td>
+          </tr>
+          <tr>
+            <th><code>error_max_structured_output_retries</code></th>
+            <td>You asked for a fixed JSON shape, and no attempt was valid.</td>
           </tr>
         </tbody>
       </table>
@@ -454,6 +279,12 @@ if __name__ == "__main__":
       </table>
     </div>
 
+    <h2 id="turns">What counts as a turn?</h2>
+
+    <p><code>max_turns</code> counts the rounds with tool calls, plus one for the final answer (<a href="https://code.claude.com/docs/en/agent-sdk/agent-loop">docs</a>). So for a task that needs four rounds of tools, set at least 5. With 4, the run ends with <code>error_max_turns</code> and no answer.</p>
+
+    <p>The same caution applies to the budget: it's checked against an estimate, so leave some room.</p>
+
     <h2 id="check">Check yourself</h2>
     <details>
       <summary>An agent has allowed_tools=["Read"] and permission_mode="bypassPermissions". Can it run Bash?</summary>
@@ -476,14 +307,18 @@ if __name__ == "__main__":
 
     <h2 id="sources">Sources</h2>
     <ul>
+      <li>Bruniaux glossary: <a href="https://cc.bruniaux.com/guide/glossary/#agent-sdk">Agent SDK</a></li>
       <li>Anthropic: <a href="https://code.claude.com/docs/en/agent-sdk/overview">overview</a>, <a
           href="https://code.claude.com/docs/en/agent-sdk/agent-loop">agent loop</a>, <a
           href="https://code.claude.com/docs/en/agent-sdk/custom-tools">custom tools</a>, <a
           href="https://code.claude.com/docs/en/agent-sdk/permissions">permissions</a>, <a
           href="https://code.claude.com/docs/en/agent-sdk/python">Python reference</a></li>
-      <li>Bruniaux glossary: <a href="https://cc.bruniaux.com/glossary/agent-sdk/">Agent SDK</a>, <a
-          href="https://cc.bruniaux.com/glossary/maxturns/">max_turns</a></li>
     </ul>
+
+    <nav class="pn" aria-label="Previous and next page">
+      <a href="agentic-loop.html" rel="prev">← Agentic loops</a>
+      <a href="multi-agent.html" rel="next">Multi-agent systems →</a>
+    </nav>
   </main>
   <script src="guide.js"></script>
 </body>

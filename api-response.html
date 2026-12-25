@@ -6,185 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>The Messages API response – CCAR-F notes</title>
-  <style>
-    :root {
-      color-scheme: light dark;
-      --bg: light-dark(#fbfaf7, #191817);
-      --card: light-dark(#fff, #232220);
-      --ink: light-dark(#22201d, #ece9e2);
-      --dim: light-dark(#625d55, #aba599);
-      --line: light-dark(#dedad1, #3b3935);
-      --acc: light-dark(#a8472a, #ef9a7c);
-      --warn: light-dark(#fff3dc, #3a2f18);
-      --code: light-dark(#f0ede5, #302e2b);
-    }
-
-    * {
-      box-sizing: border-box
-    }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font: 16px/1.55 system-ui, sans-serif
-    }
-
-    main {
-      max-width: 60rem;
-      margin-inline: auto;
-      padding: 1.5rem 1.25rem 5rem
-    }
-
-    h1 {
-      font-size: 1.8rem;
-      line-height: 1.2;
-      margin: .5rem 0
-    }
-
-    h2 {
-      font-size: 1.35rem;
-      margin: 2.5rem 0 .5rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--line)
-    }
-
-    h3 {
-      font-size: 1.05rem;
-      margin: 1.6rem 0 .4rem
-    }
-
-    p,
-    li {
-      max-width: 74ch
-    }
-
-    a {
-      color: var(--acc);
-      text-underline-offset: .15em
-    }
-
-    code {
-      background: var(--code);
-      padding: .08em .3em;
-      border-radius: 4px;
-      font-size: .88em;
-      overflow-wrap: anywhere
-    }
-
-    pre {
-      background: var(--code);
-      padding: .8rem 1rem;
-      border-radius: 8px;
-      overflow-x: auto;
-      font-size: .88rem;
-      line-height: 1.5
-    }
-
-    pre code {
-      background: none;
-      padding: 0;
-      overflow-wrap: normal;
-      font-size: 1em
-    }
-
-    .dim {
-      color: var(--dim)
-    }
-
-    .warn {
-      background: var(--warn);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: .5rem 1rem;
-      margin: 1rem 0
-    }
-
-    .tw {
-      overflow-x: auto;
-      container-type: inline-size;
-      margin: .6rem 0
-    }
-
-    table {
-      border-collapse: collapse;
-      width: 100%;
-      font-size: .93rem
-    }
-
-    th,
-    td {
-      text-align: start;
-      vertical-align: top;
-      padding: .5rem .6rem;
-      border-bottom: 1px solid var(--line)
-    }
-
-    thead th {
-      color: var(--dim);
-      font-weight: 600
-    }
-
-    @container (width < 620px) {
-
-      table,
-      tbody,
-      tr,
-      th,
-      td {
-        display: block
-      }
-
-      thead {
-        display: none
-      }
-
-      tr {
-        border-bottom: 2px solid var(--line);
-        padding-block: .4rem
-      }
-
-      th,
-      td {
-        border: 0;
-        padding: .2rem 0
-      }
-
-      td:nth-child(2)::before {
-        content: var(--c2) ": ";
-        color: var(--dim)
-      }
-
-      td:nth-child(3)::before {
-        content: var(--c3) ": ";
-        color: var(--dim)
-      }
-    }
-
-    details {
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: var(--card);
-      padding: 0 1rem;
-      margin: .7rem 0
-    }
-
-    summary {
-      cursor: pointer;
-      padding: .8rem 0;
-      font-weight: 600
-    }
-
-    :focus-visible {
-      outline: 3px solid var(--acc);
-      outline-offset: 2px
-    }
-  </style>
+  <link rel="stylesheet" href="notes.css">
 </head>
 
 <body>
   <main>
-    <p><a href="roadmap.html#domains">← Roadmap, task 1.1</a> · <a href="message-roles.html">← Message roles</a></p>
+    <p><a href="roadmap.html#domains">← Roadmap, task 1.1</a> · <a href="notes.html">All notes</a></p>
     <h1>The Messages API response</h1>
     <p>Every successful call to Claude returns one JSON object. It says who answered, what the answer is, why
       generation stopped, and how many tokens it used. An agent loop is mostly code that reads the third part,
@@ -424,7 +251,7 @@ raise RuntimeError("Reached the request limit before Claude finished")</code></p
     <p>Claude Code works on the same cycle; the glossary calls it the <a
         href="https://cc.bruniaux.com/glossary/master-loop/">master loop</a>. Don't confuse these two limits:
       <code>max_tokens</code> caps one response, while <a
-        href="https://cc.bruniaux.com/glossary/maxturns/"><code>max_turns</code></a> caps the loop in the Agent SDK and is
+        href="https://code.claude.com/docs/en/agent-sdk/agent-loop#turns-and-budget"><code>max_turns</code></a> caps the loop in the Agent SDK and is
       never a <code>stop_reason</code>.</p>
 
     <h2 id="usage">usage: what the call cost</h2>
@@ -536,11 +363,17 @@ raise RuntimeError("Reached the request limit before Claude finished")</code></p
       <summary>A response stops with max_tokens in the middle of a tool_use block. Do you run the tool?</summary>
       <p>No. The input may be incomplete. Send the request again with a higher <code>max_tokens</code>.</p>
     </details>
-    <p>Next: <a
-        href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/01-the-agentic-loop.md">chapter 1 of the vkorost book</a> (<a
-        href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/01-the-agentic-loop.md">on
-        GitHub</a>) covers the loop in depth. Then: <a href="context-budget.html">managing context
-        and budget</a>.</p>
+    <h2 id="sources">Sources</h2>
+    <ul>
+      <li>Anthropic: linked in each section</li>
+      <li>To read more: <a
+          href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/01-the-agentic-loop.md">chapter 1 of the vkorost book</a></li>
+    </ul>
+
+    <nav class="pn" aria-label="Previous and next page">
+      <a href="message-roles.html" rel="prev">← Message roles</a>
+      <a href="agentic-loop.html" rel="next">Agentic loops →</a>
+    </nav>
   </main>
   <script src="guide.js"></script>
 </body>

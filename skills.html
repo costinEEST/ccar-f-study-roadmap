@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Skills and slash commands – CCAR-F notes</title>
+  <meta name="description" content="CCAR-F task 3.2: project and personal skills, slash commands, and the frontmatter fields context, allowed-tools and argument-hint.">
+  <link rel="stylesheet" href="notes.css">
+</head>
+
+<body>
+  <main>
+    <p><a href="roadmap.html#domains">← Roadmap, task 3.2</a> · <a href="notes.html">All notes</a></p>
+    <h1>Skills and slash commands</h1>
+    <p>A skill is a folder with instructions for one kind of task. Claude Code sees only its short description until the skill is needed. You can start it with a slash, or let Claude choose it.</p>
+    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=13">exam guide v1.2</a> and Anthropic's docs on 25 December 2026.</p>
+    <div class="warn">
+    <p><strong>For the exam (task 3.2, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=13">p.13</a>):</strong></p>
+
+    <ul>
+      <li><strong>For the team:</strong> <code>.claude/commands/</code> or <code>.claude/skills/</code> in the repository. <strong>For you:</strong> the same folders in <code>~/.claude/</code>.</li>
+      <li><strong>A lot of output:</strong> <code>context: fork</code>, so it stays out of the main conversation.</li>
+      <li><strong>Always needed:</strong> CLAUDE.md. <strong>Needed for one task:</strong> a skill.</li>
+    </ul>
+    </div>
+
+    <h2 id="which">Skill, CLAUDE.md or something else?</h2>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Choosing where an instruction belongs">
+      <table style="--c2:&#x27;Put it in&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">You have</th>
+            <th scope="col">Put it in</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">A rule for all work: "use pnpm"</th>
+            <td>CLAUDE.md</td>
+          </tr>
+          <tr>
+            <th scope="row">A rule for some files</th>
+            <td><a href="claude-md.html#paths">A rule with <code>paths</code></a></td>
+          </tr>
+          <tr>
+            <th scope="row">Steps for a task: "how we write release notes"</th>
+            <td>A skill</td>
+          </tr>
+          <tr>
+            <th scope="row">Access to another system</th>
+            <td><a href="mcp.html">An MCP server</a></td>
+          </tr>
+          <tr>
+            <th scope="row">A step that must never be missed</th>
+            <td><a href="hooks.html">A hook</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>A skill is still only instructions. If Claude must <em>always</em> run the security check, a skill can't promise that.</p>
+
+    <h2 id="example">An example</h2>
+
+    <p><code>.claude/skills/release-notes/SKILL.md</code>:</p>
+
+<pre><code>---
+name: release-notes
+description: Writes release notes from the Git history. Use it when someone asks for release notes or a changelog.
+argument-hint: "[from-tag] [to-tag]"
+context: fork
+allowed-tools: Bash(git log *) Bash(git diff *) Read
+---
+
+Write release notes for the changes from $0 to $1.
+
+1. List the commits between the two tags.
+2. Group them: new, fixed, changed.
+3. Leave out internal changes.
+4. Return only the notes, in Markdown.</code></pre>
+
+    <p>You start it with <code>/release-notes v1.4 v1.5</code>.</p>
+
+    <ul>
+      <li><strong>The description</strong> tells Claude when to use the skill. Write it like a <a href="tool-design.html#description">tool description</a>.</li>
+      <li><strong><code>$0</code> and <code>$1</code></strong> are the first and second words after the command. <code>$ARGUMENTS</code> is all of them.</li>
+      <li><strong>Longer material</strong> can go in other files in the folder. Claude reads them only if it needs them.</li>
+    </ul>
+
+    <h2 id="fields">The three fields in the exam</h2>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Skill frontmatter fields in the exam guide">
+      <table style="--c2:&#x27;What it does&#x27;;--c3:&#x27;Remember&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Field</th>
+            <th scope="col">What it does</th>
+            <th scope="col">Remember</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><code>context: fork</code></th>
+            <td>Runs the skill in a subagent. Only its result comes back.</td>
+            <td>The subagent doesn't see your conversation, so the skill must contain everything it needs.</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>allowed-tools</code></th>
+            <td>Exam: limits the tools. Today: approves them without asking.</td>
+            <td>See <a href="#differs">the difference</a>.</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>argument-hint</code></th>
+            <td>Shows which values to type</td>
+            <td>It's only a hint. It doesn't check them.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>One more, useful in practice:</strong> <code>disable-model-invocation: true</code> means that only you can start the skill. Use it for actions such as a deployment.</p>
+
+    <p><strong>When not to use <code>context: fork</code>:</strong> when the skill needs your conversation, for example "summarize what we decided". The name is confusing, because a <a href="context-isolation.html#fork-session">fork of the session</a> does copy the conversation.</p>
+
+    <h2 id="names">Team and personal versions</h2>
+
+    <p>Say the team has <code>/review</code>, and you want stricter rules for yourself. Create <code>~/.claude/skills/my-review/</code>, with <strong>another name</strong>. This is the exam answer, and there is a practical reason: if both have the same name, your personal one hides the team's on your computer, and you stop getting the team's updates.</p>
+
+    <h2 id="commands">Commands or skills?</h2>
+
+    <p><code>.claude/commands/review.md</code> and <code>.claude/skills/review/SKILL.md</code> both give you <code>/review</code>. Commands are the older format. They still work, and <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=30">sample question 4</a> has <code>.claude/commands/</code> as its answer. For new work, use a skill, because it can also contain other files. If both exist with the same name, the skill is used.</p>
+
+    <h2 id="differs">Where the guide and the docs differ</h2>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Guide and docs on allowed-tools">
+      <table style="--c2:&#x27;Exam guide&#x27;;--c3:&#x27;The docs now&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Topic</th>
+            <th scope="col">Exam guide</th>
+            <th scope="col">The docs now</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><code>allowed-tools</code></th>
+            <td>Restricts what the skill can use (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=13">p.13</a>)</td>
+            <td>Only approves those tools without a question. Others can still run, with the usual permission. To block tools, use <code>disallowed-tools</code> (<a href="https://code.claude.com/docs/en/skills#pre-approve-tools-for-a-skill">docs</a>).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>In the exam, choose what the guide says. In a real project, never use <code>allowed-tools</code> as protection.</p>
+
+    <h2 id="check">Check yourself</h2>
+
+    <details>
+      <summary>You want every developer to have <code>/deploy-check</code> after cloning. Where does it go?</summary>
+      <p>In the repository, in <code>.claude/commands/</code> or <code>.claude/skills/</code>. A file in your home folder reaches only you.</p>
+    </details>
+
+    <details>
+      <summary>A skill that studies the whole codebase fills your conversation with output. What do you add?</summary>
+      <p><code>context: fork</code>. The work happens in a subagent, and you get only the result.</p>
+    </details>
+
+    <details>
+      <summary>A skill with <code>context: fork</code> says "fix the bug we discussed". Why does it fail?</summary>
+      <p>The subagent can't see your discussion. Pass the details as arguments, or run the skill without a fork.</p>
+    </details>
+
+    <details>
+      <summary>Coding standards apply to every task. Skill or CLAUDE.md?</summary>
+      <p>CLAUDE.md. A skill might not be loaded.</p>
+    </details>
+
+    <h2 id="sources">Sources</h2>
+
+    <ul>
+      <li>Bruniaux: <a href="https://cc.bruniaux.com/guide/glossary/#skill">skill</a>, <a href="https://cc.bruniaux.com/cheatsheets/m09-slash-commands/">slash commands</a>, <a href="https://cc.bruniaux.com/guide/glossary/#progressive-disclosure">progressive disclosure</a></li>
+      <li>Anthropic, for all fields: <a href="https://code.claude.com/docs/en/skills">skills</a></li>
+      <li>To read more: <a href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/07-slash-commands-skills-and-plan-mode.md">chapter 7 of the vkorost book</a></li>
+    </ul>
+
+    <nav class="pn" aria-label="Previous and next page">
+      <a href="claude-md.html" rel="prev">← CLAUDE.md, rules and settings</a>
+      <a href="plan-mode.html" rel="next">Plan mode →</a>
+    </nav>
+  </main>
+  <script src="guide.js"></script>
+</body>
+
+</html>

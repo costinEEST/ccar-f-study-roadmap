@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Clear criteria and examples – CCAR-F notes</title>
+  <meta name="description" content="CCAR-F tasks 4.1 and 4.2: explicit review criteria, false positives, severity levels and few-shot examples.">
+  <link rel="stylesheet" href="notes.css">
+</head>
+
+<body>
+  <main>
+    <p><a href="roadmap.html#domains">← Roadmap, tasks 4.1 and 4.2</a> · <a href="notes.html">All notes</a></p>
+    <h1>Clear criteria and examples</h1>
+    <p>"Be careful" doesn't tell Claude what to do differently. A list of what to report and what to skip does. When rules still leave room for doubt, a few well-chosen examples remove it.</p>
+    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=16">exam guide v1.2</a> and Anthropic's docs on 25 December 2026.</p>
+    <div class="warn">
+    <p><strong>For the exam:</strong></p>
+
+    <ul>
+      <li><strong>Too many false alarms (task 4.1, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=16">p.16</a>):</strong> say exactly what to report and what to skip. "Only high confidence" doesn't help.</li>
+      <li><strong>Inconsistent output (task 4.2, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=17">p.17</a>):</strong> add 2–4 examples of the <em>difficult</em> cases, with the reason for each decision.</li>
+    </ul>
+    </div>
+
+    <h2 id="criteria">From vague to clear</h2>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Vague instructions and clear replacements">
+      <table style="--c2:&#x27;Clear&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Vague</th>
+            <th scope="col">Clear</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">"Check that the comments are correct."</th>
+            <td>"Report a comment only if it says something that the code doesn't do."</td>
+          </tr>
+          <tr>
+            <th scope="row">"Be conservative."</th>
+            <td>"Skip naming, formatting and personal style."</td>
+          </tr>
+          <tr>
+            <th scope="row">"Report important problems."</th>
+            <td>"Report: wrong results, lost data, missing permission checks."</td>
+          </tr>
+          <tr>
+            <th scope="row">"Only report if you are sure."</th>
+            <td>"For each finding, give the line and an input that causes the problem."</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>The last row is the useful trick. Being sure is a feeling; an input that breaks the code is something you can check.</p>
+
+    <p>A complete set has three parts:</p>
+
+    <ol>
+      <li><strong>Report:</strong> the kinds of problem that matter.</li>
+      <li><strong>Skip:</strong> the kinds that annoy people.</li>
+      <li><strong>Borderline:</strong> what to do in cases between the two.</li>
+    </ol>
+
+    <h2 id="severity">Severity levels</h2>
+
+    <p>"High, medium, low" means something different to everyone. Define each level with an example from your code:</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Severity levels with examples">
+      <table style="--c2:&#x27;Means&#x27;;--c3:&#x27;Example&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Level</th>
+            <th scope="col">Means</th>
+            <th scope="col">Example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">High</th>
+            <td>Wrong data, or a security hole</td>
+            <td>The user ID in the address isn't checked, so anyone can open any invoice</td>
+          </tr>
+          <tr>
+            <th scope="row">Medium</th>
+            <td>Fails in some cases</td>
+            <td>The list crashes when it's empty</td>
+          </tr>
+          <tr>
+            <th scope="row">Low</th>
+            <td>Works, but costs time later</td>
+            <td>The same tax rule is written in three places</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="trust">False alarms destroy trust</h2>
+
+    <p>A reviewer has four categories. Security findings are right 95% of the time; "possible performance problem" is right 20% of the time. After two weeks, developers ignore <em>all</em> of them, including security.</p>
+
+    <p>So:</p>
+
+    <ol>
+      <li><strong>Measure each category</strong>, not the total.</li>
+      <li><strong>Turn off the bad one for now.</strong> People can trust the rest again.</li>
+      <li><strong>Improve its criteria</strong> and test them on old pull requests.</li>
+      <li><strong>Turn it on again</strong> when the numbers are good.</li>
+    </ol>
+
+    <p>To find out what goes wrong, add a field such as <code>detected_pattern</code> to each finding: "string joined into SQL". When developers dismiss findings, count which pattern they dismiss. The guide has this in <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=18">task 4.4, p.18–19</a>.</p>
+
+    <h2 id="examples">Good examples</h2>
+
+    <p>An easy example teaches nothing. Choose cases where a reasonable person could decide wrongly, and show why:</p>
+
+<pre><code>&lt;example&gt;
+Code: except TimeoutError: return None
+Finding: none
+Reason: the caller checks for None and tries again. The error isn't hidden.
+&lt;/example&gt;
+
+&lt;example&gt;
+Code: except Exception: return []
+Finding: high. The caller can't tell a failure from an empty list.
+Reason: an outage would look like "no orders".
+&lt;/example&gt;</code></pre>
+
+    <p>The two look alike, but the answers differ. The reason lets Claude decide new cases that aren't in the examples.</p>
+
+    <ul>
+      <li><strong>How many?</strong> The guide says 2–4; Anthropic's docs say 3–5. A few different ones are better than many similar ones.</li>
+      <li><strong>Show the format too:</strong> place, problem, severity, suggested fix.</li>
+      <li><strong>Mix the results.</strong> If every example has a finding, Claude learns to always find something.</li>
+      <li><strong>Use different document types</strong> when you extract data: a table, a letter, a list. Include one where the value is missing and the answer is <code>null</code>.</li>
+    </ul>
+
+    <h2 id="first">Which fix first?</h2>
+
+    <div class="tw" tabindex="0" role="region" aria-label="First fix for each kind of prompt problem">
+      <table style="--c2:&#x27;First fix&#x27;;--c3:&#x27;Not this&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Problem</th>
+            <th scope="col">First fix</th>
+            <th scope="col">Not this</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Reports the wrong things</th>
+            <td>Clearer criteria</td>
+            <td>"Be more careful"</td>
+          </tr>
+          <tr>
+            <th scope="row">Decides differently in similar cases</th>
+            <td>Examples with reasons</td>
+            <td>Temperature 0</td>
+          </tr>
+          <tr>
+            <th scope="row">The output can't be parsed</th>
+            <td><a href="structured-output.html">A schema</a></td>
+            <td>"Return only JSON, please"</td>
+          </tr>
+          <tr>
+            <th scope="row">Valid output, wrong value</th>
+            <td><a href="structured-output.html#semantic">Check the value in code</a></td>
+            <td>A stricter schema</td>
+          </tr>
+          <tr>
+            <th scope="row">Chooses the wrong tool</th>
+            <td><a href="tool-design.html">Better tool descriptions</a></td>
+            <td>Many examples in the prompt</td>
+          </tr>
+          <tr>
+            <th scope="row">Truly difficult reasoning</th>
+            <td>More thinking or a stronger model</td>
+            <td>More rules</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>Why not temperature?</strong> It changes how much the wording varies. It doesn't tell Claude what counts as a bug. The newest models don't accept a changed temperature at all.</p>
+
+    <h2 id="test">Did it really get better?</h2>
+
+    <p>Collect 20–50 real cases with the correct answer. Run them before and after each change, and look at every category. Otherwise, you fix one case and don't notice that you broke two others. Check what you can with code, such as format and totals. For the rest, let a person or a separate model compare with written criteria.</p>
+
+    <p>The exam guide mentions a part of this: test a prompt on a sample before a large batch (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=19">p.19</a>).</p>
+
+    <h2 id="check">Check yourself</h2>
+
+    <details>
+      <summary>A review bot reports 40 style problems for each real bug. Do you ask it to report only what it's 90% sure about?</summary>
+      <p>No. List what to report and what to skip. The model's own certainty isn't a reliable filter.</p>
+    </details>
+
+    <details>
+      <summary>One category is wrong most of the time, and developers now ignore the whole bot. What first?</summary>
+      <p>Turn that category off to win back trust, then improve its criteria.</p>
+    </details>
+
+    <details>
+      <summary>Your instructions are detailed, but two similar cases still get different answers. What do you add?</summary>
+      <p>A few examples of exactly those cases, with the reason for each.</p>
+    </details>
+
+    <details>
+      <summary>All your examples show a bug. What can go wrong?</summary>
+      <p>Claude may report a bug every time. Add examples where the right answer is "nothing to report".</p>
+    </details>
+
+    <h2 id="sources">Sources</h2>
+
+    <ul>
+      <li>Bruniaux: <a href="https://cc.bruniaux.com/glossary/fewshot-prompting/">few-shot prompting</a>, <a href="https://cc.bruniaux.com/guide/glossary/#evaluation">evaluation</a></li>
+      <li>Anthropic: <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">prompting best practices</a></li>
+      <li>To read more: <a href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/09-prompting-for-precision.md">chapter 9 of the vkorost book</a></li>
+    </ul>
+
+    <nav class="pn" aria-label="Previous and next page">
+      <a href="ci.html" rel="prev">← CI and code review</a>
+      <a href="structured-output.html" rel="next">Structured output →</a>
+    </nav>
+  </main>
+  <script src="guide.js"></script>
+</body>
+
+</html>

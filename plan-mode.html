@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Plan mode and working in rounds – CCAR-F notes</title>
+  <meta name="description" content="CCAR-F tasks 3.4 and 3.5: plan mode or direct execution, examples, tests first, the interview pattern and permission modes.">
+  <link rel="stylesheet" href="notes.css">
+</head>
+
+<body>
+  <main>
+    <p><a href="roadmap.html#domains">← Roadmap, tasks 3.4 and 3.5</a> · <a href="notes.html">All notes</a></p>
+    <h1>Plan mode and working in rounds</h1>
+    <p>For a small, clear change, let Claude do it. For a large or unclear one, let it look around and propose a plan first. In both cases, a good example or a test helps more than a longer explanation.</p>
+    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=14">exam guide v1.2</a> and Anthropic's docs on 25 December 2026.</p>
+    <div class="warn">
+    <p><strong>For the exam:</strong></p>
+
+    <ul>
+      <li><strong>Plan first (task 3.4, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=14">p.14</a>):</strong> many files, several good approaches, or an architecture decision.</li>
+      <li><strong>Do it directly:</strong> one clear change, such as a bug with a clear error message.</li>
+      <li><strong>Claude misunderstands your description (task 3.5, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=15">p.15</a>):</strong> give 2–3 examples of input and output.</li>
+    </ul>
+    </div>
+
+    <h2 id="plan">Plan or do?</h2>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Tasks for plan mode and direct execution">
+      <table style="--c2:&#x27;Choose&#x27;;--c3:&#x27;Why&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Task</th>
+            <th scope="col">Choose</th>
+            <th scope="col">Why</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Add a date check to one function</th>
+            <td>Direct</td>
+            <td>You can describe the result in one sentence</td>
+          </tr>
+          <tr>
+            <th scope="row">Fix a crash with a clear stack trace</th>
+            <td>Direct</td>
+            <td>The place and the cause are known</td>
+          </tr>
+          <tr>
+            <th scope="row">Replace a library in 45 files</th>
+            <td>Plan</td>
+            <td>A wrong start is expensive</td>
+          </tr>
+          <tr>
+            <th scope="row">Split one application into services</th>
+            <td>Plan</td>
+            <td>There are several good answers</td>
+          </tr>
+          <tr>
+            <th scope="row">Choose between a queue and a webhook</th>
+            <td>Plan</td>
+            <td>The infrastructure will be different</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>In plan mode,</strong> Claude reads the code and writes a plan, and normally doesn't edit your files. You correct the plan, then approve it. Correcting one line of a plan is cheaper than correcting 45 files.</p>
+
+    <p><strong>You can combine them:</strong> plan the migration, approve it, then let Claude do it directly.</p>
+
+    <p><strong>Two wrong answers to recognise:</strong></p>
+
+    <ul>
+      <li>"Start, and switch to plan mode if it gets difficult." The question already told you that it is.</li>
+      <li>"Write very detailed instructions instead." You don't know the right structure before you have looked at the code.</li>
+    </ul>
+
+    <p><strong>Too much to read?</strong> Let the <a href="built-in-tools.html#long">Explore subagent</a> search, and get back a summary.</p>
+
+    <p><strong>To start,</strong> use <code>claude --permission-mode plan</code>. This always gives you plan mode.</p>
+
+    <p>Inside a session, <code>/plan</code> before your request or <code>Shift+Tab</code> usually works too. The exception is a wide fullscreen terminal, where <code>/plan</code> may open a sidebar. In those sessions, <code>Shift+Tab</code> skips plan mode, and <code>/plan</code> leaves you in your current mode (<a href="https://code.claude.com/docs/en/permission-modes#plan-in-a-sidebar">docs</a>).</p>
+
+    <p><strong>The sidebar doesn't make the session read-only.</strong> Your current mode and permission rules decide whether Claude can edit while it plans: <code>acceptEdits</code> allows edits, for example, and <code>default</code> asks first. Check which mode is active.</p>
+
+    <h2 id="rounds">How to say what you want</h2>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Ways to make a request clearer">
+      <table style="--c2:&#x27;Do this&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Problem</th>
+            <th scope="col">Do this</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Claude understands your words in different ways each time</th>
+            <td>Show 2–3 examples of input and output</td>
+          </tr>
+          <tr>
+            <th scope="row">"Correct" can be measured</th>
+            <td>Write the tests first</td>
+          </tr>
+          <tr>
+            <th scope="row">You don't know the subject well</th>
+            <td>Ask Claude to interview you</td>
+          </tr>
+          <tr>
+            <th scope="row">One special case is wrong</th>
+            <td>Give that case, with the result you expect</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="examples">Examples</h3>
+
+    <p>"Clean up the names" can mean many things. This can't:</p>
+
+<pre><code>"POP, maria "      →  "Maria Pop"
+"van der Berg, J"  →  "J van der Berg"
+""                 →  null</code></pre>
+
+    <p>Choose cases that differ. The empty one shows what to do when there is nothing.</p>
+
+    <h3 id="tests">Tests first</h3>
+
+    <ol>
+      <li>Write tests for normal cases, special cases and speed, if speed matters.</li>
+      <li>Check that they fail.</li>
+      <li>Let Claude write the code.</li>
+      <li>Give it the failing tests, not your description of them.</li>
+      <li>Repeat until they pass. Say that it must not change the tests.</li>
+    </ol>
+
+    <h3 id="interview">The interview</h3>
+
+    <p>"I want to add a cache. Ask me questions first." Claude may ask: how old can the data be? What happens if the cache is down? Who clears it? You may not have thought of these.</p>
+
+    <p>At the end, write down the answers and <em>how you will check the result</em>. Then start the work in a new session with that file.</p>
+
+    <h2 id="together">One message or several?</h2>
+
+    <ul>
+      <li><strong>The problems affect each other:</strong> send them all together. If the new price format breaks both the total and the invoice, a fix for only one can break the other.</li>
+      <li><strong>They are independent:</strong> one at a time. It's easier to check each result.</li>
+    </ul>
+
+    <p>If you have corrected the same thing twice and it's still wrong, stop. Start again with a better request that includes what you learned.</p>
+
+    <h2 id="modes">Permission modes</h2>
+
+    <p>Plan mode is one of six modes. They decide what runs without asking you. The exam guide names only plan mode, but the others appear in real projects.</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Permission modes in Claude Code">
+      <table style="--c2:&#x27;Runs without asking&#x27;;--c3:&#x27;Use it for&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Mode</th>
+            <th scope="col">Runs without asking</th>
+            <th scope="col">Use it for</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><code>default</code> (Manual)</th>
+            <td>Reading</td>
+            <td>Sensitive work</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>acceptEdits</code></th>
+            <td>Reading, edits and simple file commands</td>
+            <td>Changes that you review afterwards</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>plan</code></th>
+            <td>Reading and checked commands</td>
+            <td>Looking before changing</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>auto</code></th>
+            <td>Everything, but a second model checks for risky actions</td>
+            <td>Long tasks</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>dontAsk</code></th>
+            <td>Reading, and what you approved in advance. What would need a question is refused.</td>
+            <td>CI</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>bypassPermissions</code></th>
+            <td>Almost everything</td>
+            <td>Only in an isolated container</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ul>
+      <li><strong>Where you start:</strong> new sessions in the terminal and VS Code now start in <code>auto</code>. <code>claude -p</code> and the Agent SDK start in <code>default</code> (<a href="https://code.claude.com/docs/en/permission-modes#which-mode-a-session-starts-in">docs</a>).</li>
+      <li><strong>Deny rules work in all of them</strong>, also in <code>bypassPermissions</code>.</li>
+      <li><strong><code>auto</code> is not a guarantee.</strong> The check is done by a model, so for a hard limit, still use a deny rule or a hook.</li>
+      <li><strong>Plan mode is not a lock either.</strong> Commands that Claude runs while planning can sometimes change files.</li>
+    </ul>
+
+    <h2 id="check">Check yourself</h2>
+
+    <details>
+      <summary>You need to add one missing null check, and the error message shows the line. Plan mode?</summary>
+      <p>No. Do it directly.</p>
+    </details>
+
+    <details>
+      <summary>A migration will change 60 files, and there are two good ways to do it. What first?</summary>
+      <p>Plan mode. Compare the ways, choose one, approve the plan, then do the work.</p>
+    </details>
+
+    <details>
+      <summary>You explained a text format three times, and the output is still inconsistent. What do you try?</summary>
+      <p>Two or three examples of input and output, with one special case.</p>
+    </details>
+
+    <details>
+      <summary>Three bugs come from the same wrong date type. One message or three?</summary>
+      <p>One. The fixes affect each other.</p>
+    </details>
+
+    <h2 id="sources">Sources</h2>
+
+    <ul>
+      <li>Bruniaux: <a href="https://cc.bruniaux.com/cheatsheets/m05-plan-mode/">plan mode</a>, <a href="https://cc.bruniaux.com/cheatsheets/t03-permission-modes/">permission modes</a></li>
+      <li>Anthropic, for exact behavior: <a href="https://code.claude.com/docs/en/permission-modes">permission modes</a>, <a href="https://code.claude.com/docs/en/best-practices">best practices</a></li>
+      <li>To read more: <a href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/07-slash-commands-skills-and-plan-mode.md">chapter 7 of the vkorost book</a></li>
+    </ul>
+
+    <nav class="pn" aria-label="Previous and next page">
+      <a href="skills.html" rel="prev">← Skills and commands</a>
+      <a href="ci.html" rel="next">CI and code review →</a>
+    </nav>
+  </main>
+  <script src="guide.js"></script>
+</body>
+
+</html>

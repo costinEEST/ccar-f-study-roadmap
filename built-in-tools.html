@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Built-in tools and large codebases – CCAR-F notes</title>
+  <meta name="description" content="CCAR-F tasks 2.5 and 5.4: Grep, Glob, Read, Edit, Write and Bash, and how to explore a large codebase without losing track.">
+  <link rel="stylesheet" href="notes.css">
+</head>
+
+<body>
+  <main>
+    <p><a href="roadmap.html#domains">← Roadmap, tasks 2.5 and 5.4</a> · <a href="notes.html">All notes</a></p>
+    <h1>Built-in tools and large codebases</h1>
+    <p>Claude Code has tools to find, read and change files. In a large project, the order matters: find the right place first, read only that, and keep notes, so that the context doesn't fill with code you don't need.</p>
+    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=11">exam guide v1.2</a> and Anthropic's docs on 25 December 2026.</p>
+    <div class="warn">
+    <p><strong>For the exam:</strong></p>
+
+    <ul>
+      <li><strong>Task 2.5 (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=11">p.11–12</a>):</strong> Grep searches <em>inside</em> files. Glob searches file <em>names</em>.</li>
+      <li><strong>Edit fails because the text isn't unique:</strong> Read the file, then Write it.</li>
+      <li><strong>Task 5.4 (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=22">p.22–23</a>):</strong> for long exploration, use notes in a file, subagents and <code>/compact</code>.</li>
+    </ul>
+    </div>
+
+    <h2 id="tools">Which tool?</h2>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Built-in tools and when to use them">
+      <table style="--c2:&#x27;Tool&#x27;;--c3:&#x27;Example&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">You want to</th>
+            <th scope="col">Tool</th>
+            <th scope="col">Example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Find text in files</th>
+            <td>Grep</td>
+            <td>Who calls <code>applyDiscount</code>?</td>
+          </tr>
+          <tr>
+            <th scope="row">Find files by name</th>
+            <td>Glob</td>
+            <td><code>**/*.test.tsx</code></td>
+          </tr>
+          <tr>
+            <th scope="row">See a file</th>
+            <td>Read</td>
+            <td>Open <code>cart.ts</code></td>
+          </tr>
+          <tr>
+            <th scope="row">Change one place</th>
+            <td>Edit</td>
+            <td>Replace one line</td>
+          </tr>
+          <tr>
+            <th scope="row">Create a file, or replace all of it</th>
+            <td>Write</td>
+            <td>A new config file</td>
+          </tr>
+          <tr>
+            <th scope="row">Run something</th>
+            <td>Bash</td>
+            <td>Tests, Git, a build</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>Don't use Bash for everything.</strong> <code>cat</code> and <code>sed</code> work, but a Read or an Edit is easier to check, to approve and to limit.</p>
+
+    <p><strong>In doubt?</strong> This <a href="https://cc.bruniaux.com/cheatsheets/t11-search-tools-decision/">short decision tree</a> shows which tool to use.</p>
+
+    <p><strong>When Edit fails:</strong> it needs text that appears exactly once. Give it more lines around the change, or replace all matches if that is what you want. If there is no unique text, Read the whole file and Write the new version. That last one is the exam answer.</p>
+
+    <h2 id="explore">How to explore unknown code</h2>
+
+    <p>Don't read everything first. Start narrow and follow the trail:</p>
+
+    <ol>
+      <li><strong>Glob:</strong> which files could matter? <code>src/**/*discount*</code></li>
+      <li><strong>Grep:</strong> where is <code>applyDiscount</code> defined and used?</li>
+      <li><strong>Read:</strong> open those files and follow the imports.</li>
+      <li><strong>Repeat</strong> with the new names that you find.</li>
+    </ol>
+
+    <p><strong>A trap: wrappers.</strong> <code>cart.ts</code> may export the function under another name:</p>
+
+<pre><code>export { applyDiscount as reducePrice } from "./discount";</code></pre>
+
+    <p>A search for <code>applyDiscount</code> misses everyone who calls <code>reducePrice</code>. So first list all exported names, then search for each one. The guide has this as a skill in task 2.5.</p>
+
+    <h2 id="long">Signs that the context is too full</h2>
+
+    <p>After a long exploration, Claude may:</p>
+
+    <ul>
+      <li>speak about "typical patterns" instead of the classes that it found</li>
+      <li>contradict an earlier answer</li>
+      <li>search again for something that it already found.</li>
+    </ul>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Ways to keep a long exploration on track">
+      <table style="--c2:&#x27;What it does&#x27;;--c3:&#x27;Use it when&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Method</th>
+            <th scope="col">What it does</th>
+            <th scope="col">Use it when</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Notes file</th>
+            <td>Claude writes findings to a file and reads it again later</td>
+            <td>From the start of any long task</td>
+          </tr>
+          <tr>
+            <th scope="row">Subagent</th>
+            <td>Reads many files in its own context and returns a short answer</td>
+            <td>One clear question: "find all places that send email"</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>/compact</code></th>
+            <td>Replaces the conversation with a summary</td>
+            <td>The context is full of output that you no longer need</td>
+          </tr>
+          <tr>
+            <th scope="row">New session with a summary</th>
+            <td>Starts clean</td>
+            <td><a href="sessions.html">Most of the old results are out of date</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>Save before you compact.</strong> A summary can lose an exact line number or a decision. What is in the notes file stays. You can also say what to keep: <code>/compact keep the list of affected files</code>.</p>
+
+    <p><strong>Claude Code has a subagent for this, called Explore.</strong> It searches and reads, but doesn't edit. It also doesn't load your CLAUDE.md, so if a rule matters for the search, put it in the request.</p>
+
+    <h2 id="phases">Work in phases</h2>
+
+    <ol>
+      <li><strong>Explore.</strong> Subagents answer separate questions.</li>
+      <li><strong>Summarize.</strong> Write the important results to the notes file.</li>
+      <li><strong>Next phase.</strong> Give that summary to the new subagents. They don't know what the first ones found.</li>
+    </ol>
+
+    <h2 id="crash">If the work stops halfway</h2>
+
+    <p>For long work with several agents, keep two kinds of file:</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Notes file compared with a manifest">
+      <table style="--c2:&#x27;Notes (scratchpad)&#x27;;--c3:&#x27;Manifest&#x27;">
+        <thead>
+          <tr>
+            <th scope="col"></th>
+            <th scope="col">Notes (scratchpad)</th>
+            <th scope="col">Manifest</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Written for</th>
+            <td>Claude, while it works</td>
+            <td>The coordinator, after a crash</td>
+          </tr>
+          <tr>
+            <th scope="row">Contains</th>
+            <td>Findings, open questions, decisions</td>
+            <td>Which agents ran, what is done, where the results are</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+<pre><code>{
+  "goal": "Move payments to the new API",
+  "agents": [
+    { "name": "find-callers", "status": "done", "result": "state/callers.md" },
+    { "name": "check-tests", "status": "running", "result": "state/tests.md" }
+  ]
+}</code></pre>
+
+    <p>After a crash, the coordinator reads the manifest, skips what is done and gives the saved results to the agents it starts. <strong>Nothing does this for you:</strong> you must ask the agents to write these files. Claude Code's own checkpoints are for undoing changes, not for this.</p>
+
+    <h2 id="today">Exam and today</h2>
+
+    <p>On macOS, Linux and WSL, Claude Code now leaves out Grep and Glob by default and searches with <code>grep</code> and <code>find</code> in Bash (<a href="https://code.claude.com/docs/en/tools-reference">docs</a>). In the exam, answer with Grep and Glob. See <a href="roadmap.html#drift">more differences</a>.</p>
+
+    <p>The Explore subagent uses the model of your conversation, or usually Opus if that is Fable (<a href="https://code.claude.com/docs/en/sub-agents#built-in-subagents">docs</a>).</p>
+
+    <h2 id="check">Check yourself</h2>
+
+    <details>
+      <summary>You need every file that ends in <code>.config.js</code>. Grep or Glob?</summary>
+      <p>Glob. You search for a name, not for content.</p>
+    </details>
+
+    <details>
+      <summary>You search for a function name and find no callers, but the function is clearly used. What could be wrong?</summary>
+      <p>A wrapper exports it under another name. List the exported names and search for each.</p>
+    </details>
+
+    <details>
+      <summary>After two hours, Claude's answers become general. What should you have done from the start?</summary>
+      <p>Let it write key findings to a notes file. Now, save what matters, compact, and continue from the notes.</p>
+    </details>
+
+    <details>
+      <summary>Edit reports that the text appears four times. What are your options?</summary>
+      <p>Add more surrounding text, or replace all four if that is right. If neither works, Read and then Write the whole file.</p>
+    </details>
+
+    <h2 id="sources">Sources</h2>
+
+    <ul>
+      <li>Bruniaux: <a href="https://cc.bruniaux.com/cheatsheets/t11-search-tools-decision/">search tools</a>, <a href="https://cc.bruniaux.com/guide/glossary/#subagent">subagent</a>, <a href="https://cc.bruniaux.com/cheatsheets/m02-context-management/">managing context</a></li>
+      <li>Anthropic, for exact behavior: <a href="https://code.claude.com/docs/en/tools-reference">tools reference</a>, <a href="https://code.claude.com/docs/en/sub-agents">subagents</a></li>
+      <li>To read more: <a href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/11-context-window-discipline.md">chapter 11 of the vkorost book</a></li>
+    </ul>
+
+    <nav class="pn" aria-label="Previous and next page">
+      <a href="mcp.html" rel="prev">← MCP servers</a>
+      <a href="claude-md.html" rel="next">CLAUDE.md, rules and settings →</a>
+    </nav>
+  </main>
+  <script src="guide.js"></script>
+</body>
+
+</html>
