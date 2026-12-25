@@ -28,60 +28,125 @@
 
     <h2 id="empty">Failed, or nothing found?</h2>
 
-    <div class="tw" tabindex="0" role="region" aria-label="Failure compared with an empty result">
-      <table style="--c2:&#x27;What to return&#x27;;--c3:&#x27;What Claude should do&#x27;">
+    <p>Ask one question: <strong>did the search finish?</strong> If it did, "nothing" is a true answer. If it didn't, you know nothing yet.</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Failures compared with empty results">
+      <table style="--c2:&#x27;isError&#x27;;--c3:&#x27;What to return&#x27;">
         <thead>
           <tr>
             <th scope="col">What happened</th>
+            <th scope="col">isError</th>
             <th scope="col">What to return</th>
-            <th scope="col">What Claude should do</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <th scope="row">The database didn't answer</th>
-            <td>An error</td>
-            <td>Try again, or say that it couldn't check</td>
+            <th scope="row">No customer has this email address</th>
+            <td><code>false</code></td>
+            <td>An empty list, and what was searched</td>
           </tr>
           <tr>
-            <th scope="row">The search worked and found no orders</th>
-            <td>A normal result: "0 orders for this customer"</td>
-            <td>Tell the customer that there are none</td>
+            <th scope="row">The search found 0 orders</th>
+            <td><code>false</code></td>
+            <td>An empty list, and what was searched</td>
+          </tr>
+          <tr>
+            <th scope="row">The database is down, or didn't answer in time</th>
+            <td><code>true</code></td>
+            <td>An error that can be retried</td>
+          </tr>
+          <tr>
+            <th scope="row">The login failed, or access was refused</th>
+            <td><code>true</code></td>
+            <td>An error that needs another way or a person</td>
+          </tr>
+          <tr>
+            <th scope="row">Two of three databases answered</th>
+            <td>Your choice</td>
+            <td>What you found, and clearly what is missing</td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <p>If a timeout returns an empty list, Claude tells the customer "you have no orders". It's wrong, and nothing in the logs shows it. This is the worst kind of error, because nobody knows that it happened.</p>
+    <p>The last row is easy to forget. If the results look complete, Claude treats them as complete. So say it: "Orders from 2025 and 2026. The archive didn't answer, so older orders are unknown."</p>
+
+    <h3 id="silent">How a failure becomes silent</h3>
+
+    <ol>
+      <li>The database doesn't answer.</li>
+      <li>The code catches the error and returns <code>[]</code>, to keep things simple.</li>
+      <li>Claude reads "no orders" and believes it.</li>
+      <li>The customer hears "you have no orders". It's wrong, and nobody knows.</li>
+    </ol>
+
+    <p>This is called a <em>silent failure</em>. It's worse than an error message, because nobody tries to fix it. The code below keeps the two cases apart:</p>
+
+<pre><code>import json
+from collections.abc import Callable
+from typing import Any
+
+Search = Callable[[str], list[dict[str, Any]]]
+
+
+def result(data: dict[str, Any], is_error: bool = False) -&gt; dict[str, Any]:
+    content = [{"type": "text", "text": json.dumps(data)}]
+    return {"content": content, "is_error": is_error}
+
+
+def find_orders(customer_id: str, search: Search) -&gt; dict[str, Any]:
+    try:
+        orders = search(customer_id)
+    except TimeoutError:  # wrong here: return result({"orders": []})
+        return result(
+            {
+                "errorCategory": "transient",
+                "isRetryable": True,
+                "message": f"No answer. Orders of {customer_id} are unknown.",
+            },
+            is_error=True,
+        )
+    return result({"customer_id": customer_id, "count": len(orders), "orders": orders})</code></pre>
+
+    <p>The result uses the format of the Agent SDK for Python, where the field is called <code>is_error</code>. The code is tested with orders, without orders and with a timeout.</p>
+
+    <h3 id="after">What Claude can do next</h3>
+
+    <ul>
+      <li><strong>Nothing found:</strong> continue, and say that there are none. First check that the search was right: a wrong spelling also finds nothing.</li>
+      <li><strong>Failed:</strong> try again, use another source, or ask a person. If nothing works, say "I couldn't check", never "there are none".</li>
+    </ul>
+
+    <p><strong>Refused access can also look empty.</strong> Some systems leave out the records that you may not see, without an error. If yours does this, say so in the tool's description or in the result.</p>
 
     <h2 id="types">Four kinds of error</h2>
 
     <div class="tw" tabindex="0" role="region" aria-label="Error categories and what to do">
-      <table style="--c2:&#x27;Example&#x27;;--c3:&#x27;Try again?&#x27;;--c4:&#x27;Next step&#x27;">
+      <table style="--c2:&#x27;Examples&#x27;;--c3:&#x27;Same request again?&#x27;;--c4:&#x27;Next step&#x27;">
         <thead>
           <tr>
             <th scope="col">Category</th>
-            <th scope="col">Example</th>
-            <th scope="col">Try again?</th>
+            <th scope="col">Examples</th>
+            <th scope="col">Same request again?</th>
             <th scope="col">Next step</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <th scope="row">Transient</th>
-            <td>Timeout, service busy</td>
-            <td>Yes, a few times, with a pause</td>
+            <td>Timeout, service down, too many requests</td>
+            <td>Yes, after a pause</td>
             <td>If it still fails, use another way or report it</td>
           </tr>
           <tr>
             <th scope="row">Validation</th>
             <td>"5 digits needed, got <code>ORD-48213</code>"</td>
-            <td>Yes, after fixing the input</td>
-            <td>Correct the format, or ask the customer</td>
+            <td>No</td>
+            <td>Fix the input, then call again. Or ask the customer.</td>
           </tr>
           <tr>
             <th scope="row">Permission</th>
-            <td>This account can't see salaries</td>
+            <td>Login failed, or this account can't see salaries</td>
             <td>No</td>
             <td>Report it, or pass it to someone with access</td>
           </tr>
@@ -97,11 +162,60 @@
 
     <p><strong>The same request again helps only with the first one.</strong> That is why one message for everything, "Operation failed", is so bad: Claude can't tell which row it's in.</p>
 
+    <p><strong>What about "not found"?</strong> A search without matches is a normal, empty result. An ID in the wrong format is a validation error.</p>
+
     <h2 id="example">A useful error</h2>
 
-    <p>An MCP tool returns this after a refund that breaks a rule:</p>
+    <p>It answers four questions:</p>
 
-<pre><code>{
+    <div class="tw" tabindex="0" role="region" aria-label="The four questions that an error answers">
+      <table style="--c2:&#x27;Field&#x27;;--c3:&#x27;Who defines it&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Question</th>
+            <th scope="col">Field</th>
+            <th scope="col">Who defines it</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Did it fail?</th>
+            <td><code>isError</code></td>
+            <td>MCP. In the Claude API, it's <code>is_error</code>.</td>
+          </tr>
+          <tr>
+            <th scope="row">What kind of failure?</th>
+            <td><code>errorCategory</code></td>
+            <td>You. The exam guide uses this name.</td>
+          </tr>
+          <tr>
+            <th scope="row">Does the same request have a chance later?</th>
+            <td><code>isRetryable</code></td>
+            <td>You. The exam guide uses this name.</td>
+          </tr>
+          <tr>
+            <th scope="row">What happened, and what now?</th>
+            <td>A readable message, and details such as what was tried</td>
+            <td>You</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>For example, the details of a search that was called too often:</p>
+
+<pre style="white-space: pre-wrap"><code>{
+  "errorCategory": "transient",
+  "isRetryable": true,
+  "message": "Too many searches: 100 of 100 used this minute. Try again in 20 seconds.",
+  "context": { "tool": "search_docs", "query": "winter range", "attempt": 2 }
+}</code></pre>
+
+    <h3 id="send">Where the fields go</h3>
+
+    <p>Only <code>isError</code> has its own place in the MCP result. Your fields go inside <code>content</code>, as text that Claude reads. Here is a refund that breaks a rule:</p>
+
+<pre style="white-space: pre-wrap"><code>{
   "isError": true,
   "content": [
     {
@@ -112,12 +226,33 @@
 }</code></pre>
 
     <ul>
-      <li><strong><code>isError</code> is part of MCP.</strong> In the Claude API, the same field is called <code>is_error</code>.</li>
-      <li><strong><code>errorCategory</code> and <code>isRetryable</code> are your own fields.</strong> The protocol doesn't define them, but the exam guide expects them. Use the same names in all your tools.</li>
-      <li><strong>The message says what to do next.</strong> "Error 403" doesn't.</li>
+      <li><strong>Use the same field names in all your tools.</strong></li>
+      <li><strong>Say what to do next.</strong> "Error 403" doesn't. "Try again in 20 seconds" does.</li>
+      <li><strong>For a business rule, add words for the customer,</strong> so that Claude can explain it politely.</li>
+      <li><strong>Leave out internal details,</strong> such as server addresses and long stack traces. Claude may repeat them. Keep what you need to find the problem in your own logs.</li>
+      <li><strong>Never include passwords, tokens or keys,</strong> in the error or in the logs. Everyone who can read the logs would see them. Error texts and stack traces can contain them too, so remove them before you save anything (<a href="https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html#data-to-exclude">OWASP</a>).</li>
       <li><strong>Catch errors yourself.</strong> If a tool in the Agent SDK raises an exception that you don't catch, the loop continues, but Claude sees only the raw message (<a href="https://code.claude.com/docs/en/agent-sdk/custom-tools#handle-errors">docs</a>).</li>
-      <li><strong>Leave out private details,</strong> such as passwords or internal addresses.</li>
     </ul>
+
+    <h3 id="protocol">Two places for errors in MCP</h3>
+
+    <ul>
+      <li><strong>The tool ran, or refused the input:</strong> a normal result with <code>isError: true</code>. Claude should see it, so that it can correct itself.</li>
+      <li><strong>The request itself was wrong,</strong> such as an unknown tool: a protocol error. Claude may never see it, and usually can't fix it.</li>
+    </ul>
+
+    <p>So return a wrong date or a broken rule as the first kind (<a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools#error-handling">MCP specification</a>).</p>
+
+    <h2 id="retry">From the error to the next step</h2>
+
+    <ol>
+      <li><strong>Is <code>isError</code> false or missing?</strong> Use the result, even if it's empty.</li>
+      <li><strong>Is it retryable?</strong> Wait, then try again. If the tool changes something, <a href="#write">check first</a>.</li>
+      <li><strong>Is it not retryable?</strong> Do what the message says: fix the input, use another tool, or ask a person.</li>
+      <li><strong>Did it fail too many times?</strong> Stop, and report what you tried.</li>
+    </ol>
+
+    <p><strong>The flag is advice, not a lock.</strong> Claude reads it and usually follows it, but it can still try again. So count the tries in your code, and stop at a limit such as three (<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error">docs</a>). A rule that must never be broken, such as the refund limit, also belongs in code.</p>
 
     <h2 id="write">Be careful with writes</h2>
 
@@ -167,8 +302,28 @@ could work: search by model name, or use the test reports</code></pre>
     </details>
 
     <details>
+      <summary>A tool returns <code>isRetryable: false</code> because the date has the wrong format. May Claude call the tool again?</summary>
+      <p>Yes, with a corrected date. The flag says that the <em>same</em> request will fail again.</p>
+    </details>
+
+    <details>
+      <summary>Every error has <code>isRetryable</code>. Do you still need a limit on retries?</summary>
+      <p>Yes. The flag is only text for Claude, and a service can stay down for hours. Count the tries in code.</p>
+    </details>
+
+    <details>
       <summary>A customer search finds nobody. Should <code>isError</code> be true?</summary>
       <p>No. The search worked. Return an empty result that says so.</p>
+    </details>
+
+    <details>
+      <summary>The login to the customer database fails. Can the tool return <code>[]</code>?</summary>
+      <p>No. The search never ran. Return an error, <code>isError: true</code>, with the category "permission".</p>
+    </details>
+
+    <details>
+      <summary>A search returns results from two of three databases. What must the tool say?</summary>
+      <p>Which database is missing. Otherwise, Claude thinks that the list is complete.</p>
     </details>
 
     <details>
@@ -184,13 +339,14 @@ could work: search by model name, or use the test reports</code></pre>
     <h2 id="sources">Sources</h2>
 
     <ul>
-      <li>Anthropic: <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls">handling tool errors</a>, <a href="https://code.claude.com/docs/en/agent-sdk/custom-tools">custom tools in the Agent SDK</a></li>
+      <li>Anthropic: <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error">handling tool errors</a>, <a href="https://code.claude.com/docs/en/agent-sdk/custom-tools">custom tools in the Agent SDK</a></li>
       <li>MCP: <a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools#error-handling">tool errors in the specification</a></li>
+      <li>Video: "Structured Error Responses" and "Failures Versus Empty Results" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
       <li>Next to this page: <a href="hub-and-spoke.html#errors">when a subagent fails</a></li>
     </ul>
 
     <nav class="pn" aria-label="Previous and next page">
-      <a href="tool-design.html" rel="prev">← Tool design</a>
+      <a href="input-schema.html" rel="prev">← Input schemas</a>
       <a href="mcp.html" rel="next">MCP servers →</a>
     </nav>
   </main>

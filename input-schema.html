@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Input schemas – CCAR-F notes</title>
+  <meta name="description" content="CCAR-F tasks 2.1 and 4.3: field types, descriptions, nested objects, arrays, null, and what strict mode checks.">
+  <link rel="stylesheet" href="notes.css">
+</head>
+
+<body>
+  <main>
+    <p><a href="roadmap.html#domains">← Roadmap, tasks 2.1 and 4.3</a> · <a href="notes.html">All notes</a></p>
+    <h1>Input schemas</h1>
+    <p>A tool's <code>input_schema</code> is like a form that Claude fills in. It names the fields, says what goes in each one, and which ones must be there. It's written in <a href="https://json-schema.org/">JSON Schema</a>.</p>
+    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=39">exam guide v1.2</a> and Anthropic's docs on 25 December 2026.</p>
+    <div class="warn">
+    <p><strong>For the exam (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=39">p.39</a> and task 4.3, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=17">p.17–18</a>):</strong></p>
+
+    <ul>
+      <li>Know <strong>required</strong> and <strong>optional</strong> fields, <strong><code>null</code></strong>, and <strong><code>enum</code></strong> with "other" and a detail field.</li>
+      <li><strong>Strict mode removes syntax errors,</strong> not wrong values. A schema controls the shape, not the truth.</li>
+    </ul>
+    </div>
+
+    <h2 id="parts">The parts of a field</h2>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Parts of a field">
+      <table style="--c2:'What it says';--c3:'Example'">
+        <thead>
+          <tr>
+            <th scope="col">Part</th>
+            <th scope="col">What it says</th>
+            <th scope="col">Example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><code>type</code></th>
+            <td>What kind of value</td>
+            <td><code>string</code>, <code>number</code>, <code>integer</code>, <code>boolean</code>, <code>array</code>, <code>object</code>, <code>null</code></td>
+          </tr>
+          <tr>
+            <th scope="row"><code>description</code></th>
+            <td>What to put in it, and where to find it</td>
+            <td>"Date of the invoice, as YYYY-MM-DD"</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>enum</code></th>
+            <td>The only allowed values</td>
+            <td><code>["low", "medium", "high"]</code></td>
+          </tr>
+          <tr>
+            <th scope="row"><code>pattern</code> or <code>format</code></th>
+            <td>How the text must look</td>
+            <td><code>"pattern": "^C-[0-9]{4}$"</code> or <code>"format": "date"</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><code>required</code> is different: it isn't part of a field. It's a list next to <code>properties</code>, with the names of the fields that must be there.</p>
+
+    <p><strong>Choose the exact type.</strong> A quantity is an <code>integer</code>, so 2.5 isn't allowed. An order number is a <code>string</code>, even if it has only digits: as a number, <code>00482</code> loses its zeros.</p>
+
+    <h2 id="describe">Descriptions tell Claude how to fill it in</h2>
+
+    <p>An invoice can show five numbers: invoice, order, customer, tax and phone. Which one do you want?</p>
+
+    <ul>
+      <li><strong>Weak:</strong> "Invoice number". It only repeats the field's name.</li>
+      <li><strong>Better:</strong> "The seller's number for this invoice, often next to 'Invoice no.' or 'Invoice ID'. Not the order or customer number."</li>
+    </ul>
+
+    <p>Say what it is, where it usually appears, what it can be confused with, and what to do if it's missing.</p>
+
+    <h2 id="shapes">Three shapes</h2>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Three shapes of a schema">
+      <table style="--c2:'Use it for';--c3:'Example'">
+        <thead>
+          <tr>
+            <th scope="col">Shape</th>
+            <th scope="col">Use it for</th>
+            <th scope="col">Example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Flat</th>
+            <td>A few simple facts about one thing</td>
+            <td>A support ticket</td>
+          </tr>
+          <tr>
+            <th scope="row">Nested object</th>
+            <td>Facts about different things that belong together</td>
+            <td>An invoice, with the vendor as its own group</td>
+          </tr>
+          <tr>
+            <th scope="row">Array of objects</th>
+            <td>The same kind of thing, any number of times</td>
+            <td>The lines of an invoice: 1, 10 or 100</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>Start flat.</strong> Group fields only when it makes the meaning clearer: <code>name</code> alone can be the seller or the buyer, but <code>vendor.name</code> is clear. Every level makes the schema more complex, and a strict schema that is too complex is refused.</p>
+
+    <h3 id="flat">A flat schema</h3>
+
+<pre><code>{
+  "type": "object",
+  "properties": {
+    "customer_id": { "type": "string", "pattern": "^C-[0-9]{4}$", "description": "Example: C-1042" },
+    "priority": { "type": "string", "enum": ["low", "medium", "high"],
+      "description": "high only if the customer can't work" },
+    "issue": { "type": "string", "description": "The problem in one sentence" }
+  },
+  "required": ["customer_id", "priority", "issue"],
+  "additionalProperties": false
+}</code></pre>
+
+    <h3 id="nested">All three shapes in one tool</h3>
+
+<pre style="white-space: pre-wrap"><code>{
+  "name": "save_invoice",
+  "description": "Saves the data of one invoice, exactly as printed.",
+  "strict": true,
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "invoice_number": {
+        "type": "string",
+        "description": "The seller's number for this invoice, often next to 'Invoice no.' or 'Invoice ID'. Not the order or customer number."
+      },
+      "vendor": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "description": "The company that sent the invoice, not the buyer" },
+          "email": { "type": ["string", "null"], "description": "null if it isn't printed" }
+        },
+        "required": ["name", "email"],
+        "additionalProperties": false
+      },
+      "lines": {
+        "type": "array",
+        "description": "One entry for each product or service. Leave out subtotals and taxes.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "product": { "type": "string" },
+            "quantity": { "type": "integer" }
+          },
+          "required": ["product", "quantity"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": ["invoice_number", "vendor", "lines"],
+    "additionalProperties": false
+  }
+}</code></pre>
+
+    <ul>
+      <li><strong><code>invoice_number</code></strong> is a flat field.</li>
+      <li><strong><code>vendor</code></strong> is a nested object. It has its own <code>properties</code> and its own <code>required</code>.</li>
+      <li><strong><code>lines</code></strong> is an array. <code>items</code> describes one line, and every line follows it.</li>
+    </ul>
+
+    <p>If the invoice has no lines, the right answer is an empty list, <code>[]</code>. Don't demand at least one, or Claude may invent it.</p>
+
+    <h2 id="missing">Required, optional or null?</h2>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Required, optional and nullable fields">
+      <table style="--c2:'The answer can be';--c3:'Watch out'">
+        <thead>
+          <tr>
+            <th scope="col">Setting</th>
+            <th scope="col">The answer can be</th>
+            <th scope="col">Watch out</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Required</th>
+            <td>A value</td>
+            <td>If the document has no value, Claude may invent one</td>
+          </tr>
+          <tr>
+            <th scope="row">Optional</th>
+            <td>A value, or no field at all</td>
+            <td>Claude may skip it, even when the document has the value</td>
+          </tr>
+          <tr>
+            <th scope="row">Required, and <code>null</code> allowed</th>
+            <td>A value or <code>null</code></td>
+            <td>Usually best for extracted data (<a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting#a-value-is-made-up-or-missing">docs</a>)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>For a tool that does something,</strong> optional fields are fine when your code has a safe default, such as 10 search results. Say the default in the description.</p>
+
+    <p>For lists of choices that need "unclear" or "other", see <a href="structured-output.html#schema">a schema that doesn't invite lies</a>.</p>
+
+    <h2 id="strict">Does Claude have to follow the schema?</h2>
+
+    <p><strong>Not always.</strong> Without <a href="https://cc.bruniaux.com/guide/glossary/#strict-tool-use"><code>strict: true</code></a>, the schema is a strong hint. Claude usually follows it, but it can send <code>"2"</code> instead of <code>2</code>, or leave out a required field (<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use">docs</a>). So your tool must check its input. With <code>strict: true</code>, the API keeps the input to the schema, but not every rule works there:</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Which schema rules strict mode supports">
+      <table style="--c2:'With strict: true'">
+        <thead>
+          <tr>
+            <th scope="col">Rule</th>
+            <th scope="col">With strict: true</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><code>type</code>, <code>required</code>, <code>enum</code></th>
+            <td>Followed</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>pattern</code> and common formats, such as <code>date</code> and <code>email</code></th>
+            <td>Followed. Very complicated patterns may be refused.</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>minLength</code>, <code>maxLength</code></th>
+            <td>Accepted, but <strong>not</strong> checked</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>minimum</code>, <code>maximum</code></th>
+            <td>Error 400</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>additionalProperties</code></th>
+            <td>Must be <code>false</code> in every object</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>The full list is in the <a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules#json-schema-limitations">docs</a>. Two more things to know:</p>
+
+    <ul>
+      <li><strong>Run the tool only if <code>stop_reason</code> is <code>tool_use</code>.</strong> After any other reason, the input may be incomplete.</li>
+      <li><strong>Ignore capital letters when you compare <code>enum</code> values</strong> from Claude 5.5 and older: "High" can come back instead of "high" (<a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs/earlier-models#enum-value-casing">docs</a>).</li>
+    </ul>
+
+    <h2 id="rules">What you still check in code</h2>
+
+    <p>Example: <code>find_customer</code> accepts a customer ID, an email address or a phone number, and needs at least one of them. None of the three is always required, so <code>required</code> can't say this. Strict mode doesn't accept <code>anyOf</code> next to <code>properties</code> either (<a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules#unsupported-features">docs</a>). So do both:</p>
+
+    <ol>
+      <li><strong>Say it in the description:</strong> "Give at least one: customer_id, email or phone."</li>
+      <li><strong>Check it in the tool.</strong> If all three are missing, return an <a href="tool-errors.html">error</a> that says what to send.</li>
+    </ol>
+
+    <p>And always check:</p>
+
+    <ul>
+      <li><strong>Limits:</strong> is the quantity between 1 and 100?</li>
+      <li><strong>Facts:</strong> does the order belong to this customer? Does the email address exist? <code>nobody@example.com</code> has the right format.</li>
+      <li><strong>Sums:</strong> do the lines add up to the total? See <a href="structured-output.html#semantic">right shape, wrong value</a>.</li>
+    </ul>
+
+    <h2 id="check">Check yourself</h2>
+
+    <details>
+      <summary>A schema says <code>"quantity": {"type": "integer"}</code>, and your tool receives <code>"2"</code>. How is that possible, and what do you do?</summary>
+      <p>Without strict mode, the schema only guides Claude. Add <code>strict: true</code>, or check the input and return a clear error.</p>
+    </details>
+
+    <details>
+      <summary>Invoices have between 1 and 200 lines. Do you add <code>line_1</code>, <code>line_2</code> and so on?</summary>
+      <p>No. Use an array, and describe one line in <code>items</code>.</p>
+    </details>
+
+    <details>
+      <summary>Some invoices show no email address. Do you make the field required?</summary>
+      <p>Yes, but allow <code>null</code>. Then Claude must look, and can say that there isn't one.</p>
+    </details>
+
+    <details>
+      <summary>You add <code>"maximum": 500</code> to a strict refund tool. What happens?</summary>
+      <p>The API refuses the schema with an error 400. Remove it, and check the amount in code.</p>
+    </details>
+
+    <details>
+      <summary>Claude puts the order number in <code>invoice_number</code>. What do you improve first?</summary>
+      <p>The field's description: where the right number appears, and which numbers it is not.</p>
+    </details>
+
+    <h2 id="sources">Sources</h2>
+
+    <ul>
+      <li>Bruniaux: <a href="https://cc.bruniaux.com/guide/glossary/#strict-tool-use">strict tool use</a>, <a href="https://cc.bruniaux.com/glossary/nullable-fields/">nullable fields</a>, <a href="https://cc.bruniaux.com/guide/glossary/#structured-outputs">structured outputs</a></li>
+      <li>Anthropic, for the exact rules: <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools">define tools</a>, <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use">strict tool use</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules">schema rules</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting">troubleshooting</a></li>
+      <li>Video: "Input Schema" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
+    </ul>
+
+    <nav class="pn" aria-label="Previous and next page">
+      <a href="tool-design.html" rel="prev">← Tool design</a>
+      <a href="tool-errors.html" rel="next">Tool errors →</a>
+    </nav>
+  </main>
+  <script src="guide.js"></script>
+</body>
+
+</html>

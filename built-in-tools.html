@@ -20,7 +20,7 @@
     <p><strong>For the exam:</strong></p>
 
     <ul>
-      <li><strong>Task 2.5 (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=11">p.11–12</a>):</strong> Grep searches <em>inside</em> files. Glob searches file <em>names</em>.</li>
+      <li><strong>Task 2.5 (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=11">p.11–12</a>):</strong> Grep searches <em>inside</em> files. Glob searches file <em>names</em>. To understand new code, start with Grep, then Read. Don't read everything first.</li>
       <li><strong>Edit fails because the text isn't unique:</strong> Read the file, then Write it.</li>
       <li><strong>Task 5.4 (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=22">p.22–23</a>):</strong> for long exploration, use notes in a file, subagents and <code>/compact</code>.</li>
     </ul>
@@ -29,44 +29,51 @@
     <h2 id="tools">Which tool?</h2>
 
     <div class="tw" tabindex="0" role="region" aria-label="Built-in tools and when to use them">
-      <table style="--c2:&#x27;Tool&#x27;;--c3:&#x27;Example&#x27;">
+      <table style="--c2:&#x27;Tool&#x27;;--c3:&#x27;Example&#x27;;--c4:&#x27;Claude gets back&#x27;">
         <thead>
           <tr>
             <th scope="col">You want to</th>
             <th scope="col">Tool</th>
             <th scope="col">Example</th>
+            <th scope="col">Claude gets back</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <th scope="row">Find text in files</th>
-            <td>Grep</td>
-            <td>Who calls <code>applyDiscount</code>?</td>
-          </tr>
-          <tr>
             <th scope="row">Find files by name</th>
             <td>Glob</td>
             <td><code>**/*.test.tsx</code></td>
+            <td>File paths</td>
+          </tr>
+          <tr>
+            <th scope="row">Find text in files</th>
+            <td>Grep</td>
+            <td>Who calls <code>applyDiscount</code>?</td>
+            <td>File paths, or the matching lines</td>
           </tr>
           <tr>
             <th scope="row">See a file</th>
             <td>Read</td>
             <td>Open <code>cart.ts</code></td>
+            <td>The text, with line numbers</td>
           </tr>
           <tr>
             <th scope="row">Change one place</th>
             <td>Edit</td>
             <td>Replace one line</td>
+            <td>The result of the change</td>
           </tr>
           <tr>
             <th scope="row">Create a file, or replace all of it</th>
             <td>Write</td>
             <td>A new config file</td>
+            <td>The result of the change</td>
           </tr>
           <tr>
             <th scope="row">Run something</th>
             <td>Bash</td>
             <td>Tests, Git, a build</td>
+            <td>The output of the command</td>
           </tr>
         </tbody>
       </table>
@@ -76,24 +83,52 @@
 
     <p><strong>In doubt?</strong> This <a href="https://cc.bruniaux.com/cheatsheets/t11-search-tools-decision/">short decision tree</a> shows which tool to use.</p>
 
+    <h3 id="change">Edit or Write?</h3>
+
+    <p><strong>To change part of a file, use Edit.</strong> Write replaces the whole file, so anything that Claude leaves out is lost.</p>
+
     <p><strong>When Edit fails:</strong> it needs text that appears exactly once. Give it more lines around the change, or replace all matches if that is what you want. If there is no unique text, Read the whole file and Write the new version. That last one is the exam answer.</p>
+
+    <h3 id="limits">Good to know</h3>
+
+    <ul>
+      <li><strong>Glob patterns:</strong> <code>*.yaml</code> looks in one folder only. <code>**/*.yaml</code> also looks in all the folders inside it.</li>
+      <li><strong>Ignored files:</strong> Grep skips files listed in <code>.gitignore</code>. Glob finds them. So "Grep found nothing" doesn't always mean that the text isn't there.</li>
+      <li><strong>Large files:</strong> Read may return only the first part, with a notice. Claude then reads the next part, or uses Grep to find the right lines.</li>
+      <li><strong>Bash starts fresh:</strong> a variable that you set with <code>export</code> is gone in the next command. A command also stops after two minutes, unless Claude asks for more time.</li>
+    </ul>
+
+    <p>The exact limits are in the <a href="https://code.claude.com/docs/en/tools-reference">tools reference</a>.</p>
 
     <h2 id="explore">How to explore unknown code</h2>
 
     <p>Don't read everything first. Start narrow and follow the trail:</p>
 
     <ol>
-      <li><strong>Glob:</strong> which files could matter? <code>src/**/*discount*</code></li>
       <li><strong>Grep:</strong> where is <code>applyDiscount</code> defined and used?</li>
       <li><strong>Read:</strong> open those files and follow the imports.</li>
       <li><strong>Repeat</strong> with the new names that you find.</li>
     </ol>
+
+    <p><strong>Where does Glob fit?</strong> Use it first when you know something about the file name, but not about the text: <code>src/**/*discount*</code>.</p>
 
     <p><strong>A trap: wrappers.</strong> <code>cart.ts</code> may export the function under another name:</p>
 
 <pre><code>export { applyDiscount as reducePrice } from "./discount";</code></pre>
 
     <p>A search for <code>applyDiscount</code> misses everyone who calls <code>reducePrice</code>. So first list all exported names, then search for each one. The guide has this as a skill in task 2.5.</p>
+
+    <h3 id="example">Example: an app doesn't start in Kubernetes</h3>
+
+    <ol>
+      <li><strong>Bash:</strong> <code>kubectl get pods</code> shows <code>ImagePullBackOff</code>. Kubernetes can't download the app's image.</li>
+      <li><strong>Grep:</strong> search for <code>image:</code> in the YAML files. One line has <code>shop:1.4.O</code>, with a letter O instead of a zero.</li>
+      <li><strong>Read:</strong> open <code>deployment.yaml</code> and check the lines around it.</li>
+      <li><strong>Edit:</strong> correct that one line.</li>
+      <li><strong>Bash:</strong> <code>kubectl diff -f deployment.yaml</code> shows what would change. Apply it after a person agrees, then run <code>kubectl get pods</code> again.</li>
+    </ol>
+
+    <p><strong>There is no fixed order.</strong> Start with what you know: here, an error in the running system. But always check after a change. A corrected file doesn't prove that the app works.</p>
 
     <h2 id="long">Signs that the context is too full</h2>
 
@@ -208,6 +243,16 @@
     </details>
 
     <details>
+      <summary>You must understand how refunds work in a project with 800 files. What do you do first in the exam?</summary>
+      <p>Grep for an entry point, such as a function name or an error message. Then Read those files and follow the imports. Don't read all the files first.</p>
+    </details>
+
+    <details>
+      <summary>Claude must change one value in a config file with 300 lines. Edit or Write?</summary>
+      <p>Edit. It changes only that text. Write would replace all 300 lines.</p>
+    </details>
+
+    <details>
       <summary>After two hours, Claude's answers become general. What should you have done from the start?</summary>
       <p>Let it write key findings to a notes file. Now, save what matters, compact, and continue from the notes.</p>
     </details>
@@ -223,6 +268,7 @@
       <li>Bruniaux: <a href="https://cc.bruniaux.com/cheatsheets/t11-search-tools-decision/">search tools</a>, <a href="https://cc.bruniaux.com/guide/glossary/#subagent">subagent</a>, <a href="https://cc.bruniaux.com/cheatsheets/m02-context-management/">managing context</a></li>
       <li>Anthropic, for exact behavior: <a href="https://code.claude.com/docs/en/tools-reference">tools reference</a>, <a href="https://code.claude.com/docs/en/sub-agents">subagents</a></li>
       <li>To read more: <a href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/11-context-window-discipline.md">chapter 11 of the vkorost book</a></li>
+      <li>Video: "Built-In Tools" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
     </ul>
 
     <nav class="pn" aria-label="Previous and next page">
