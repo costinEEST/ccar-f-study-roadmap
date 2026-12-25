@@ -28,31 +28,96 @@
 
     <h2 id="empty">Failed, or nothing found?</h2>
 
-    <div class="tw" tabindex="0" role="region" aria-label="Failure compared with an empty result">
-      <table style="--c2:&#x27;What to return&#x27;;--c3:&#x27;What Claude should do&#x27;">
+    <p>Ask one question: <strong>did the search finish?</strong> If it did, "nothing" is a true answer. If it didn't, you know nothing yet.</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Failures compared with empty results">
+      <table style="--c2:&#x27;isError&#x27;;--c3:&#x27;What to return&#x27;">
         <thead>
           <tr>
             <th scope="col">What happened</th>
+            <th scope="col">isError</th>
             <th scope="col">What to return</th>
-            <th scope="col">What Claude should do</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <th scope="row">The database didn't answer</th>
-            <td>An error</td>
-            <td>Try again, or say that it couldn't check</td>
+            <th scope="row">No customer has this email address</th>
+            <td><code>false</code></td>
+            <td>An empty list, and what was searched</td>
           </tr>
           <tr>
-            <th scope="row">The search worked and found no orders</th>
-            <td>A normal result: "0 orders for this customer"</td>
-            <td>Tell the customer that there are none</td>
+            <th scope="row">The search found 0 orders</th>
+            <td><code>false</code></td>
+            <td>An empty list, and what was searched</td>
+          </tr>
+          <tr>
+            <th scope="row">The database is down, or didn't answer in time</th>
+            <td><code>true</code></td>
+            <td>An error that can be retried</td>
+          </tr>
+          <tr>
+            <th scope="row">The login failed, or access was refused</th>
+            <td><code>true</code></td>
+            <td>An error that needs another way or a person</td>
+          </tr>
+          <tr>
+            <th scope="row">Two of three databases answered</th>
+            <td>Your choice</td>
+            <td>What you found, and clearly what is missing</td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <p>If a timeout returns an empty list, Claude tells the customer "you have no orders". It's wrong, and nothing in the logs shows it. This is the worst kind of error, because nobody knows that it happened.</p>
+    <p>The last row is easy to forget. If the results look complete, Claude treats them as complete. So say it: "Orders from 2025 and 2026. The archive didn't answer, so older orders are unknown."</p>
+
+    <h3 id="silent">How a failure becomes silent</h3>
+
+    <ol>
+      <li>The database doesn't answer.</li>
+      <li>The code catches the error and returns <code>[]</code>, to keep things simple.</li>
+      <li>Claude reads "no orders" and believes it.</li>
+      <li>The customer hears "you have no orders". It's wrong, and nobody knows.</li>
+    </ol>
+
+    <p>This is called a <em>silent failure</em>. It's worse than an error message, because nobody tries to fix it. The code below keeps the two cases apart:</p>
+
+<pre><code>import json
+from collections.abc import Callable
+from typing import Any
+
+Search = Callable[[str], list[dict[str, Any]]]
+
+
+def result(data: dict[str, Any], is_error: bool = False) -&gt; dict[str, Any]:
+    content = [{"type": "text", "text": json.dumps(data)}]
+    return {"content": content, "is_error": is_error}
+
+
+def find_orders(customer_id: str, search: Search) -&gt; dict[str, Any]:
+    try:
+        orders = search(customer_id)
+    except TimeoutError:  # wrong here: return result({"orders": []})
+        return result(
+            {
+                "errorCategory": "transient",
+                "isRetryable": True,
+                "message": f"No answer. Orders of {customer_id} are unknown.",
+            },
+            is_error=True,
+        )
+    return result({"customer_id": customer_id, "count": len(orders), "orders": orders})</code></pre>
+
+    <p>The result uses the format of the Agent SDK for Python, where the field is called <code>is_error</code>. The code is tested with orders, without orders and with a timeout.</p>
+
+    <h3 id="after">What Claude can do next</h3>
+
+    <ul>
+      <li><strong>Nothing found:</strong> continue, and say that there are none. First check that the search was right: a wrong spelling also finds nothing.</li>
+      <li><strong>Failed:</strong> try again, use another source, or ask a person. If nothing works, say "I couldn't check", never "there are none".</li>
+    </ul>
+
+    <p><strong>Refused access can also look empty.</strong> Some systems leave out the records that you may not see, without an error. If yours does this, say so in the tool's description or in the result.</p>
 
     <h2 id="types">Four kinds of error</h2>
 
@@ -251,6 +316,16 @@ could work: search by model name, or use the test reports</code></pre>
     </details>
 
     <details>
+      <summary>The login to the customer database fails. Can the tool return <code>[]</code>?</summary>
+      <p>No. The search never ran. Return an error, <code>isError: true</code>, with the category "permission".</p>
+    </details>
+
+    <details>
+      <summary>A search returns results from two of three databases. What must the tool say?</summary>
+      <p>Which database is missing. Otherwise, Claude thinks that the list is complete.</p>
+    </details>
+
+    <details>
       <summary>A payment call times out. Do you retry at once?</summary>
       <p>No. First check whether the payment happened, or use a unique key that makes a second call harmless.</p>
     </details>
@@ -265,7 +340,7 @@ could work: search by model name, or use the test reports</code></pre>
     <ul>
       <li>Anthropic: <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error">handling tool errors</a>, <a href="https://code.claude.com/docs/en/agent-sdk/custom-tools">custom tools in the Agent SDK</a></li>
       <li>MCP: <a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools#error-handling">tool errors in the specification</a></li>
-      <li>Video: "Structured Error Responses" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
+      <li>Video: "Structured Error Responses" and "Failures Versus Empty Results" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
       <li>Next to this page: <a href="hub-and-spoke.html#errors">when a subagent fails</a></li>
     </ul>
 
