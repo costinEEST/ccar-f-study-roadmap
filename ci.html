@@ -224,13 +224,133 @@ echo "No serious problems found."</code></pre>
 
     <p>The session that wrote the code remembers why it made each choice, so it tends to agree with itself. "Check your work carefully" helps less than a fresh start.</p>
 
-    <p>Give the reviewer the change, the requirements and the project rules. Don't give it the author's explanations. The guide says that this is better than asking for a self-review, and also better than more thinking (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=20">p.20</a>).</p>
+    <p>Give the reviewer the result, not the story of how it was made:</p>
 
-    <h2 id="passes">Many files</h2>
+    <div class="tw" tabindex="0" role="region" aria-label="What the reviewer should get">
+      <table style="--c2:&#x27;Leave out&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Give it</th>
+            <th scope="col">Leave out</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">The change, or the document or plan to review</th>
+            <td>The chat in which it was written</td>
+          </tr>
+          <tr>
+            <th scope="row">The requirements</th>
+            <td>The author's reasons: "I did this because…"</td>
+          </tr>
+          <tr>
+            <th scope="row">The project rules</th>
+            <td>"I already checked this part"</td>
+          </tr>
+          <tr>
+            <th scope="row">What to look for, and what to skip</th>
+            <td>What you expect it to find</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
-    <p>Review each file alone, then make one pass across the files. The reasons are in <a href="decomposition.html#review">splitting a task</a>.</p>
+    <p>Without the requirements, the reviewer can find a bug, but not a missing feature. The guide says that an independent reviewer finds subtle problems better than a self-review, and also better than more thinking (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=20">p.20</a>).</p>
 
-    <p>A third pass can check the findings:</p>
+    <p><strong>Ways to start fresh:</strong></p>
+
+    <ul>
+      <li><strong>In a script:</strong> each <code>claude -p</code> is a new session. With <code>--continue</code> or <code>--resume</code>, it isn't.</li>
+      <li><strong>In Claude Code:</strong> open a new session, or ask for a <a href="https://code.claude.com/docs/en/sub-agents">subagent</a>. A subagent gets the task that Claude writes for it, not the conversation. A <em>fork</em> is different: it copies the conversation, so it isn't independent.</li>
+      <li><strong>With the API:</strong> send a new <code>messages</code> list, without the earlier turns.</li>
+    </ul>
+
+    <p><strong>New doesn't mean always right.</strong> It's still the same kind of model, and it can miss things too. The opposite also happens: a reviewer that must find problems always finds something. Ask only for problems that matter, and say what to skip (<a href="https://code.claude.com/docs/en/best-practices#review-against-your-spec">docs</a>).</p>
+
+    <h2 id="passes">More than one pass</h2>
+
+    <p>One prompt that asks for everything gives uneven results. There are two ways to split a review:</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Two ways to split a review">
+      <table style="--c2:&#x27;Passes&#x27;;--c3:&#x27;Good for&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Split by</th>
+            <th scope="col">Passes</th>
+            <th scope="col">Good for</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">File</th>
+            <td>One pass per file, then one pass across the files</td>
+            <td>A change in many files. This is the exam's answer.</td>
+          </tr>
+          <tr>
+            <th scope="row">Topic</th>
+            <td>Security, speed, correct results</td>
+            <td>A small change that needs different kinds of attention</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>The pass across the files is the one that people forget. The reasons are in <a href="decomposition.html#review">splitting a task</a>.</p>
+
+    <h3 id="topics">Three topics in one script</h3>
+
+    <p>The three reviews run at the same time, and none of them sees what the others found.</p>
+
+<pre><code>#!/usr/bin/env bash
+set -euo pipefail
+
+change=$(git diff origin/main...HEAD)
+if [ -z "$change" ]; then
+  echo "Nothing to review."
+  exit 0
+fi
+out=$(mktemp -d)
+
+# Each call is a new session. It gets the change, not the author's chat.
+review() {
+  printf '%s\n' "$change" | claude -p "Review this change.
+The requirements are in SPEC.md. Look only for $2.
+For each problem, give the file, the line and the proof.
+Skip style. If you find nothing, say so." \
+    --permission-mode dontAsk --allowedTools "Read" \
+    --max-turns 20 --max-budget-usd 1 &gt; "$out/$1.txt"
+}
+
+review security "security problems" &amp; a=$!
+review speed "slow code" &amp; b=$!
+review logic "wrong results and missing requirements" &amp; c=$!
+
+failed=0
+for job in "$a" "$b" "$c"; do
+  wait "$job" || failed=1
+done
+
+for name in security speed logic; do
+  echo "== $name =="
+  cat "$out/$name.txt"
+done
+
+if [ "$failed" -ne 0 ]; then
+  echo "A review did not finish. This is not a clean result." &gt;&amp;2
+  exit 2
+fi</code></pre>
+
+    <ul>
+      <li><strong>Wait for each job, and check it.</strong> Otherwise a failed login looks like a review without problems.</li>
+      <li><strong>Three passes cost about three times as much.</strong> Use them where a missed problem is expensive.</li>
+      <li><strong>Two passes can report the same problem,</strong> or disagree. Combine the findings before you post them.</li>
+    </ul>
+
+    <p>The script is tested with a simulated <code>claude</code>: an empty change, three finished reviews, and one that fails.</p>
+
+    <h3 id="verify">Then check the findings</h3>
+
+    <p>One more pass can check what the others found:</p>
 
     <ol>
       <li>For each finding, a new instance looks for proof in the code.</li>
@@ -239,6 +359,8 @@ echo "No serious problems found."</code></pre>
     </ol>
 
     <p>Here, confidence only decides <em>who looks next</em>. It's not a reason to hide a finding. See <a href="roadmap.html#confidence">when to trust a confidence score</a>.</p>
+
+    <p><strong>The last approval:</strong> several passes reduce mistakes, but they don't prove that the code is right. Tests still have to pass, and for risky changes a person decides.</p>
 
     <h2 id="batch">Normal call or batch?</h2>
 
@@ -270,6 +392,16 @@ echo "No serious problems found."</code></pre>
     </details>
 
     <details>
+      <summary>A new instance reviews the code. You also send it the author's whole chat, "for context". What's wrong?</summary>
+      <p>It gets the author's reasons again, so it's no longer independent. Send the change, the requirements and the rules.</p>
+    </details>
+
+    <details>
+      <summary>Each of 14 files was reviewed alone, and all are fine. But one file now returns cents, and another still expects euros. What was missing?</summary>
+      <p>The pass across the files.</p>
+    </details>
+
+    <details>
       <summary>Each new commit brings the same 12 comments again. What do you change?</summary>
       <p>Include the earlier findings and ask only for new or unfixed ones.</p>
     </details>
@@ -289,7 +421,7 @@ echo "No serious problems found."</code></pre>
     <ul>
       <li>Bruniaux: <a href="https://cc.bruniaux.com/cheatsheets/t02-mode-non-interactif/">non-interactive mode</a>, <a href="https://cc.bruniaux.com/glossary/selfreview-contamination/">why a model agrees with itself</a></li>
       <li>Anthropic, for exact options: <a href="https://code.claude.com/docs/en/cli-reference">command line</a>, <a href="https://code.claude.com/docs/en/headless">scripts</a>, <a href="https://code.claude.com/docs/en/code-review-customize">REVIEW.md</a>, <a href="https://code.claude.com/docs/en/github-actions">GitHub Actions</a></li>
-      <li>Video: "Non-Interactive Mode" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
+      <li>Videos: "Non-Interactive Mode" and "Multi-Pass Review" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
       <li>To read more: <a href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/08-claude-code-in-ci-cd.md">chapter 8 of the vkorost book</a></li>
     </ul>
 
