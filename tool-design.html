@@ -183,17 +183,113 @@
 
     <h2 id="sets">Which tools for which agent?</h2>
 
-    <p>The guide compares 4–5 tools with 18. It's an illustration, not a limit. The <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool">docs</a> see choices get worse beyond about 30–50 tools. The point is that every extra tool makes the choice harder, and an agent with tools outside its job tends to use them.</p>
+    <p><strong>Give each agent the tools that its job needs, and no others.</strong> There are two reasons:</p>
 
     <ul>
-      <li><strong>Researcher:</strong> search and read.</li>
-      <li><strong>Writer:</strong> no search, but perhaps one small <code>verify_fact</code> tool (<a href="multi-agent.html#extra">why</a>).</li>
-      <li><strong>Support agent:</strong> look up, refund, escalate. No tools for the database.</li>
+      <li><strong>Better choices.</strong> Every extra tool makes the choice harder. An agent also tends to use tools outside its job: a writer with a search tool starts to search.</li>
+      <li><strong>Less damage.</strong> An agent can't delete a database if it has no tool for that. This is called <em>least privilege</em>.</li>
     </ul>
 
-    <p>If one agent really needs many tools, tool search loads only the definitions that fit the request.</p>
+    <h3 id="many">How many are too many?</h3>
 
-    <p><strong>Fewer tools or better descriptions?</strong> Look at which mistakes happen. If Claude mixes up two similar tools, it's a description problem. If it makes strange choices from a long list, it's a problem with the set.</p>
+    <div class="tw" tabindex="0" role="region" aria-label="Tool numbers in the exam guide and the docs">
+      <table style="--c2:&#x27;Where it comes from&#x27;;--c3:&#x27;What it means&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Number</th>
+            <th scope="col">Where it comes from</th>
+            <th scope="col">What it means</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">4–5 instead of 18</th>
+            <td><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=10">Exam guide, p.10</a></td>
+            <td>An example of a focused agent and an overloaded one</td>
+          </tr>
+          <tr>
+            <th scope="row">10 or more</th>
+            <td><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool">Docs</a></td>
+            <td>Tool search starts to be useful</td>
+          </tr>
+          <tr>
+            <th scope="row">More than 30–50</th>
+            <td><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool">Docs</a></td>
+            <td>Claude chooses the right tool less often</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>None of these is a hard limit.</strong> Five tools that sound the same can be worse than 15 clear ones. In the exam, remember 4–5 and 18.</p>
+
+    <h3 id="roles">An example with four agents</h3>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Tools for a coordinator and three specialists">
+      <table style="--c2:&#x27;Gets&#x27;;--c3:&#x27;Doesn’t get&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Agent</th>
+            <th scope="col">Gets</th>
+            <th scope="col">Doesn’t get</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Coordinator</th>
+            <td>The tool that starts subagents, and a way to ask a person</td>
+            <td>The specialists' tools</td>
+          </tr>
+          <tr>
+            <th scope="row">Security</th>
+            <td><code>scan_code</code>, <code>find_secrets</code>, <code>check_permissions</code></td>
+            <td>Anything that changes code or servers</td>
+          </tr>
+          <tr>
+            <th scope="row">DevOps</th>
+            <td><code>review_terraform</code>, <code>get_pipeline_status</code>, <code>list_deployments</code></td>
+            <td>The security scanner</td>
+          </tr>
+          <tr>
+            <th scope="row">Writer</th>
+            <td>The reports, and perhaps one small <code>verify_fact</code> tool (<a href="multi-agent.html#extra">why</a>)</td>
+            <td>Web search</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>The coordinator splits the work, chooses agents and combines their reports. More about its job: <a href="hub-and-spoke.html#roles">who does what</a>.</p>
+
+    <h3 id="limit">Set the limit in the configuration</h3>
+
+    <p>"Please use only the scanner" is a request. A list of tools is a limit. In Claude Code, a subagent is a file, such as <code>.claude/agents/security.md</code>:</p>
+
+<pre style="white-space: pre-wrap"><code>---
+name: security
+description: Reviews code for security problems. Use it before a release.
+tools: Read, Grep, Glob, mcp__scanner__scan_code
+---
+
+Look for secrets, unsafe input and missing permission checks.
+Report the file, the line and the risk. Don't suggest other changes.</code></pre>
+
+    <ul>
+      <li><strong>If you leave out <code>tools</code>,</strong> the subagent gets nearly all the tools of the main conversation (<a href="https://code.claude.com/docs/en/sub-agents#available-tools">docs</a>).</li>
+      <li><strong>Be careful with <code>Bash</code>.</strong> An agent with <code>Bash</code> can change files, even without <code>Edit</code> and <code>Write</code>.</li>
+      <li><strong>In the Agent SDK,</strong> each agent has the same <code>tools</code> field: see <a href="hub-and-spoke.html#code">the code example</a>. Don't confuse it with <code>allowed_tools</code>, which only skips the permission question.</li>
+    </ul>
+
+    <h3 id="grow">When the list keeps growing</h3>
+
+    <p>More agents aren't always the answer. Go in this order, and stop when it works:</p>
+
+    <ol>
+      <li><strong>Look at the mistakes.</strong> If Claude mixes up two similar tools, <a href="#confusion">fix their descriptions</a>.</li>
+      <li><strong>Remove</strong> tools that this agent rarely needs.</li>
+      <li><strong>Use <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool">tool search</a>,</strong> if one agent really needs them all. It loads only the definitions that fit the request.</li>
+      <li><strong>Split the agent,</strong> if the tools belong to clearly different jobs. Several agents use more tokens and need more testing: see <a href="multi-agent.html#when">when they are worth it</a>.</li>
+    </ol>
 
     <h2 id="choice">tool_choice</h2>
 
@@ -260,6 +356,16 @@
     </details>
 
     <details>
+      <summary>One agent has 18 tools for security, servers and reports, and often chooses the wrong one. What do you do in the exam?</summary>
+      <p>Give each job its own subagent with 4–5 tools. The coordinator keeps only what it needs to share out the work.</p>
+    </details>
+
+    <details>
+      <summary>A subagent should only read code, but it changed a file. Its definition has no <code>tools</code> line. What happened?</summary>
+      <p>Without <code>tools</code>, it got nearly all the tools. List only <code>Read</code>, <code>Grep</code> and <code>Glob</code>.</p>
+    </details>
+
+    <details>
       <summary>An agent must always return structured data, but sometimes it writes a friendly text. What do you change in the exam?</summary>
       <p>Set <code>tool_choice</code> to <code>any</code>, or force the one tool. A firmer prompt is only a request.</p>
     </details>
@@ -273,9 +379,9 @@
 
     <ul>
       <li>Bruniaux: <a href="https://cc.bruniaux.com/guide/glossary/#tool">tool</a>, <a href="https://cc.bruniaux.com/glossary/toolchoice/"><code>tool_choice</code></a>, <a href="https://cc.bruniaux.com/guide/glossary/#mcp-tool-search">MCP tool search</a>, <a href="https://cc.bruniaux.com/glossary/tool-poisoning/">tool poisoning</a>, <a href="https://cc.bruniaux.com/guide/architecture/#tool-selection-logic">how Claude Code chooses tools</a></li>
-      <li>Anthropic: <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools">define tools</a>, <a href="https://www.anthropic.com/engineering/writing-tools-for-agents">writing tools for agents</a>, <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use#claude-calls-the-wrong-tool">when Claude calls the wrong tool</a></li>
+      <li>Anthropic: <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools">define tools</a>, <a href="https://www.anthropic.com/engineering/writing-tools-for-agents">writing tools for agents</a>, <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use#claude-calls-the-wrong-tool">when Claude calls the wrong tool</a>, <a href="https://code.claude.com/docs/en/sub-agents">subagents in Claude Code</a></li>
       <li>To read more: <a href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/04-designing-tools-that-get-selected.md">chapter 4 of the vkorost book</a></li>
-      <li>Video: "Understanding Tools" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
+      <li>Video: "Understanding Tools" and "Tool Usage by Agents" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
     </ul>
 
     <nav class="pn" aria-label="Previous and next page">
