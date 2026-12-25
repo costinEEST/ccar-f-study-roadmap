@@ -152,6 +152,60 @@
       <li><strong>Git</strong> is still your real history. Commit before a large change.</li>
     </ul>
 
+    <h2 id="start">First steps and useful commands</h2>
+
+    <p>In a terminal:</p>
+
+    <ul>
+      <li><strong>Install:</strong> <code>curl -fsSL https://claude.ai/install.sh | bash</code> on macOS, Linux and WSL. For Windows and package managers, see the <a href="https://code.claude.com/docs/en/setup">docs</a>.</li>
+      <li><strong>Check it:</strong> <code>claude --version</code>. If something is wrong, <code>claude doctor</code> shows why.</li>
+      <li><strong>Start:</strong> go to your project's folder and run <code>claude</code>. The folder matters: it decides which files and settings load.</li>
+      <li><strong>One question, no conversation:</strong> <code>claude -p "Explain this project"</code>. This is also how you use it <a href="ci.html">in CI</a>.</li>
+    </ul>
+
+    <p>In a session:</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Useful commands in a Claude Code session">
+      <table style="--c2:&#x27;What it does&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Command</th>
+            <th scope="col">What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><code>/init</code></th>
+            <td>Writes a first <a href="claude-md.html#write">CLAUDE.md</a></td>
+          </tr>
+          <tr>
+            <th scope="row"><code>/context all</code></th>
+            <td>Shows what fills the context, and which instruction files loaded</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>/memory</code></th>
+            <td>Opens your CLAUDE.md files to edit them</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>/permissions</code></th>
+            <td>Shows and changes what Claude may do</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>/clear</code>, <code>/compact</code></th>
+            <td>Start an empty conversation, or <a href="sessions.html#commands">shorten this one</a></td>
+          </tr>
+          <tr>
+            <th scope="row"><code>/rewind</code></th>
+            <td>Goes back to an earlier point</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>/hooks</code>, <code>/mcp</code></th>
+            <td>Show your hooks and MCP servers</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
     <h2 id="ask">How to give it a task</h2>
 
     <p>Say what is wrong, where to look and how to check it. You don't have to list every step:</p>
@@ -189,7 +243,7 @@ Write a test that shows the problem, fix it, and run the tests.</code></pre>
     <ul>
       <li>Bruniaux: <a href="https://cc.bruniaux.com/guide/architecture/#1-the-master-loop">the loop as a diagram</a>, <a href="https://cc.bruniaux.com/cheatsheets/t05-hierarchie-configuration/">which file does what</a>, <a href="https://cc.bruniaux.com/guide/glossary/#checkpoint">checkpoint</a></li>
       <li>Anthropic: <a href="https://code.claude.com/docs/en/how-claude-code-works">how Claude Code works</a>, <a href="https://code.claude.com/docs/en/overview">overview</a>, <a href="https://code.claude.com/docs/en/best-practices">best practices</a></li>
-      <li>Video: "Understanding Claude Code" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
+      <li>Video: "Understanding Claude Code", "Installation" and "Claude Code Hands-On" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
     </ul>
 
     <nav class="pn" aria-label="Previous and next page">
