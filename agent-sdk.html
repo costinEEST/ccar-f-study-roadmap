@@ -16,12 +16,8 @@
     <p>The Claude Agent SDK is Claude Code as a library for Python and TypeScript. It runs the <a
         href="agentic-loop.html">agentic loop</a> for you, and comes with tools that can read files, edit them and run
       commands. You provide the task, your own tools and the limits.</p>
-    <p class="dim">Notes from the "Agent SDK" lesson in the <a
-        href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt CCAR-F
-        course</a> by <a href="https://www.linkedin.com/in/reachguptakaran/">Karan Gupta</a>, checked against the <a
-        href="https://code.claude.com/docs/en/agent-sdk/overview">Agent SDK docs</a> and <a
-        href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=39">exam guide v1.2</a> on 24 December
-      2026. See also <a href="#slides">where the slide simplifies</a>.</p>
+    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=39">exam guide v1.2</a> and Anthropic's docs on 25
+      December 2026.</p>
 
     <div class="warn">
       <p><strong>For the exam:</strong> three of the six scenarios use the Agent SDK (<a
@@ -248,37 +244,6 @@ if __name__ == "__main__":
       </table>
     </div>
 
-    <h2 id="slides">Where the slide simplifies</h2>
-    <div class="tw" tabindex="0" role="region" aria-label="Where the slide simplifies">
-      <table style="--c2:'More exactly'">
-        <thead>
-          <tr>
-            <th>On the slide</th>
-            <th>More exactly</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th>Execute tool function: you</th>
-            <td>You write the function. The SDK calls it and returns the result to Claude. Built-in tools need no code from
-              you.</td>
-          </tr>
-          <tr>
-            <th>Define tools: you</th>
-            <td>Only your own. Read, Edit, Bash and others already exist, so decide which ones to remove.</td>
-          </tr>
-          <tr>
-            <th>Check <code>stop_reason</code>: SDK</th>
-            <td>True inside the loop. At the end, you still check the result.</td>
-          </tr>
-          <tr>
-            <th>"The exact division" has seven rows</th>
-            <td>Permissions, limits and hooks are missing, and they are your job. They are also what the exam asks about.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
     <h2 id="turns">What counts as a turn?</h2>
 
     <p><code>max_turns</code> counts the rounds with tool calls, plus one for the final answer (<a href="https://code.claude.com/docs/en/agent-sdk/agent-loop">docs</a>). So for a task that needs four rounds of tools, set at least 5. With 4, the run ends with <code>error_max_turns</code> and no answer.</p>
@@ -313,6 +278,7 @@ if __name__ == "__main__":
           href="https://code.claude.com/docs/en/agent-sdk/custom-tools">custom tools</a>, <a
           href="https://code.claude.com/docs/en/agent-sdk/permissions">permissions</a>, <a
           href="https://code.claude.com/docs/en/agent-sdk/python">Python reference</a></li>
+      <li>Video: "Agent SDK" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
     </ul>
 
     <nav class="pn" aria-label="Previous and next page">
