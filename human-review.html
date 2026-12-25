@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Human review and confidence scores – CCAR-F notes</title>
+  <meta name="description" content="CCAR-F task 5.5: accuracy by group, calibrated confidence for each field, stratified sampling and routing to people.">
+  <link rel="stylesheet" href="notes.css">
+</head>
+
+<body>
+  <main>
+    <p><a href="roadmap.html#domains">← Roadmap, task 5.5</a> · <a href="notes.html">All notes</a></p>
+    <h1>Human review and confidence scores</h1>
+    <p>People can't check everything, so you choose what they check. A confidence score can help with that choice, but only after you have compared it with correct answers.</p>
+    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=23">exam guide v1.2</a> and Anthropic's docs on 25 December 2026.</p>
+    <div class="warn">
+    <p><strong>For the exam (task 5.5, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=23">p.23</a>):</strong></p>
+
+    <ul>
+      <li><strong>One number hides problems.</strong> Measure accuracy for each document type and each field.</li>
+      <li><strong>Test the scores first</strong> on documents with known answers. Then set the limits.</li>
+      <li><strong>Keep checking samples,</strong> also of the results with high confidence.</li>
+    </ul>
+    </div>
+
+    <h2 id="average">The average hides the problem</h2>
+
+    <p>A system reads 1,000 documents and gets 970 right: 97%. Look closer:</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Accuracy by document type in an example">
+      <table style="--c2:&#x27;Documents&#x27;;--c3:&#x27;Correct&#x27;;--c4:&#x27;Accuracy&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Type</th>
+            <th scope="col">Documents</th>
+            <th scope="col">Correct</th>
+            <th scope="col">Accuracy</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Printed invoices</th>
+            <td>900</td>
+            <td>896</td>
+            <td>99.6%</td>
+          </tr>
+          <tr>
+            <th scope="row">Handwritten receipts</th>
+            <td>100</td>
+            <td>74</td>
+            <td>74%</td>
+          </tr>
+          <tr>
+            <th scope="row"><strong>All</strong></th>
+            <td><strong>1,000</strong></td>
+            <td><strong>970</strong></td>
+            <td><strong>97%</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>If you stop human review because of the 97%, every fourth receipt is wrong and nobody sees it. Look at the <em>fields</em> too: the names may be perfect while the dates are often wrong.</p>
+
+    <h2 id="calibrate">What does "0.9" mean?</h2>
+
+    <p>By itself, nothing. A model that says 0.9 isn't necessarily right in 90% of cases. To find out:</p>
+
+    <ol>
+      <li>Take documents with known correct answers.</li>
+      <li>Let the model extract them, with a score for each field.</li>
+      <li>Group the results by score, and count how many are right.</li>
+    </ol>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Checking scores against correct answers">
+      <table style="--c2:&#x27;Score&#x27;;--c3:&#x27;Really correct&#x27;;--c4:&#x27;So&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Field</th>
+            <th scope="col">Score</th>
+            <th scope="col">Really correct</th>
+            <th scope="col">So</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Supplier name</th>
+            <td>0.9 or more</td>
+            <td>99%</td>
+            <td>Accept without review</td>
+          </tr>
+          <tr>
+            <th scope="row">Date</th>
+            <td>0.9 or more</td>
+            <td>81%</td>
+            <td>A person must check these too</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>The same score means different things for different fields. This is why one limit for everything doesn't work.</p>
+
+    <p><strong>When the documents or the model change, test again.</strong> The old limits may be wrong.</p>
+
+    <h2 id="route">What people should see</h2>
+
+    <p>Send these to a person first:</p>
+
+    <ul>
+      <li>fields with a score under <em>their own</em> tested limit</li>
+      <li>documents that contradict themselves, such as <a href="structured-output.html#semantic">two different totals</a></li>
+      <li>types where accuracy is low</li>
+      <li>mistakes that would be expensive, even if they are rare.</li>
+    </ul>
+
+    <p>Show the person the field and the place in the document, not only "please check". This makes the review faster.</p>
+
+    <h2 id="sample">Check the confident ones too</h2>
+
+    <p>If people only see uncertain results, nobody notices when the system is <em>sure and wrong</em>. For example, a supplier changes its layout, and every date is now read from the wrong box, with a high score.</p>
+
+    <p>So take a random sample of the accepted results, from <strong>each group</strong>:</p>
+
+    <ul>
+      <li><strong>Simple random sample:</strong> 50 of 1,000 documents. Perhaps only 5 are receipts.</li>
+      <li><strong>Stratified sample:</strong> 25 invoices and 25 receipts. Small groups are checked properly too.</li>
+    </ul>
+
+    <p>Continue with this after the launch. It tells you the real error rate, and shows new kinds of error.</p>
+
+    <h2 id="two">Isn't confidence a bad signal?</h2>
+
+    <p>In <a href="escalation.html">escalation</a>, a model's own confidence is a wrong answer. Here, it's right. The difference:</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="When confidence scores are useful">
+      <table style="--c2:&#x27;Escalating a support case&#x27;;--c3:&#x27;Checking extracted fields&#x27;">
+        <thead>
+          <tr>
+            <th scope="col"></th>
+            <th scope="col">Escalating a support case</th>
+            <th scope="col">Checking extracted fields</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Is there a correct answer to compare with?</th>
+            <td>Usually not at that moment</td>
+            <td>Yes, you can label documents</td>
+          </tr>
+          <tr>
+            <th scope="row">Was the score tested?</th>
+            <td>No</td>
+            <td>Yes, for each field</td>
+          </tr>
+          <tr>
+            <th scope="row">What does it decide?</th>
+            <td>Whether the customer gets a person</td>
+            <td>Who looks at the field next</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="check">Check yourself</h2>
+
+    <details>
+      <summary>Accuracy is 98%. Can you stop reviewing results with high confidence?</summary>
+      <p>Not yet. Look at each document type and each field, and test what the scores really mean.</p>
+    </details>
+
+    <details>
+      <summary>You use 0.85 as the limit for all fields. What is the risk?</summary>
+      <p>The same score can be reliable for one field and poor for another. Set a tested limit for each.</p>
+    </details>
+
+    <details>
+      <summary>Reviewers check only the low scores. What do they miss?</summary>
+      <p>Results that are confident and wrong. Add a random sample from each group.</p>
+    </details>
+
+    <details>
+      <summary>You have 200 invoices and 5 contracts, and take a random sample of 20. What is the problem?</summary>
+      <p>Perhaps no contract is in it. Take a sample from each type.</p>
+    </details>
+
+    <h2 id="sources">Sources</h2>
+
+    <ul>
+      <li>Bruniaux: <a href="https://cc.bruniaux.com/glossary/confidence-calibration/">confidence calibration</a></li>
+      <li>Next to this page: <a href="roadmap.html#confidence">when to trust a confidence score</a>, a short table on the roadmap</li>
+      <li>To read more: <a href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/12-escalation-provenance-and-error-propagation.md">chapter 12 of the vkorost book</a></li>
+    </ul>
+
+    <nav class="pn" aria-label="Previous and next page">
+      <a href="escalation.html" rel="prev">← Escalation</a>
+      <a href="provenance.html" rel="next">Sources and conflicts →</a>
+    </nav>
+  </main>
+  <script src="guide.js"></script>
+</body>
+
+</html>

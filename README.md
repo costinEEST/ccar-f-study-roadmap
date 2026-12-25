@@ -6,7 +6,7 @@ This is an unofficial project, not affiliated with Anthropic. It contains no rea
 
 > **Check first that you can register.** The exam is only open to people whose company is in the Claude Partner Network, using a company email address. See the [eligibility page](https://anthropic-partners.skilljar.com/page/certification-eligibility).
 
-**Open it online: [the roadmap](https://costineest.github.io/ccar-f-study-roadmap/roadmap.html) and [the practice questions](https://costineest.github.io/ccar-f-study-roadmap/practice.html).**
+**Open it online: [the roadmap](https://costineest.github.io/ccar-f-study-roadmap/roadmap.html), [the study notes](https://costineest.github.io/ccar-f-study-roadmap/notes.html) and [the practice questions](https://costineest.github.io/ccar-f-study-roadmap/practice.html).**
 
 ## What's here
 
@@ -14,7 +14,10 @@ This is an unofficial project, not affiliated with Anthropic. It contains no rea
 |---|---|
 | `roadmap.html` | The 5-week plan (about 52 hours, or a 10-day version), all 30 task statements, the six scenarios, a one-page review, and a readiness tracker |
 | `practice.html` | 26 original questions on guide topics that other practice sets may miss, with a reason for every option |
-| `course-map.html` | The Packt video course lessons matched to exam tasks, with links to 11 pages of notes |
+| `notes.html` | Start page for 26 short study notes that cover all 30 tasks, in reading order |
+| `exam-thinking.html`, `hooks.html`, … | The notes, one file for each topic. They share `notes.css` |
+| `course-map.html` | The lessons of the Packt video course, matched to exam tasks and notes |
+| `guide.js` | Opens your local copy of the exam guide when you study offline |
 | `duplicates.md` | Which practice sets share questions, so that you don't count the same mock twice |
 | `scripts/setup.sh` | Downloads the study repositories and the exam guide |
 | `scripts/check_duplicates.py` | Compares the practice sets and writes `duplicates.md` |
@@ -60,7 +63,7 @@ If you change the script, run `uv run ruff check`, `uv run ruff format --check` 
 
 ## Sources
 
-The study material belongs to its authors. Only the one-page review is adapted from another project, under its MIT license: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Everything else is only linked. Check each project's own license.
+The study material belongs to its authors. Only the one-page review is adapted from another project, under its MIT license: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The study notes use their own words and examples, and are checked against the exam guide and Anthropic's docs. Everything else is only linked. Check each project's own license.
 
 **Official**
 
@@ -73,6 +76,8 @@ The study material belongs to its authors. Only the one-page review is adapted f
 - [dip4k/claude_cert_architect_foundation_prep](https://github.com/dip4k/claude_cert_architect_foundation_prep): Python examples and drills
 - [utkarsh1agarwal/claude-architect-exam-guide](https://github.com/utkarsh1agarwal/claude-architect-exam-guide): mock exams
 - [paullarionov/claude-certified-architect](https://github.com/paullarionov/claude-certified-architect): study guide and a mock exam
+- Daniel Vaughan, [The Claude Certified Architect Study Guide](https://www.packtpub.com/en-us/product/the-claude-certified-architect-study-guide-9781808828126) (Packt, 2026), part 1: to learn more
+- Karan Gupta, [Claude Certified Architect Foundations](https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160) (Packt video course, 2026): a source for the study notes
 - [preporato/claude-certification-guide](https://github.com/preporato/claude-certification-guide): the first diagnostic test
 - [ilouhmam2/ccar-f-claude-certified-architect-study-guide](https://github.com/ilouhmam2/ccar-f-claude-certified-architect-study-guide): patterns in wrong answers
 - [argami/ccarflashcards](https://github.com/argami/ccarflashcards) and [argami/ccarf-rpg](https://github.com/argami/ccarf-rpg): flashcards and a quiz game

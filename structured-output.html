@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Structured output and validation – CCAR-F notes</title>
+  <meta name="description" content="CCAR-F tasks 4.3 and 4.4: JSON schemas, tool use for structured output, nullable fields, semantic checks and retries.">
+  <link rel="stylesheet" href="notes.css">
+</head>
+
+<body>
+  <main>
+    <p><a href="roadmap.html#domains">← Roadmap, tasks 4.3 and 4.4</a> · <a href="notes.html">All notes</a></p>
+    <h1>Structured output and validation</h1>
+    <p>If a program reads Claude's answer, the answer needs a fixed shape. A schema can guarantee the shape. It can't guarantee that the values are true, so you check those yourself.</p>
+    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=17">exam guide v1.2</a> and Anthropic's docs on 25 December 2026.</p>
+    <div class="warn">
+    <p><strong>For the exam:</strong></p>
+
+    <ul>
+      <li><strong>Reliable JSON (task 4.3, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=17">p.17–18</a>):</strong> tool use with a JSON schema.</li>
+      <li><strong>Invented values:</strong> the field must allow <code>null</code>.</li>
+      <li><strong>Wrong values (task 4.4, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=18">p.18–19</a>):</strong> check them in code, then try again with the exact error.</li>
+      <li><strong>The information isn't in the document:</strong> trying again can't help.</li>
+    </ul>
+    </div>
+
+    <h2 id="tool">The exam's way: a tool that you never run</h2>
+
+    <p>You define a tool whose input is the data you want. Claude "calls" it, and you read the input. There is nothing to run.</p>
+
+<pre><code>{
+  "name": "save_invoice",
+  "description": "Saves the data of one invoice, exactly as printed.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "supplier": { "type": "string" },
+      "vat_number": { "type": ["string", "null"], "description": "null if the invoice doesn't show it" },
+      "category": { "type": "string", "enum": ["travel", "office", "software", "unclear", "other"] },
+      "category_detail": { "type": ["string", "null"], "description": "Only for 'other': what it is" }
+    },
+    "required": ["supplier", "vat_number", "category", "category_detail"]
+  }
+}</code></pre>
+
+    <div class="tw" tabindex="0" role="region" aria-label="tool_choice for structured output">
+      <table style="--c2:&#x27;tool_choice&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Situation</th>
+            <th scope="col"><code>tool_choice</code></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">One kind of document</th>
+            <td>Force the tool: <code>{"type": "tool", "name": "save_invoice"}</code></td>
+          </tr>
+          <tr>
+            <th scope="row">Unknown kind: invoice, contract or receipt, each with its own tool</th>
+            <td><code>any</code></td>
+          </tr>
+          <tr>
+            <th scope="row">Text is also a fine answer</th>
+            <td><code>auto</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="today">Today's way</h2>
+
+    <p>The API can now follow a schema directly, without a tool:</p>
+
+    <ul>
+      <li><strong><code>output_config.format</code>:</strong> the final answer is JSON that follows your schema.</li>
+      <li><strong><code>strict: true</code></strong> on a tool: its input follows the schema.</li>
+    </ul>
+
+    <p><strong>In the exam, still choose the tool method:</strong> the guide says that tool use is the most reliable approach. In new code, use the direct way. The newest models also reject a forced tool (<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use">list</a>).</p>
+
+    <p>Two things stay your job: check <code>stop_reason</code> first, because a cut-off or refused answer may not follow the schema, and check the values. If <code>stop_reason</code> is <code>schema_enforcement_failed</code>, throw the answer away and ask again.</p>
+
+    <p><strong>What a strict schema can't do:</strong> rules such as "at least 0" aren't supported, so check them in code. A schema that is too complex is refused (<a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules">docs</a>).</p>
+
+    <h2 id="schema">A schema that doesn't invite lies</h2>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Schema design rules">
+      <table style="--c2:&#x27;Why&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Rule</th>
+            <th scope="col">Why</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Allow <code>null</code> if the document may not have the value</th>
+            <td>If text is required, Claude may invent some</td>
+          </tr>
+          <tr>
+            <th scope="row">Add <code>unclear</code> to a list of choices</th>
+            <td>Otherwise, it must pick a wrong one</td>
+          </tr>
+          <tr>
+            <th scope="row">Add <code>other</code>, and a field for the detail</th>
+            <td>New categories aren't forced into old ones</td>
+          </tr>
+          <tr>
+            <th scope="row">Describe the format: "date as YYYY-MM-DD"</th>
+            <td>"03/04/26" can be March or April</td>
+          </tr>
+          <tr>
+            <th scope="row">Say how to handle units: "convert to grams"</th>
+            <td>Sources write "1.5 kg", "1500 g", "a kilo and a half"</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>Optional or null?</strong> <em>Optional</em> means the field can be missing. <em>Null</em> means it is there, and the answer is "not in the document". Required and nullable together is often best: Claude must look, and may say that there is nothing.</p>
+
+    <h2 id="semantic">Right shape, wrong value</h2>
+
+    <p>This follows any schema, and it's wrong:</p>
+
+<pre><code>{ "lines": [ { "text": "Chairs", "amount": "120.00" }, { "text": "Delivery", "amount": "15.00" } ],
+  "stated_total": "153.00" }</code></pre>
+
+    <p>The lines add up to 135.00. Perhaps Claude swapped two digits, or perhaps the invoice itself is wrong. Only code can notice:</p>
+
+<pre><code>"""Check an extracted invoice: the schema gave the shape, this checks the meaning."""
+
+import re
+from decimal import Decimal
+from typing import TypedDict
+
+
+class Line(TypedDict):
+    text: str
+    amount: str
+
+
+class Invoice(TypedDict):
+    lines: list[Line]
+    stated_total: str | None  # printed on the invoice; None if it isn't there
+
+
+def is_amount(value: str) -&gt; bool:
+    return re.fullmatch(r"-?[0-9]+(\.[0-9]+)?", value) is not None
+
+
+def find_problems(invoice: Invoice) -&gt; list[str]:
+    if not invoice["lines"]:
+        return ["No invoice lines were extracted."]
+    problems = [
+        f"Line {n} ({line['text']}): {line['amount']!r} is not an amount like 120.00."
+        for n, line in enumerate(invoice["lines"], 1)
+        if not is_amount(line["amount"])
+    ]
+    total = invoice["stated_total"]
+    if total is not None and not is_amount(total):
+        problems.append(f"stated_total: {total!r} is not an amount like 120.00.")
+    if problems:
+        return problems  # these can't be added up
+    if total is None:
+        return []  # nothing to compare with; don't invent a total
+    calculated = sum((Decimal(line["amount"]) for line in invoice["lines"]), Decimal(0))
+    stated = Decimal(total)
+    if calculated == stated:
+        return []
+    return [f"The lines add up to {calculated}, but the stated total is {stated}."]</code></pre>
+
+    <ul>
+      <li><strong>Extract both totals:</strong> the one that is printed, and the one that you calculate.</li>
+      <li><strong>Never correct silently.</strong> If the paper really says 153.00, that is a finding for a person. A field such as <code>conflict_detected</code> keeps it visible.</li>
+    </ul>
+
+    <ul>
+      <li><strong>Expect text that isn't a number.</strong> <code>"amount": "unknown"</code> follows the schema too. The function names the wrong field, so you can send that message back in a <a href="#retry">retry</a>.</li>
+    </ul>
+
+    <p>The function is tested with matching, different, missing and empty invoices, and with amounts such as <code>unknown</code>, <code>NaN</code> and <code>1,200.00</code>.</p>
+
+    <h2 id="retry">Trying again</h2>
+
+    <p>A useful second request contains three things: <strong>the document, the failed result, and the exact error.</strong> "The lines add up to 135.00, but the stated total is 153.00. Read both again." Without the error, Claude can only guess what was wrong.</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="When a retry can help">
+      <table style="--c2:&#x27;Retry?&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Problem</th>
+            <th scope="col">Retry?</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Wrong date format</th>
+            <td>Yes</td>
+          </tr>
+          <tr>
+            <th scope="row">A value in the wrong field</th>
+            <td>Yes</td>
+          </tr>
+          <tr>
+            <th scope="row">The total doesn't match</th>
+            <td>Once or twice. Then a person decides.</td>
+          </tr>
+          <tr>
+            <th scope="row">Cut off at <code>max_tokens</code></th>
+            <td>Yes, with a higher limit</td>
+          </tr>
+          <tr>
+            <th scope="row">The VAT number isn't in the document</th>
+            <td>No. The answer is <code>null</code>.</td>
+          </tr>
+          <tr>
+            <th scope="row">The price is in an attachment that you didn't send</th>
+            <td>No. Send the attachment.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>Set a limit.</strong> If you keep asking for a value that doesn't exist, Claude may finally invent one to satisfy you.</p>
+
+    <h2 id="check">Check yourself</h2>
+
+    <details>
+      <summary>Some contracts have no end date, and Claude writes one anyway. What do you change?</summary>
+      <p>Allow <code>null</code> for the field, and say when to use it.</p>
+    </details>
+
+    <details>
+      <summary>You use a strict schema, and one total is still wrong. Is the schema broken?</summary>
+      <p>No. A schema checks shape. Compare the total with the lines in code.</p>
+    </details>
+
+    <details>
+      <summary>You retried five times for a tax number that isn't on the page. What do you do now?</summary>
+      <p>Stop. Save <code>null</code>, or send the document that has it.</p>
+    </details>
+
+    <details>
+      <summary>Documents can be invoices or contracts, and you don't know which. Which <code>tool_choice</code>?</summary>
+      <p><code>any</code>, with one extraction tool for each type.</p>
+    </details>
+
+    <details>
+      <summary>Why is <code>"category": "other"</code> alone not enough?</summary>
+      <p>You lose what it was. Add a detail field.</p>
+    </details>
+
+    <h2 id="sources">Sources</h2>
+
+    <ul>
+      <li>Bruniaux: <a href="https://cc.bruniaux.com/guide/glossary/#structured-outputs">structured outputs</a>, <a href="https://cc.bruniaux.com/guide/glossary/#strict-tool-use">strict tool use</a>, <a href="https://cc.bruniaux.com/glossary/nullable-fields/">nullable fields</a>, <a href="https://cc.bruniaux.com/glossary/validation-retry-loop/">validation retry loop</a></li>
+      <li>Anthropic, for code and limits: <a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs">structured outputs</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules">schema rules</a></li>
+      <li>To read more: <a href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/10-structured-output-and-the-validation-loop.md">chapter 10 of the vkorost book</a></li>
+    </ul>
+
+    <nav class="pn" aria-label="Previous and next page">
+      <a href="prompt-criteria.html" rel="prev">← Clear criteria and examples</a>
+      <a href="batch-api.html" rel="next">Batches →</a>
+    </nav>
+  </main>
+  <script src="guide.js"></script>
+</body>
+
+</html>

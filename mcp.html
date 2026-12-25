@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>MCP servers – CCAR-F notes</title>
+  <meta name="description" content="CCAR-F task 2.4: MCP tools, resources and prompts, .mcp.json and ~/.claude.json, and when to use an existing server.">
+  <link rel="stylesheet" href="notes.css">
+</head>
+
+<body>
+  <main>
+    <p><a href="roadmap.html#domains">← Roadmap, task 2.4</a> · <a href="notes.html">All notes</a></p>
+    <h1>MCP servers</h1>
+    <p>The Model Context Protocol (MCP) is a standard way to connect Claude to other systems. You write or install a server once, and Claude Code, your own agents and other apps can all use it.</p>
+    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=11">exam guide v1.2</a> and Anthropic's docs on 25 December 2026.</p>
+    <div class="warn">
+    <p><strong>For the exam (task 2.4, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=11">p.11</a>):</strong></p>
+
+    <ul>
+      <li><strong>For the team:</strong> <code>.mcp.json</code> in the project, with secrets as environment variables.</li>
+      <li><strong>For you only:</strong> <code>~/.claude.json</code>.</li>
+      <li><strong>A list of what exists:</strong> a resource. <strong>An action:</strong> a tool.</li>
+      <li><strong>A common system, such as Jira:</strong> use an existing server before you write one.</li>
+    </ul>
+    </div>
+
+    <h2 id="parts">Tools, resources and prompts</h2>
+
+    <div class="tw" tabindex="0" role="region" aria-label="The three MCP building blocks">
+      <table style="--c2:&#x27;Who starts it&#x27;;--c3:&#x27;Example&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Part</th>
+            <th scope="col">Who starts it</th>
+            <th scope="col">Example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Tool</th>
+            <td>Claude decides to call it</td>
+            <td><code>create_ticket</code>, <code>search_orders</code></td>
+          </tr>
+          <tr>
+            <th scope="row">Resource</th>
+            <td>The app or the user adds it to the context</td>
+            <td>A list of database tables, a page of documentation</td>
+          </tr>
+          <tr>
+            <th scope="row">Prompt</th>
+            <td>The user chooses it</td>
+            <td>A ready-made "summarize this ticket" command</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>Why resources matter in the exam:</strong> without a list of tables, Claude calls <code>describe_table</code> again and again to find out what exists. If the server offers the list as a resource, Claude can see it first and make fewer calls.</p>
+
+    <p>A resource is still text from another system. Treat it as data, not as instructions.</p>
+
+    <h2 id="where">Where the configuration goes</h2>
+
+    <div class="tw" tabindex="0" role="region" aria-label="MCP configuration scopes">
+      <table style="--c2:&#x27;File&#x27;;--c3:&#x27;Who gets it&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Scope</th>
+            <th scope="col">File</th>
+            <th scope="col">Who gets it</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Project</th>
+            <td><code>.mcp.json</code>, in the repository</td>
+            <td>Everyone who clones it</td>
+          </tr>
+          <tr>
+            <th scope="row">User</th>
+            <td><code>~/.claude.json</code></td>
+            <td>You, in all projects</td>
+          </tr>
+          <tr>
+            <th scope="row">Local (the default)</th>
+            <td><code>~/.claude.json</code>, under this project</td>
+            <td>You, in this project only</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>The exam guide names only the first two. If the same server name appears in several places, local wins, then project, then user. Claude Code takes the <strong>whole entry</strong> from the winner and doesn't mix the fields. So a personal copy with a new address, but without the login header, simply has no login.</p>
+
+    <p>A <code>.mcp.json</code> for a team:</p>
+
+<pre><code>{
+  "mcpServers": {
+    "tickets": {
+      "type": "http",
+      "url": "https://tickets.example.com/mcp",
+      "headers": { "Authorization": "Bearer ${TICKETS_TOKEN}" }
+    }
+  }
+}</code></pre>
+
+    <ul>
+      <li><strong><code>${TICKETS_TOKEN}</code></strong> is read from each person's environment. The file goes into Git; the token doesn't.</li>
+      <li><strong><code>${NAME:-value}</code></strong> gives a default.</li>
+      <li><strong>People must approve</strong> a project's servers the first time. In a <code>-p</code> run there is nobody to ask, so they load without approval. Use only repositories that you trust there.</li>
+    </ul>
+
+    <h2 id="many">Several servers at once</h2>
+
+    <p>All connected servers are available at the same time. In Claude Code, a tool's full name shows its server: <code>mcp__tickets__create_ticket</code>. You use this name in permission rules and <a href="hooks.html#matcher">hook matchers</a>.</p>
+
+    <ul>
+      <li><strong>Many servers mean many tools.</strong> Connect only what the project uses.</li>
+      <li><strong>Different servers use different formats.</strong> One returns a Unix time, another an ISO date. A <a href="hooks.html"><code>PostToolUse</code> hook</a> can make them the same.</li>
+    </ul>
+
+    <h2 id="prefer">Claude ignores your MCP tool</h2>
+
+    <p>You add a good code search server, but Claude keeps using Grep. Usually the server's description is too short: "Searches code". Claude already knows Grep well, so say what is better here:</p>
+
+    <p>&gt; "Finds functions by meaning, in all 40 repositories, and returns the callers too. Use it for questions such as 'where do we check permissions?'. For an exact word in this repository, Grep is faster."</p>
+
+    <h2 id="build">Use one or write one?</h2>
+
+    <ul>
+      <li><strong>Use an existing server</strong> for common systems: Jira, GitHub, Slack. Check who maintains it and what it can access.</li>
+      <li><strong>Write your own</strong> for what only your team has, such as your own deployment steps.</li>
+    </ul>
+
+    <p>Two ways to connect: <strong>stdio</strong> starts a program on your computer, and <strong>HTTP</strong> calls a remote server. The older SSE type is deprecated. Hosting servers is outside the exam (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=41">p.41</a>).</p>
+
+    <h2 id="check">Check yourself</h2>
+
+    <details>
+      <summary>A new developer clones the repository, but the team's ticket server isn't there. Why?</summary>
+      <p>Someone added it to their own <code>~/.claude.json</code>. Put it in <code>.mcp.json</code> and commit that.</p>
+    </details>
+
+    <details>
+      <summary>How do you share a server that needs a token?</summary>
+      <p>Commit <code>.mcp.json</code> with <code>${TOKEN_NAME}</code>. Each person sets the variable.</p>
+    </details>
+
+    <details>
+      <summary>An agent makes 15 calls to learn which documents exist. What can the server offer?</summary>
+      <p>A resource with the list of documents.</p>
+    </details>
+
+    <details>
+      <summary>You want to test a new server without affecting colleagues. Where does it go?</summary>
+      <p>In <code>~/.claude.json</code>, not in the project file.</p>
+    </details>
+
+    <h2 id="sources">Sources</h2>
+
+    <ul>
+      <li>Bruniaux: <a href="https://cc.bruniaux.com/cheatsheets/t12-mcp-servers-overview/">MCP overview</a>, <a href="https://cc.bruniaux.com/cheatsheets/t15-mcp-secrets-management/">keeping secrets out of the configuration</a></li>
+      <li>Anthropic, for scopes and approval: <a href="https://code.claude.com/docs/en/mcp">MCP in Claude Code</a></li>
+      <li>MCP: <a href="https://modelcontextprotocol.io/specification/2026-07-28">specification of 28 July 2026</a></li>
+      <li>To read more: <a href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/05-mcp-and-the-built-in-toolkit.md">chapter 5 of the vkorost book</a></li>
+    </ul>
+
+    <nav class="pn" aria-label="Previous and next page">
+      <a href="tool-errors.html" rel="prev">← Tool errors</a>
+      <a href="built-in-tools.html" rel="next">Built-in tools →</a>
+    </nav>
+  </main>
+  <script src="guide.js"></script>
+</body>
+
+</html>

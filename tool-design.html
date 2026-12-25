@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Tool design – CCAR-F notes</title>
+  <meta name="description" content="CCAR-F tasks 2.1 and 2.3: tool descriptions, splitting and merging tools, tool sets for each agent, and tool_choice.">
+  <link rel="stylesheet" href="notes.css">
+</head>
+
+<body>
+  <main>
+    <p><a href="roadmap.html#domains">← Roadmap, tasks 2.1 and 2.3</a> · <a href="notes.html">All notes</a></p>
+    <h1>Tool design</h1>
+    <p>Claude can't see your code. It chooses a tool from its name, its description and its input fields. If two tools look alike there, Claude will mix them up, however good the code is.</p>
+    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=9">exam guide v1.2</a> and Anthropic's docs on 25 December 2026.</p>
+    <div class="warn">
+    <p><strong>For the exam:</strong></p>
+
+    <ul>
+      <li><strong>Wrong tool chosen (task 2.1, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=9">p.9</a>):</strong> improve the descriptions first.</li>
+      <li><strong>Too many tools (task 2.3, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=10">p.10</a>):</strong> give each agent only what its role needs.</li>
+      <li><strong>A tool must be called:</strong> <code>tool_choice</code> can force it; a prompt can only ask.</li>
+    </ul>
+    </div>
+
+    <h2 id="description">What a good description says</h2>
+
+    <p>Answer five questions, in at least three or four sentences:</p>
+
+    <ol>
+      <li>What does it do?</li>
+      <li>When should Claude use it?</li>
+      <li>When should it <em>not</em>, and which tool is right then?</li>
+      <li>What does it need, in which format?</li>
+      <li>What does it return, and what does it leave out?</li>
+    </ol>
+
+    <p><strong>Weak:</strong> "Gets order details."</p>
+
+    <p><strong>Good:</strong></p>
+
+<pre><code>{
+  "name": "lookup_order",
+  "description": "Gets the status, items and delivery date of one order. Use it when the customer gives an order number, for example 'where is #48213?'. Don't use it to find a customer: use get_customer for names and email addresses. Returns the last 12 months only; older orders give an empty result.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "order_id": {
+        "type": "string",
+        "description": "5 digits, without the #. Example: 48213"
+      }
+    },
+    "required": ["order_id"]
+  }
+}</code></pre>
+
+    <p>The last sentence matters. Without it, Claude could tell a customer that an old order never existed.</p>
+
+    <h2 id="confusion">When two tools get mixed up</h2>
+
+    <p>Try the fixes in this order. Each step costs more than the one before.</p>
+
+    <ol>
+      <li><strong>Write clearer descriptions</strong> that name each other: "for X, use the other tool".</li>
+      <li><strong>Rename a tool</strong> if the name misleads. The guide's example: <code>analyze_content</code> becomes <code>extract_web_results</code>.</li>
+      <li><strong>Read the system prompt.</strong> A line such as "always check the customer first" can pull Claude to <code>get_customer</code> for every question about orders. The word "customer" is enough.</li>
+      <li><strong>Remove tools</strong> that this agent doesn't need.</li>
+      <li><strong>Add examples</strong> for the cases that are still unclear.</li>
+    </ol>
+
+    <h2 id="split">Split or merge?</h2>
+
+    <div class="tw" tabindex="0" role="region" aria-label="When to split or merge tools">
+      <table style="--c2:&#x27;Do this&#x27;;--c3:&#x27;Example&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Problem</th>
+            <th scope="col">Do this</th>
+            <th scope="col">Example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">One tool does several different jobs</th>
+            <td>Split it</td>
+            <td><code>analyze_document</code> becomes <code>extract_data_points</code>, <code>summarize_content</code> and <code>verify_claim_against_source</code></td>
+          </tr>
+          <tr>
+            <th scope="row">A tool can do far too much</th>
+            <td>Replace it with a narrow one</td>
+            <td><code>fetch_url</code> becomes <code>load_document</code>, which accepts only your document addresses</td>
+          </tr>
+          <tr>
+            <th scope="row">Several tiny tools are always called together</th>
+            <td>Merge them</td>
+            <td><code>get_day</code>, <code>get_room</code> and <code>get_people</code> become <code>get_meeting</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>A test: can you describe the tool in one sentence without "or"? If not, it may be two tools.</p>
+
+    <p><strong>Exam and today:</strong> the guide prefers to split a general tool into clear ones. For newer models, the <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools">docs</a> also suggest the opposite for close operations: one <code>pull_request</code> tool with an <code>action</code> field instead of three tools. If your tools belong to several services, start each name with the service, such as <code>github_list_prs</code>.</p>
+
+    <h2 id="inputs">Make wrong input difficult</h2>
+
+    <ul>
+      <li><strong>Use <code>enum</code> for fixed choices:</strong> <code>"reason": ["damaged", "late", "other"]</code>.</li>
+      <li><strong>Mark what is required.</strong> Claude should ask for a missing order number, not guess it.</li>
+      <li><strong>Give the format and an example</strong> in the field's description.</li>
+      <li><strong>Use <a href="https://cc.bruniaux.com/guide/glossary/#strict-tool-use"><code>strict: true</code></a></strong> when the input must match the schema exactly.</li>
+      <li><strong>For complicated input,</strong> add complete examples in the <code>input_examples</code> field.</li>
+    </ul>
+
+    <p>A schema can't tell you that the order belongs to this customer. Check that in the tool.</p>
+
+    <h2 id="outputs">Return less</h2>
+
+    <p>A lookup that returns 40 fields fills the context when Claude needs 5. Return what the next decision needs, with readable values: <code>"status": "delivered"</code>, not <code>"st": 4</code>. This also helps with <a href="context-budget.html#choose">task 5.1</a>.</p>
+
+    <h2 id="sets">Which tools for which agent?</h2>
+
+    <p>The guide compares 4–5 tools with 18. It's an illustration, not a limit. The <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool">docs</a> see choices get worse beyond about 30–50 tools. The point is that every extra tool makes the choice harder, and an agent with tools outside its job tends to use them.</p>
+
+    <ul>
+      <li><strong>Researcher:</strong> search and read.</li>
+      <li><strong>Writer:</strong> no search, but perhaps one small <code>verify_fact</code> tool (<a href="multi-agent.html#extra">why</a>).</li>
+      <li><strong>Support agent:</strong> look up, refund, escalate. No tools for the database.</li>
+    </ul>
+
+    <p>If one agent really needs many tools, tool search loads only the definitions that fit the request.</p>
+
+    <p><strong>Fewer tools or better descriptions?</strong> Look at which mistakes happen. If Claude mixes up two similar tools, it's a description problem. If it makes strange choices from a long list, it's a problem with the set.</p>
+
+    <h2 id="choice">tool_choice</h2>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Values of tool_choice">
+      <table style="--c2:&#x27;Claude&#x27;;--c3:&#x27;Use it for&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Value</th>
+            <th scope="col">Claude</th>
+            <th scope="col">Use it for</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><code>auto</code> (the default)</th>
+            <td>May call a tool or answer in text</td>
+            <td>Normal conversation</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>any</code></th>
+            <td>Must call a tool, and chooses which</td>
+            <td>The document type is unknown, and each type has its own extraction tool</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>{"type": "tool", "name": "..."}</code></th>
+            <td>Must call this tool</td>
+            <td><code>extract_metadata</code> must run first</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>none</code></th>
+            <td>Can't call a tool</td>
+            <td>A final summary</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>After a forced call, go back to <code>auto</code>.</strong> If you force the same tool on every request, the loop can never finish with an answer.</p>
+
+    <p><strong>Forcing a call doesn't make it correct.</strong> Claude must call the tool, but it can still choose bad values.</p>
+
+    <p><strong>Exam and today:</strong> the newest models, such as Claude Opus 5.6 and Sonnet 5.6, reject <code>any</code> and a named tool with an error (<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use">docs</a>). There, use <code>auto</code> with clear instructions, or <a href="structured-output.html#today">structured output</a>. In the exam, forced selection is still the answer.</p>
+
+    <h2 id="check">Check yourself</h2>
+
+    <details>
+      <summary><code>get_customer</code> and <code>lookup_order</code> have one-line descriptions, and Claude confuses them. What is the first step?</summary>
+      <p>Write better descriptions: inputs, examples and when to use the other one (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=29">sample question 2</a>).</p>
+    </details>
+
+    <details>
+      <summary>The descriptions are excellent, but Claude still calls <code>get_customer</code> for every order question. Where do you look?</summary>
+      <p>In the system prompt. A sentence there may connect "order" with "customer".</p>
+    </details>
+
+    <details>
+      <summary>An agent must always return structured data, but sometimes it writes a friendly text. What do you change in the exam?</summary>
+      <p>Set <code>tool_choice</code> to <code>any</code>, or force the one tool. A firmer prompt is only a request.</p>
+    </details>
+
+    <details>
+      <summary>A document agent has <code>fetch_url</code> and sometimes opens random websites. What is the best fix?</summary>
+      <p>Replace it with <code>load_document</code>, which checks the address. Limit the tool, don't ask Claude to be careful.</p>
+    </details>
+
+    <h2 id="sources">Sources</h2>
+
+    <ul>
+      <li>Bruniaux: <a href="https://cc.bruniaux.com/guide/glossary/#tool">tool</a>, <a href="https://cc.bruniaux.com/glossary/toolchoice/"><code>tool_choice</code></a>, <a href="https://cc.bruniaux.com/guide/glossary/#mcp-tool-search">MCP tool search</a></li>
+      <li>Anthropic: <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools">define tools</a>, <a href="https://www.anthropic.com/engineering/writing-tools-for-agents">writing tools for agents</a></li>
+      <li>To read more: <a href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/04-designing-tools-that-get-selected.md">chapter 4 of the vkorost book</a></li>
+    </ul>
+
+    <nav class="pn" aria-label="Previous and next page">
+      <a href="sessions.html" rel="prev">← Sessions</a>
+      <a href="tool-errors.html" rel="next">Tool errors →</a>
+    </nav>
+  </main>
+  <script src="guide.js"></script>
+</body>
+
+</html>

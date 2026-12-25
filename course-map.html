@@ -6,207 +6,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Packt course map – CCAR-F notes</title>
-  <style>
-    :root {
-      color-scheme: light dark;
-      --bg: light-dark(#fbfaf7, #191817);
-      --card: light-dark(#fff, #232220);
-      --ink: light-dark(#22201d, #ece9e2);
-      --dim: light-dark(#625d55, #aba599);
-      --line: light-dark(#dedad1, #3b3935);
-      --acc: light-dark(#a8472a, #ef9a7c);
-      --warn: light-dark(#fff3dc, #3a2f18);
-      --code: light-dark(#f0ede5, #302e2b);
-    }
-
-    * {
-      box-sizing: border-box
-    }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font: 16px/1.55 system-ui, sans-serif
-    }
-
-    main {
-      max-width: 60rem;
-      margin-inline: auto;
-      padding: 1.5rem 1.25rem 5rem
-    }
-
-    h1 {
-      font-size: 1.8rem;
-      line-height: 1.2;
-      margin: .5rem 0
-    }
-
-    h2 {
-      font-size: 1.35rem;
-      margin: 2.5rem 0 .5rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--line)
-    }
-
-    h3 {
-      font-size: 1.05rem;
-      margin: 1.6rem 0 .4rem
-    }
-
-    p,
-    li {
-      max-width: 74ch
-    }
-
-    a {
-      color: var(--acc);
-      text-underline-offset: .15em
-    }
-
-    code {
-      background: var(--code);
-      padding: .08em .3em;
-      border-radius: 4px;
-      font-size: .88em;
-      overflow-wrap: anywhere
-    }
-
-    pre {
-      background: var(--code);
-      padding: .8rem 1rem;
-      border-radius: 8px;
-      overflow-x: auto;
-      font-size: .88rem;
-      line-height: 1.5
-    }
-
-    pre code {
-      background: none;
-      padding: 0;
-      overflow-wrap: normal;
-      font-size: 1em
-    }
-
-    .dim {
-      color: var(--dim)
-    }
-
-    .warn {
-      background: var(--warn);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: .5rem 1rem;
-      margin: 1rem 0
-    }
-
-    .tw {
-      overflow-x: auto;
-      container-type: inline-size;
-      margin: .6rem 0
-    }
-
-    table {
-      border-collapse: collapse;
-      width: 100%;
-      font-size: .93rem
-    }
-
-    th,
-    td {
-      text-align: start;
-      vertical-align: top;
-      padding: .5rem .6rem;
-      border-bottom: 1px solid var(--line)
-    }
-
-    thead th {
-      color: var(--dim);
-      font-weight: 600
-    }
-
-    @container (width < 620px) {
-
-      table,
-      tbody,
-      tr,
-      th,
-      td {
-        display: block
-      }
-
-      thead {
-        display: none
-      }
-
-      tr {
-        border-bottom: 2px solid var(--line);
-        padding-block: .4rem
-      }
-
-      th,
-      td {
-        border: 0;
-        padding: .2rem 0
-      }
-
-      td:nth-child(2)::before {
-        content: var(--c2) ": ";
-        color: var(--dim)
-      }
-
-      td:nth-child(3)::before {
-        content: var(--c3) ": ";
-        color: var(--dim)
-      }
-
-      td:nth-child(4)::before {
-        content: var(--c4) ": ";
-        color: var(--dim)
-      }
-    }
-
-    details {
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: var(--card);
-      padding: 0 1rem;
-      margin: .7rem 0
-    }
-
-    summary {
-      cursor: pointer;
-      padding: .8rem 0;
-      font-weight: 600
-    }
-
-    :focus-visible {
-      outline: 3px solid var(--acc);
-      outline-offset: 2px
-    }
-  </style>
+  <link rel="stylesheet" href="notes.css">
 </head>
 
 <body>
   <main>
-    <p><a href="roadmap.html#lib">← Roadmap, library</a></p>
+    <p><a href="roadmap.html#lib">← Roadmap, library</a> · <a href="notes.html">All notes</a></p>
     <h1>Packt course map</h1>
+    <p>To study by exam domain instead, start with <a href="notes.html">all notes</a>.</p>
     <p>The 46 lessons of the <a
         href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt video
         course</a> by <a href="https://www.linkedin.com/in/reachguptakaran/">Karan Gupta</a> (5 h 20 min, October 2026),
       with the exam task that each one helps with and my notes.</p>
-    <p class="dim">The lesson list is from the course page, saved on 24 December 2026. I matched lessons without notes by
-      title only, so check the match when you watch them. Task numbers open <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=5">exam guide v1.2</a>.</p>
+    <p class="dim">The lesson list is from the course page, saved on 24 December 2026. I matched the lessons after Escalation Triggers by title only. Their notes follow the exam guide and the docs, not the lesson. Task numbers open <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=5">exam guide v1.2</a>.</p>
 
     <div class="warn">
-      <p><strong>Not in any lesson title:</strong> four of the 30 exam tasks. A lesson may still mention them, but plan to
-        study them elsewhere:</p>
+      <p><strong>Not in any lesson title:</strong> four of the 30 exam tasks. A lesson may still mention them. Study them in the notes:</p>
       <ul>
         <li><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=8">1.6</a> Task decomposition: a fixed chain or a plan that adapts. Multi-Pass Review probably
-          covers a part. <a href="agentic-loop.html#when">Workflow or agent</a> is a start.</li>
-        <li><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=13">3.2</a> Custom commands and skills.</li>
-        <li><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=13">3.3</a> Path-specific rules.</li>
-        <li><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=15">3.5</a> Iterative refinement: examples, or tests first.</li>
+          covers a part. Notes: <a href="decomposition.html">Splitting a task</a>.</li>
+        <li><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=13">3.2</a> Custom commands and skills. Notes: <a href="skills.html">Skills and commands</a>.</li>
+        <li><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=13">3.3</a> Path-specific rules. Notes: <a href="claude-md.html#paths">Rules for certain files</a>.</li>
+        <li><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=15">3.5</a> Iterative refinement: examples, or tests first. Notes: <a href="plan-mode.html#rounds">How to say what you want</a>.</li>
       </ul>
       <p>Three of the four are in domain 3, which is 20% of the exam. The <a href="roadmap.html#domains">roadmap</a> links
         study material for each task.</p>
@@ -345,37 +166,37 @@
           <tr>
             <th>Understanding Tools</th>
             <td><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=9">2.1</a></td>
-            <td>–</td>
+            <td><a href="tool-design.html">Tool design</a></td>
           </tr>
           <tr>
             <th>Input Schema</th>
             <td><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=9">2.1</a>, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=17">4.3</a></td>
-            <td>–</td>
+            <td><a href="tool-design.html#inputs">Tool inputs</a></td>
           </tr>
           <tr>
             <th>Structured Error Responses</th>
             <td><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=9">2.2</a></td>
-            <td>–</td>
+            <td><a href="tool-errors.html">Tool errors</a></td>
           </tr>
           <tr>
             <th>Failures Versus Empty Results</th>
             <td><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=9">2.2</a>, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=22">5.3</a></td>
-            <td>–</td>
+            <td><a href="tool-errors.html#empty">Failed, or nothing found?</a></td>
           </tr>
           <tr>
             <th>MCP</th>
             <td><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=11">2.4</a></td>
-            <td>–</td>
+            <td><a href="mcp.html">MCP servers</a></td>
           </tr>
           <tr>
             <th>Tool Usage by Agents</th>
             <td><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=10">2.3</a></td>
-            <td>–</td>
+            <td><a href="tool-design.html#sets">Tools for each agent</a></td>
           </tr>
           <tr>
             <th>Built-In Tools</th>
             <td><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=11">2.5</a></td>
-            <td>–</td>
+            <td><a href="built-in-tools.html">Built-in tools</a></td>
           </tr>
         </tbody>
       </table>
@@ -410,27 +231,27 @@
           <tr>
             <th>The CLAUDE.md File</th>
             <td><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=12">3.1</a></td>
-            <td>–</td>
+            <td><a href="claude-md.html">CLAUDE.md</a></td>
           </tr>
           <tr>
             <th>CLAUDE.md Hierarchy</th>
             <td><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=12">3.1</a></td>
-            <td>–</td>
+            <td><a href="claude-md.html#levels">CLAUDE.md levels</a></td>
           </tr>
           <tr>
             <th>Sessions in Claude Code Chat</th>
             <td><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=8">1.7</a></td>
-            <td>–</td>
+            <td><a href="sessions.html">Sessions</a></td>
           </tr>
           <tr>
             <th>Plan Mode</th>
             <td><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=14">3.4</a></td>
-            <td>–</td>
+            <td><a href="plan-mode.html">Plan mode</a></td>
           </tr>
           <tr>
             <th>Non-Interactive Mode</th>
             <td><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=15">3.6</a></td>
-            <td>–</td>
+            <td><a href="ci.html">Claude Code in CI</a></td>
           </tr>
         </tbody>
       </table>
@@ -450,42 +271,42 @@
           <tr>
             <th>Understanding Prompting</th>
             <td><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=16">4.1</a></td>
-            <td>–</td>
+            <td><a href="prompt-criteria.html">Clear criteria</a></td>
           </tr>
           <tr>
             <th>Understanding Prompting Techniques</th>
             <td><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=16">4.1</a>, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=17">4.2</a></td>
-            <td>–</td>
+            <td><a href="prompt-criteria.html#examples">Good examples</a></td>
           </tr>
           <tr>
             <th>Prompting Techniques Hands-On 1</th>
             <td><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=16">4.1</a>, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=17">4.2</a></td>
-            <td>–</td>
+            <td><a href="prompt-criteria.html">Criteria and examples</a></td>
           </tr>
           <tr>
             <th>Prompting Techniques Hands-On 2</th>
             <td><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=16">4.1</a>, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=17">4.2</a></td>
-            <td>–</td>
+            <td><a href="prompt-criteria.html">Criteria and examples</a></td>
           </tr>
           <tr>
             <th>Guaranteeing Structured Output</th>
             <td><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=17">4.3</a></td>
-            <td>–</td>
+            <td><a href="structured-output.html">Structured output</a></td>
           </tr>
           <tr>
             <th>Preventing Failures with JSON Schema</th>
             <td><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=17">4.3</a></td>
-            <td>–</td>
+            <td><a href="structured-output.html#schema">Schema design</a></td>
           </tr>
           <tr>
             <th>Retry Loops</th>
             <td><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=18">4.4</a></td>
-            <td>–</td>
+            <td><a href="structured-output.html#retry">Trying again</a></td>
           </tr>
           <tr>
             <th>Multi-Pass Review</th>
             <td><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=20">4.6</a></td>
-            <td>–</td>
+            <td><a href="ci.html#passes">Reviewing many files</a></td>
           </tr>
         </tbody>
       </table>
@@ -505,36 +326,40 @@
           <tr>
             <th>Context Positioning</th>
             <td><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=20">5.1</a></td>
-            <td>–</td>
+            <td><a href="context-budget.html#window">The context window</a></td>
           </tr>
           <tr>
             <th>Context Degradation</th>
             <td><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=22">5.4</a></td>
-            <td>–</td>
+            <td><a href="built-in-tools.html#long">When the context is too full</a></td>
           </tr>
           <tr>
             <th>Provenance</th>
             <td><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=24">5.6</a></td>
-            <td>–</td>
+            <td><a href="provenance.html">Sources and conflicts</a></td>
           </tr>
           <tr>
             <th>Silent Errors</th>
             <td><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=22">5.3</a></td>
-            <td>–</td>
+            <td><a href="tool-errors.html#wrong">Hidden errors</a></td>
           </tr>
           <tr>
             <th>Accuracy Metrics</th>
             <td><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=23">5.5</a></td>
-            <td>–</td>
+            <td><a href="human-review.html">Human review</a></td>
           </tr>
           <tr>
             <th>Escalation Patterns</th>
             <td><a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=21">5.2</a></td>
-            <td>–</td>
+            <td><a href="escalation.html">Escalation</a></td>
           </tr>
         </tbody>
       </table>
     </div>
+
+    <h2 id="more">More to learn from</h2>
+
+    <p><a href="https://www.packtpub.com/en-us/product/the-claude-certified-architect-study-guide-9781808828126">The Claude Certified Architect Study Guide</a> by Daniel Vaughan (Packt, November 2026) covers two exams. Part 1 is about this one, CCAR-F.</p>
   </main>
   <script src="guide.js"></script>
 </body>

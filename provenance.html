@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Sources, dates and conflicts – CCAR-F notes</title>
+  <meta name="description" content="CCAR-F task 5.6: keeping claims with their sources, handling conflicting figures and dates, and reporting gaps.">
+  <link rel="stylesheet" href="notes.css">
+</head>
+
+<body>
+  <main>
+    <p><a href="roadmap.html#domains">← Roadmap, task 5.6</a> · <a href="notes.html">All notes</a></p>
+    <h1>Sources, dates and conflicts</h1>
+    <p>When several agents build a report, facts pass through many summaries. If a fact loses its source on the way, nobody can check it, and two numbers that only have different dates look like a contradiction.</p>
+    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=24">exam guide v1.2</a> and Anthropic's docs on 25 December 2026.</p>
+    <div class="warn">
+    <p><strong>For the exam (task 5.6, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=24">p.24</a>):</strong></p>
+
+    <ul>
+      <li><strong>Keep each claim together with its source and date,</strong> in a fixed structure.</li>
+      <li><strong>Two good sources disagree:</strong> show both, with their sources. Don't choose one, and don't calculate an average.</li>
+      <li><strong>Say what is certain, what is disputed and what is missing.</strong></li>
+    </ul>
+    </div>
+
+    <h2 id="lost">How a source gets lost</h2>
+
+    <ol>
+      <li>The search agent finds: "Sales grew by 12% (Ministry report, March 2026, p.8)."</li>
+      <li>A summary says: "Sales grew by 12%."</li>
+      <li>The report says: "Sales are growing strongly."</li>
+    </ol>
+
+    <p>Every step looks reasonable, and at the end nobody can check anything. You can't add the source again at the end: the writer never had it.</p>
+
+    <p><strong>The fix is at the first step.</strong> Ask each agent for structured findings, and tell every later agent to keep the fields:</p>
+
+<pre><code>{
+  "claim": "Sales grew by 12% in 2025",
+  "quote": "an increase of 12% over 2024",
+  "source": "Ministry of Transport, annual report, p.8",
+  "url": "https://example.org/report.pdf",
+  "published": "2026-03-10",
+  "data_from": "2025",
+  "method": "all new registrations"
+}</code></pre>
+
+    <h2 id="conflict">When two numbers disagree</h2>
+
+    <p>One source says 12%, another says 7%. First ask <em>why</em>:</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Why sources disagree and what to do">
+      <table style="--c2:&#x27;Example&#x27;;--c3:&#x27;What to do&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Cause</th>
+            <th scope="col">Example</th>
+            <th scope="col">What to do</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Different time</th>
+            <td>2024 and 2025</td>
+            <td>Not a conflict. Show the change over time.</td>
+          </tr>
+          <tr>
+            <th scope="row">Different definition</th>
+            <td>All vehicles, or cars only</td>
+            <td>Explain the difference</td>
+          </tr>
+          <tr>
+            <th scope="row">Different method</th>
+            <td>All registrations, or a survey of 500 people</td>
+            <td>Say how each was measured</td>
+          </tr>
+          <tr>
+            <th scope="row">No clear reason</th>
+            <td>Both say the same thing about the same year</td>
+            <td>Show both and mark it as disputed</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>Three wrong answers:</strong></p>
+
+    <ul>
+      <li>Take the newest or the more famous source, and say nothing.</li>
+      <li>Take the average. 9.5% is a number that <em>no</em> source reports.</li>
+      <li>Leave the topic out, because it's unclear.</li>
+    </ul>
+
+    <p><strong>Who decides?</strong> The agent that reads the documents reports both values and marks the conflict. The coordinator decides what to do before the text is written. The guide wants it in this order.</p>
+
+    <h2 id="dates">Two dates</h2>
+
+    <ul>
+      <li><strong>When it was published:</strong> March 2026.</li>
+      <li><strong>When the data is from:</strong> 2025.</li>
+    </ul>
+
+    <p>Always ask for both. An article from this week can use numbers from 2019.</p>
+
+    <h2 id="report">A report that says how sure it is</h2>
+
+<pre><code>Well supported
+- Sales grew in 2025. Three sources agree.
+
+Disputed
+- By how much: 12% (Ministry, all registrations) or 7% (Auto Club, survey of 500).
+
+Missing
+- Sales outside the cities. The regional database was offline.</code></pre>
+
+    <p>Without the last part, the reader thinks that you looked and found nothing. See also <a href="tool-errors.html#wrong">failures between agents</a>.</p>
+
+    <p><strong>Use a form that fits the content:</strong> numbers in a table, news as text, technical points as a list. The guide mentions this as a skill.</p>
+
+    <h2 id="citations">Two steps for data with quotes</h2>
+
+    <p>The Claude API has <a href="https://platform.claude.com/docs/en/build-with-claude/citations">citations</a>, which connect each statement to a place in the document. They don't work in the same request as a JSON schema: the API returns an error. So use two steps:</p>
+
+    <ol>
+      <li>Ask for the answer with citations.</li>
+      <li>In a second step, turn it into your structure and keep the citations.</li>
+    </ol>
+
+    <p>The docs suggest a simpler way for small cases: ask for one line per field, and split the lines in your code. This is not in the exam guide.</p>
+
+    <h2 id="check">Check yourself</h2>
+
+    <details>
+      <summary>The final report has no sources, but the search agent had them all. Where do you fix it?</summary>
+      <p>In the format that agents use to pass findings on. Each claim keeps its source and date through every step.</p>
+    </details>
+
+    <details>
+      <summary>Two reports give 40% and 55% for the same thing. What does the writer do?</summary>
+      <p>Shows both with their sources, and explains the difference if it's known.</p>
+    </details>
+
+    <details>
+      <summary>One study says 20% and another 35%. One has data from 2019, the other from 2025. Is that a conflict?</summary>
+      <p>Probably not. It may be a change over time. This is why you need the date of the data.</p>
+    </details>
+
+    <details>
+      <summary>One of the databases was offline, and the report doesn't mention it. What is wrong?</summary>
+      <p>The reader can't see the gap. Add a "missing" part.</p>
+    </details>
+
+    <h2 id="sources">Sources</h2>
+
+    <ul>
+      <li>Bruniaux: <a href="https://cc.bruniaux.com/glossary/coverage-annotations/">coverage annotations</a></li>
+      <li>Anthropic: <a href="https://platform.claude.com/docs/en/build-with-claude/citations">citations</a>, <a href="https://www.anthropic.com/engineering/multi-agent-research-system">how its research system works</a></li>
+      <li>Next to this page: <a href="context-isolation.html">a brief that keeps sources</a></li>
+      <li>To read more: <a href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/12-escalation-provenance-and-error-propagation.md">chapter 12 of the vkorost book</a></li>
+    </ul>
+
+    <nav class="pn" aria-label="Previous and next page">
+      <a href="human-review.html" rel="prev">← Human review</a>
+      <a href="practice.html">Practice questions →</a>
+    </nav>
+  </main>
+  <script src="guide.js"></script>
+</body>
+
+</html>

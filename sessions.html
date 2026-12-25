@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Sessions: continue, fork or start again – CCAR-F notes</title>
+  <meta name="description" content="CCAR-F task 1.7: when to resume a session, fork it, or start fresh with a summary.">
+  <link rel="stylesheet" href="notes.css">
+</head>
+
+<body>
+  <main>
+    <p><a href="roadmap.html#domains">← Roadmap, task 1.7</a> · <a href="notes.html">All notes</a></p>
+    <h1>Sessions: continue, fork or start again</h1>
+    <p>A session is a saved conversation. When you come back to a task, you can continue it, copy it, or start a new one with a summary. The right choice depends on one thing: is what Claude remembers still true?</p>
+    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=8">exam guide v1.2</a> and Anthropic's docs on 25 December 2026.</p>
+    <div class="warn">
+    <p><strong>For the exam (task 1.7, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=8">p.8–9</a>):</strong></p>
+
+    <ul>
+      <li><strong>Mostly still true:</strong> resume, and say what changed.</li>
+      <li><strong>Two ideas from the same starting point:</strong> fork.</li>
+      <li><strong>Old results are wrong now:</strong> start fresh with a structured summary.</li>
+    </ul>
+    </div>
+
+    <h2 id="choose">Which one?</h2>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Resume, fork or start fresh">
+      <table style="--c2:&#x27;Choose&#x27;;--c3:&#x27;Why&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Situation</th>
+            <th scope="col">Choose</th>
+            <th scope="col">Why</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">You stopped for lunch. Nothing changed.</th>
+            <td>Resume</td>
+            <td>The whole conversation is still useful.</td>
+          </tr>
+          <tr>
+            <th scope="row">A colleague changed 2 of the 30 files that Claude read.</th>
+            <td>Resume, and name the 2 files</td>
+            <td>Claude reads only those again.</td>
+          </tr>
+          <tr>
+            <th scope="row">You want to compare two test strategies.</th>
+            <td>Fork</td>
+            <td>Both start with the same analysis, and neither sees the other.</td>
+          </tr>
+          <tr>
+            <th scope="row">The branch was rewritten last week.</th>
+            <td>Start fresh with a summary</td>
+            <td>Most of the file contents in the history are old.</td>
+          </tr>
+          <tr>
+            <th scope="row">The next task is about something else.</th>
+            <td>Start fresh</td>
+            <td>The old conversation is only noise.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="stale">Why old results are dangerous</h2>
+
+    <p>A session keeps what Claude <em>read</em>, not a live view of the file. If it read <code>prices.py</code> on Monday and you changed it on Tuesday, the Monday version is still in the conversation. Claude may answer from it, and nothing looks wrong.</p>
+
+    <ul>
+      <li><strong>Weak:</strong> "Continue."</li>
+      <li><strong>Better:</strong> "Continue. Since we stopped, <code>prices.py</code> and <code>tax.py</code> changed. Read both again before you go on. The rest is the same."</li>
+    </ul>
+
+    <p>If the list of changes is long, a new session is safer than a long correction.</p>
+
+    <h2 id="summary">A good summary for a new session</h2>
+
+<pre><code>Goal: move the shop from REST to GraphQL.
+Decided: keep the old endpoints until March. Reason: the mobile app uses them.
+Done: products, categories.
+Next: orders. Start in src/orders/api.py.
+Known problem: discount codes have two formats, "SAVE10" and "save-10".
+Check again: the test results are from 20 December.</code></pre>
+
+    <p>It keeps decisions and their reasons, and leaves out old file contents. It also says what must be checked again.</p>
+
+    <h2 id="commands">The commands</h2>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Session commands">
+      <table style="--c2:&#x27;Claude Code&#x27;;--c3:&#x27;Agent SDK (Python)&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">You want to</th>
+            <th scope="col">Claude Code</th>
+            <th scope="col">Agent SDK (Python)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Continue the last session</th>
+            <td><code>claude --continue</code></td>
+            <td><code>continue_conversation=True</code></td>
+          </tr>
+          <tr>
+            <th scope="row">Continue a named one</th>
+            <td><code>claude --resume checkout-fix</code></td>
+            <td><code>resume=session_id</code></td>
+          </tr>
+          <tr>
+            <th scope="row">Copy it</th>
+            <td><code>claude --resume checkout-fix --fork-session</code>, or <code>/branch</code> inside the session</td>
+            <td><code>resume=session_id, fork_session=True</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ul>
+      <li><strong>Name sessions</strong> that you want to find again: <code>/rename checkout-fix</code>.</li>
+      <li><strong>A fork copies the conversation, not the files.</strong> Two forks in one folder change the same files. To keep them apart, use a <a href="https://cc.bruniaux.com/cheatsheets/m13-worktrees/">git worktree</a> for each.</li>
+      <li><strong>Fork, then compare.</strong> The original stays as it was.</li>
+    </ul>
+
+    <p><code>/clear</code> and <code>/compact</code> are different. <code>/clear</code> starts a new, empty conversation; the old one is saved, and <code>/resume</code> brings it back. <a href="built-in-tools.html#long"><code>/compact</code></a> stays in the same conversation and shortens it. <a href="https://cc.bruniaux.com/cheatsheets/m04-compact-vs-clear/">When to use which</a>.</p>
+
+    <h2 id="check">Check yourself</h2>
+
+    <details>
+      <summary>You resume a session, and Claude describes a function that you deleted yesterday. What went wrong?</summary>
+      <p>The old file content is still in the conversation. Say which files changed and ask Claude to read them again.</p>
+    </details>
+
+    <details>
+      <summary>You want to try two ways to restructure a module after one long analysis. How do you avoid paying for the analysis twice?</summary>
+      <p>Fork the session. Each copy starts with the finished analysis.</p>
+    </details>
+
+    <details>
+      <summary>Almost every file changed since the last session. Resume and list them all?</summary>
+      <p>No. Start a new session with a short summary of the goal, the decisions and the next step.</p>
+    </details>
+
+    <details>
+      <summary>Two forks edit the same file at the same time. Does the fork protect you?</summary>
+      <p>No. Only the conversation is copied. Use separate worktrees.</p>
+    </details>
+
+    <h2 id="sources">Sources</h2>
+
+    <ul>
+      <li>Bruniaux: <a href="https://cc.bruniaux.com/cheatsheets/m03-sessions-continuite/">sessions</a>, <a href="https://cc.bruniaux.com/glossary/session-handoff/">session handoff</a></li>
+      <li>Anthropic, for exact commands: <a href="https://code.claude.com/docs/en/sessions">sessions in Claude Code</a>, <a href="https://code.claude.com/docs/en/agent-sdk/sessions">sessions in the Agent SDK</a></li>
+      <li>Next to this page: <a href="context-isolation.html#fork-session"><code>fork_session</code> and other meanings of "fork"</a></li>
+    </ul>
+
+    <nav class="pn" aria-label="Previous and next page">
+      <a href="decomposition.html" rel="prev">← Splitting a task</a>
+      <a href="tool-design.html" rel="next">Tool design →</a>
+    </nav>
+  </main>
+  <script src="guide.js"></script>
+</body>
+
+</html>
