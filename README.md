@@ -14,7 +14,7 @@ This is an unofficial project, not affiliated with Anthropic. It contains no rea
 |---|---|
 | `roadmap.html` | The 5-week plan (about 52 hours, or a 10-day version), all 30 task statements, the six scenarios, a one-page review, and a readiness tracker |
 | `practice.html` | 26 original questions on guide topics that other practice sets may miss, with a reason for every option |
-| `notes.html` | Start page for 27 short study notes that cover all 30 tasks, in reading order |
+| `notes.html` | Start page for 28 short study notes that cover all 30 tasks, in reading order |
 | `exam-thinking.html`, `hooks.html`, … | The notes, one file for each topic. They share `notes.css` |
 | `course-map.html` | The lessons of the Packt video course, matched to exam tasks and notes |
 | `guide.js` | Opens your local copy of the exam guide when you study offline |

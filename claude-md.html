@@ -26,6 +26,48 @@
     </ul>
     </div>
 
+    <h2 id="why">What is CLAUDE.md for?</h2>
+
+    <p>Every session starts empty. Without instructions, Claude must find out again how your project works, and it may guess: <code>npm test</code> or <code>make test</code>? CLAUDE.md is a Markdown file with the answers. Claude Code loads it at the start of each session.</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="README compared with CLAUDE.md">
+      <table style="--c2:&#x27;README.md&#x27;;--c3:&#x27;CLAUDE.md&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Question</th>
+            <th scope="col">README.md</th>
+            <th scope="col">CLAUDE.md</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Who reads it?</th>
+            <td>People</td>
+            <td>Claude, and your team when they change it</td>
+          </tr>
+          <tr>
+            <th scope="row">What is in it?</th>
+            <td>What the project is, and how to start</td>
+            <td>What Claude must know in every session</td>
+          </tr>
+          <tr>
+            <th scope="row">How is it written?</th>
+            <td>As an explanation</td>
+            <td>As short, exact instructions</td>
+          </tr>
+          <tr>
+            <th scope="row">Does it load by itself?</th>
+            <td>No. Claude can read it when it needs it</td>
+            <td>Yes</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>Don't copy the README into it.</strong> Claude can open the README when the task needs it.</p>
+
+    <p><strong>It's advice.</strong> Claude gets the text as a message, after the system prompt. It tries to follow it, but nothing forces it to (<a href="https://code.claude.com/docs/en/memory#claude-isn%E2%80%99t-following-my-claude-md">docs</a>). For real limits, see <a href="#enforce">below</a>.</p>
+
     <h2 id="levels">Where CLAUDE.md can live</h2>
 
     <div class="tw" tabindex="0" role="region" aria-label="CLAUDE.md levels">
@@ -77,6 +119,65 @@
 
     <p><strong>The files add up.</strong> Claude reads all of them together. A project file doesn't replace your user file. If two of them disagree, Claude may follow either one, so remove the conflict.</p>
 
+    <p><strong>Example:</strong> you start Claude Code in <code>shop/api/</code>.</p>
+
+    <ol>
+      <li><strong>At the start,</strong> it loads your user file, then <code>shop/CLAUDE.md</code>, then <code>shop/api/CLAUDE.md</code>. It also looks in the folders <em>above</em> the one where you start.</li>
+      <li><strong>Later,</strong> when Claude works with a file in <code>shop/api/tests/</code>, it loads <code>shop/api/tests/CLAUDE.md</code>.</li>
+      <li><strong>Never by itself:</strong> <code>shop/web/CLAUDE.md</code>, if Claude doesn't work with files there.</li>
+    </ol>
+
+    <h3 id="which">Which file for which rule?</h3>
+
+    <p>Ask: who needs this rule, and for which files? Then use the smallest level that covers them all.</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Where to put a rule">
+      <table style="--c2:&#x27;Who needs it, and where&#x27;;--c3:&#x27;Put it in&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">The rule</th>
+            <th scope="col">Who needs it, and where</th>
+            <th scope="col">Put it in</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">"Explain things to me in short sentences"</th>
+            <td>You, in every project</td>
+            <td><code>~/.claude/CLAUDE.md</code></td>
+          </tr>
+          <tr>
+            <th scope="row">"Run <code>pytest</code> before you commit"</th>
+            <td>The team, in the whole project</td>
+            <td><code>CLAUDE.md</code> in the project</td>
+          </tr>
+          <tr>
+            <th scope="row">"Call the bank only through <code>bank_client.py</code>"</th>
+            <td>The team, in the payment service</td>
+            <td><code>services/payment/CLAUDE.md</code></td>
+          </tr>
+          <tr>
+            <th scope="row">"My test server is on port 8081"</th>
+            <td>You, in this project</td>
+            <td><code>CLAUDE.local.md</code></td>
+          </tr>
+          <tr>
+            <th scope="row">"Never send customer data to other services"</th>
+            <td>Everyone in the company</td>
+            <td>The organization file</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ul>
+      <li><strong>Team rules don't go in your user file.</strong> It isn't in Git, so your teammates don't get them.</li>
+      <li><strong>A folder file adds rules. It doesn't cancel the ones above.</strong> If one service is different, say so in the project file too: "Use <code>pytest</code>, except in <code>services/legacy/</code>".</li>
+      <li><strong>Must it always happen?</strong> The level doesn't change that: every CLAUDE.md is advice. "Never write card numbers to logs" also needs a check in code. See <a href="#enforce">advice, ban or automatic action</a>.</li>
+    </ul>
+
+    <h3 id="loaded">What really loaded?</h3>
+
     <p><strong>To see what loaded:</strong> the exam's answer is <code>/memory</code>, for example when Claude behaves differently for two people. Today, <code>/memory</code> lists where the files <em>can</em> be, also ones that don't exist yet. <code>/context all</code> shows what is really in the context (<a href="https://code.claude.com/docs/en/memory">docs</a>).</p>
 
     <p><strong>AGENTS.md:</strong> many projects have this file for other coding tools. Claude Code reads it if it finds no CLAUDE.md or CLAUDE.local.md in the current folder or above. If both exist, put <code>@AGENTS.md</code> in your CLAUDE.md. The exam guide doesn't mention it (<a href="https://code.claude.com/docs/en/memory#agents-md">docs</a>).</p>
@@ -90,6 +191,50 @@
     </ul>
 
     <p><code>/init</code> writes a first version from your code. Check it and shorten it.</p>
+
+    <p><strong>When to add a line:</strong> Claude makes the same mistake twice, or you type the same correction again. When a line no longer helps, delete it.</p>
+
+    <h3 id="example">An example</h3>
+
+<pre style="white-space: pre-wrap"><code># Shop
+
+An online shop on AWS EKS. Each folder in `services/` is one service.
+
+## Commands
+- Test one service: `make test SERVICE=cart`
+- Check Terraform: `terraform validate`, then `terraform plan`
+- Don't run `terraform apply`. The release job does that.
+
+## Rules
+- Prices are whole numbers in cents. Never use floats.
+- Each new endpoint needs a test with wrong input.
+
+## Don't change
+- `prod/` and `security/` belong to the platform team.</code></pre>
+
+    <p><strong>What isn't in it:</strong> a list of all libraries, or a map of all folders. Claude can find these in the code, and such lists get old. The words "shop" and "EKS" are there because they explain the rest.</p>
+
+    <p>The last part is still only advice. For a real limit, add rules to <code>.claude/settings.json</code>:</p>
+
+<pre><code>{
+  "permissions": {
+    "deny": [
+      "Edit(/prod/**)",
+      "Edit(/security/**)",
+      "Bash(terraform apply *)"
+    ]
+  }
+}</code></pre>
+
+    <p>An <code>Edit</code> rule covers all the built-in tools that change files, Write too. A script that Claude runs could still change these files. So the best protection is outside Claude Code: don't give this computer the rights to change production.</p>
+
+    <h3 id="lost">Claude forgets a rule in a long session</h3>
+
+    <ul>
+      <li><strong>You said it only in the chat:</strong> <code>/compact</code> can lose it. Put it in CLAUDE.md. The project's main file is loaded again after <code>/compact</code>.</li>
+      <li><strong>It's in a folder's CLAUDE.md, or in a rule with <code>paths</code>:</strong> it comes back when Claude works with a matching file again.</li>
+      <li><strong>The context is full of old attempts:</strong> CLAUDE.md doesn't fix that. Use <code>/clear</code> between tasks, <code>/compact</code> in a long one, and <code>/rewind</code> to go back to before a wrong path. See <a href="sessions.html#commands">sessions</a>.</li>
+    </ul>
 
     <h2 id="split">When the file gets long</h2>
 
@@ -216,6 +361,26 @@ paths:
     </details>
 
     <details>
+      <summary>Only the payment service must use a special library. The project's CLAUDE.md is already long. Where does the rule go?</summary>
+      <p>In <code>services/payment/CLAUDE.md</code>. It loads only when Claude works with files there, and the whole team gets it through Git.</p>
+    </details>
+
+    <details>
+      <summary>Your user file says "use tabs", and the project says "use spaces". Which one wins?</summary>
+      <p>Neither, for sure. Claude gets both and may follow either one. Remove the conflict. For formatting, a formatter that runs in a hook is safer.</p>
+    </details>
+
+    <details>
+      <summary>CLAUDE.md says "Don't change <code>prod/</code>", but Claude changed a file there. What was missing?</summary>
+      <p>A limit. CLAUDE.md is advice. Add a deny rule such as <code>Edit(/prod/**)</code>, and remove the rights to change production.</p>
+    </details>
+
+    <details>
+      <summary>You told Claude in the chat to use British spelling. After <code>/compact</code>, it stopped. Why?</summary>
+      <p>The summary lost it. Put lasting instructions in a CLAUDE.md file: yours if it's a personal preference, the project's if it's for the team.</p>
+    </details>
+
+    <details>
       <summary>You split a 900-line CLAUDE.md into six files and import them all. Does each session use less context?</summary>
       <p>No. Imports always load. Use rules with <code>paths</code>, or skills.</p>
     </details>
@@ -236,10 +401,11 @@ paths:
       <li>Bruniaux: <a href="https://cc.bruniaux.com/cheatsheets/t07-claudemd-best-practices/">good CLAUDE.md files</a>, <a href="https://cc.bruniaux.com/cheatsheets/t05-hierarchie-configuration/">which file does what</a>, <a href="https://cc.bruniaux.com/guide/glossary/#rules">rules</a>, <a href="https://cc.bruniaux.com/guide/glossary/#permission-rule">permission rule</a></li>
       <li>Anthropic, for exact rules: <a href="https://code.claude.com/docs/en/memory">memory</a>, <a href="https://code.claude.com/docs/en/settings">settings</a>, <a href="https://code.claude.com/docs/en/permissions">permissions</a></li>
       <li>To read more: <a href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/06-the-claude-md-hierarchy.md">chapter 6 of the vkorost book</a></li>
+      <li>Video: "The CLAUDE.md File" and "CLAUDE.md Hierarchy" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
     </ul>
 
     <nav class="pn" aria-label="Previous and next page">
-      <a href="built-in-tools.html" rel="prev">← Built-in tools</a>
+      <a href="claude-code.html" rel="prev">← How Claude Code works</a>
       <a href="skills.html" rel="next">Skills and commands →</a>
     </nav>
   </main>

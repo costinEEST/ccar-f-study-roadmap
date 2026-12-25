@@ -63,6 +63,58 @@
 
     <p>A skill is still only instructions. If Claude must <em>always</em> run the security check, a skill can't promise that.</p>
 
+    <h2 id="where">Where to save it, and does it need a fork?</h2>
+
+    <p>These are two separate questions. Answer them one at a time.</p>
+
+    <p><strong>1. Who needs it?</strong> This decides the folder.</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Where to save a skill or command">
+      <table style="--c2:&#x27;As a skill&#x27;;--c3:&#x27;As a command (older format)&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Who needs it</th>
+            <th scope="col">As a skill</th>
+            <th scope="col">As a command (older format)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">The team</th>
+            <td><code>.claude/skills/review/SKILL.md</code></td>
+            <td><code>.claude/commands/review.md</code></td>
+          </tr>
+          <tr>
+            <th scope="row">Only you</th>
+            <td><code>~/.claude/skills/review/SKILL.md</code></td>
+            <td><code>~/.claude/commands/review.md</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>The team's files are in the repository. After you commit them, everyone who clones it has <code>/review</code>. Files in <code>~/.claude/</code> stay on your computer, and work in all your projects (<a href="https://code.claude.com/docs/en/skills#where-skills-live">docs</a>).</p>
+
+    <p><strong>2. Does it write a lot that you don't need later?</strong> This decides <code>context: fork</code>. The exam guide has two examples: studying a codebase, and brainstorming (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=13">p.13</a>).</p>
+
+    <p><strong>Both together:</strong> the team wants <code>/check-api</code>. You also want <code>/explore-ideas</code> for yourself, and it reads half of the codebase.</p>
+
+    <ul>
+      <li><strong><code>/check-api</code></strong> is for the team: <code>.claude/commands/check-api.md</code>, or a skill in <code>.claude/skills/</code>.</li>
+      <li><strong><code>/explore-ideas</code></strong> is only for you and writes a lot: <code>~/.claude/skills/explore-ideas/SKILL.md</code>, with <code>context: fork</code>.</li>
+    </ul>
+
+    <p><strong>Answers that look right, but aren't:</strong></p>
+
+    <ul>
+      <li><strong>Both in the project, with <code>context: fork</code> on yours.</strong> The fork is right, but the folder is wrong: the whole team gets your personal skill. A fork separates the <em>output</em>. It doesn't make a skill private.</li>
+      <li><strong>Both in <code>~/.claude/</code>, and everyone copies the files.</strong> The team's command isn't shared through Git, so copies get old.</li>
+      <li><strong>The team's command as text in CLAUDE.md.</strong> CLAUDE.md is for rules that are always needed. It doesn't create a command.</li>
+      <li><strong><code>allowed-tools</code> in place of <code>context: fork</code>.</strong> It's about tools. The output still fills your conversation.</li>
+    </ul>
+
+    <p><strong>Watch the file shape:</strong> a skill is a folder with a <code>SKILL.md</code> in it. A command is one <code>.md</code> file. So <code>.claude/skills/review.md</code> doesn't create <code>/review</code>.</p>
+
     <h2 id="example">An example</h2>
 
     <p><code>.claude/skills/release-notes/SKILL.md</code>:</p>
@@ -115,7 +167,7 @@ Write release notes for the changes from $0 to $1.
           <tr>
             <th scope="row"><code>argument-hint</code></th>
             <td>Shows which values to type</td>
-            <td>It's only a hint. It doesn't check them.</td>
+            <td>It's only a hint. It doesn't ask for them or check them. See <a href="#differs">the difference</a>.</td>
           </tr>
         </tbody>
       </table>
@@ -135,7 +187,7 @@ Write release notes for the changes from $0 to $1.
 
     <h2 id="differs">Where the guide and the docs differ</h2>
 
-    <div class="tw" tabindex="0" role="region" aria-label="Guide and docs on allowed-tools">
+    <div class="tw" tabindex="0" role="region" aria-label="Guide and docs on allowed-tools and argument-hint">
       <table style="--c2:&#x27;Exam guide&#x27;;--c3:&#x27;The docs now&#x27;">
         <thead>
           <tr>
@@ -149,6 +201,11 @@ Write release notes for the changes from $0 to $1.
             <th scope="row"><code>allowed-tools</code></th>
             <td>Restricts what the skill can use (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=13">p.13</a>)</td>
             <td>Only approves those tools without a question. Others can still run, with the usual permission. To block tools, use <code>disallowed-tools</code> (<a href="https://code.claude.com/docs/en/skills#pre-approve-tools-for-a-skill">docs</a>).</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>argument-hint</code></th>
+            <td>Asks for the needed values when you start the skill without them (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=13">p.13</a>)</td>
+            <td>Shows a hint while you type the command. Claude Code doesn't stop to ask (<a href="https://code.claude.com/docs/en/skills#frontmatter-reference">docs</a>).</td>
           </tr>
         </tbody>
       </table>
@@ -166,6 +223,11 @@ Write release notes for the changes from $0 to $1.
     <details>
       <summary>A skill that studies the whole codebase fills your conversation with output. What do you add?</summary>
       <p><code>context: fork</code>. The work happens in a subagent, and you get only the result.</p>
+    </details>
+
+    <details>
+      <summary>Your team wants <code>/lint-docs</code>. You want a private <code>/map-code</code> that prints a long analysis. A colleague says: "Put both in <code>.claude/commands/</code>, and add <code>context: fork</code> to yours." What's wrong?</summary>
+      <p>The folder of <code>/map-code</code>. In the project, everyone gets it. Save it in <code>~/.claude/skills/map-code/SKILL.md</code>. The colleague is right about <code>/lint-docs</code> and about the fork.</p>
     </details>
 
     <details>
