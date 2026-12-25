@@ -38,7 +38,15 @@
     main {
       max-width: 52rem;
       margin-inline: auto;
-      padding: 1.5rem 1.25rem 5rem
+      padding: 1.5rem 1.25rem 2rem
+    }
+
+    footer {
+      max-width: 52rem;
+      margin-inline: auto;
+      padding: 0 1.25rem 2rem;
+      color: var(--dim);
+      font-size: .9rem
     }
 
     h1 {
@@ -162,7 +170,7 @@
 
 <body>
   <main>
-    <p><a href="roadmap.html#new">← Roadmap</a></p>
+    <p><a href="index.html#new">← Roadmap</a></p>
     <h1 id="h">26 practice questions on often missed topics</h1>
     <p>Original questions, written in December 2026 from exam guide v1.2 and the current Claude docs. They cover only some topics in tasks 3.1, 3.6 and 5.1 that other sets may miss, so use them as a drill, not as a readiness score. One answer each;
       the order of the options changes on every attempt.</p>
@@ -175,6 +183,9 @@
           id="again" hidden>Try again</button></div>
     </form>
   </main>
+  <footer>
+    <p>Unofficial study notes, not affiliated with Anthropic. <a href="https://github.com/costinEEST/ccar-f-study-roadmap">Source on GitHub</a></p>
+  </footer>
   <script>
     let G12 = 'https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf';
     // run then() if scripts/setup.sh has saved the guide in pdfs/, which only happens in a local copy
@@ -407,7 +418,7 @@
           const text = h => { const x = document.createElement('div'); x.innerHTML = h; return x.textContent };
           st.miss = [...(Array.isArray(st.miss) ? st.miss : []), ...miss.map(q => ({ d: day, t: q.t, s: `Own question ${Q.indexOf(q) + 1}`, c: `${q.k}: ${text(q.o[0][0])}` }))];
           localStorage.setItem(KEY, JSON.stringify(st)); ev.target.disabled = true;
-          $('#logged').innerHTML = 'Added. <a href="roadmap.html#tracker">Open the tracker</a>';
+          $('#logged').innerHTML = 'Added. <a href="index.html#tracker">Open the tracker</a>';
         } catch { $('#logged').textContent = 'This browser didn’t allow saving. Add them by hand in the tracker.' }
       });
       $('#go').hidden = true; $('#again').hidden = false; $('#res').focus(); $('#res').scrollIntoView();
@@ -415,6 +426,7 @@
     $('#again').addEventListener('click', () => { show(); scrollTo(0, 0) });
     show();
   </script>
+  <script src="offline.js"></script>
 </body>
 
 </html>

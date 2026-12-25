@@ -1,10 +1,1091 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="refresh" content="0; url=roadmap.html">
-<title>CCAR-F study roadmap</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>CCAR-F roadmap – December 2026</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#fbfaf7, #191817);
+      --card: light-dark(#fff, #232220);
+      --ink: light-dark(#22201d, #ece9e2);
+      --dim: light-dark(#625d55, #aba599);
+      --line: light-dark(#dedad1, #3b3935);
+      --acc: light-dark(#a8472a, #ef9a7c);
+      --warn: light-dark(#fff3dc, #3a2f18);
+      --code: light-dark(#f0ede5, #302e2b);
+    }
+
+    html {
+      accent-color: var(--acc);
+      scroll-behavior: smooth;
+      scroll-padding-top: 4rem
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      html {
+        scroll-behavior: auto
+      }
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.55 system-ui, sans-serif
+    }
+
+    main,
+    footer,
+    .bar>div {
+      max-width: 68rem;
+      margin-inline: auto;
+      padding-inline: 1.25rem
+    }
+
+    main {
+      padding-block: 1.5rem 2rem
+    }
+
+    footer {
+      padding-block: 0 2rem;
+      color: var(--dim);
+      font-size: .9rem
+    }
+
+    h1 {
+      font-size: 1.9rem;
+      line-height: 1.2;
+      margin: .5rem 0
+    }
+
+    h2 {
+      font-size: 1.4rem;
+      margin: 3rem 0 .5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line)
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      margin: 1.6rem 0 .4rem
+    }
+
+    p,
+    li {
+      max-width: 74ch
+    }
+
+    a {
+      color: var(--acc);
+      text-underline-offset: .15em
+    }
+
+    a.gh {
+      font-size: .8em;
+      color: var(--dim)
+    }
+
+    code {
+      background: var(--code);
+      padding: .08em .3em;
+      border-radius: 4px;
+      font-size: .88em;
+      overflow-wrap: anywhere
+    }
+
+    .dim {
+      color: var(--dim)
+    }
+
+    .bar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--card);
+      border-bottom: 1px solid var(--line)
+    }
+
+    .bar>div {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      padding-block: .55rem;
+      flex-wrap: wrap
+    }
+
+    .bar nav {
+      display: flex;
+      gap: .9rem;
+      flex-wrap: wrap;
+      font-size: .9rem
+    }
+
+    .bar progress {
+      width: 8rem
+    }
+
+    .bar .p {
+      margin-inline-start: auto;
+      font-size: .9rem;
+      display: flex;
+      gap: .5rem;
+      align-items: center
+    }
+
+    .warn {
+      background: var(--warn);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: .8rem 1rem;
+      margin: 1rem 0
+    }
+
+    .warn p {
+      margin: .3rem 0
+    }
+
+    ul.steps {
+      list-style: none;
+      padding: 0;
+      margin: .5rem 0
+    }
+
+    ul.steps li {
+      max-width: none;
+      border-bottom: 1px solid var(--line)
+    }
+
+    ul.steps label {
+      display: grid;
+      grid-template-columns: 1.4rem 1fr;
+      gap: .6rem;
+      padding: .55rem 0;
+      align-items: start
+    }
+
+    ul.steps input {
+      width: 1.1rem;
+      height: 1.1rem;
+      margin: .22rem 0 0
+    }
+
+    ul.steps label:has(:checked) span {
+      color: var(--dim)
+    }
+
+    .tw {
+      overflow-x: auto;
+      container-type: inline-size;
+      margin: .6rem 0
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: .93rem
+    }
+
+    th,
+    td {
+      text-align: start;
+      vertical-align: top;
+      padding: .5rem .6rem;
+      border-bottom: 1px solid var(--line)
+    }
+
+    thead th {
+      color: var(--dim);
+      font-weight: 600
+    }
+
+    tbody th {
+      font-weight: 600
+    }
+
+    @media (width < 620px) {
+      .bar {
+        position: static
+      }
+
+      html {
+        scroll-padding-top: 1rem
+      }
+    }
+
+    @container (width < 620px) {
+
+      table,
+      tbody,
+      tr,
+      th,
+      td {
+        display: block
+      }
+
+      thead {
+        display: none
+      }
+
+      tr {
+        border-bottom: 2px solid var(--line);
+        padding-block: .4rem
+      }
+
+      th,
+      td {
+        border: 0;
+        padding: .2rem 0
+      }
+    }
+
+    label.f,
+    legend {
+      font-weight: 600
+    }
+
+    form.box {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card);
+      padding: 1rem;
+      margin: .8rem 0
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+      gap: .9rem;
+      align-items: end
+    }
+
+    .grid>div {
+      display: flex;
+      flex-direction: column;
+      gap: .25rem
+    }
+
+    .grid .wide {
+      grid-column: 1/-1
+    }
+
+    input:not([type=checkbox]),
+    select,
+    button {
+      font: inherit;
+      font-size: max(1rem, 1em);
+      color: inherit;
+      background: var(--bg);
+      border: 1px solid light-dark(#767676, #8d877d);
+      border-radius: 6px;
+      padding: .5rem .6rem;
+      min-height: 48px;
+      width: 100%
+    }
+
+    td select {
+      width: auto;
+      min-height: 2.6rem;
+      padding: .3rem .4rem
+    }
+
+    button {
+      width: auto;
+      cursor: pointer;
+      background: var(--card);
+      border-color: var(--acc);
+      color: var(--acc);
+      padding-inline: 1rem
+    }
+
+    td button {
+      min-height: 2.6rem
+    }
+
+    input:user-invalid {
+      border-color: light-dark(#a02622, #f39a94);
+      border-width: 2px
+    }
+
+    .ck {
+      display: flex;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+      margin: .9rem 0
+    }
+
+    .ck label {
+      display: flex;
+      gap: .5rem;
+      align-items: center;
+      min-height: 48px
+    }
+
+    .ck input {
+      width: 1.15rem;
+      height: 1.15rem
+    }
+
+    .row {
+      display: flex;
+      gap: .7rem;
+      flex-wrap: wrap;
+      align-items: center;
+      margin: .8rem 0
+    }
+
+    .hint {
+      font-size: .88rem;
+      color: var(--dim)
+    }
+
+    .t {
+      font-size: .85rem;
+      color: var(--dim);
+      white-space: nowrap
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--acc);
+      outline-offset: 2px
+    }
+
+    pre {
+      background: var(--code);
+      padding: .8rem 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: .88rem;
+      line-height: 1.5
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      overflow-wrap: normal;
+      font-size: 1em
+    }
+  </style>
 </head>
-<body><p><a href="roadmap.html">Open the roadmap</a></p></body>
+
+<body>
+  <div class="bar">
+    <div>
+      <nav aria-label="Sections">
+        <a href="#facts">Exam</a><a href="#setup">Setup</a><a href="#plan">Plan</a><a href="#tracker">Tracker</a><a
+          href="#domains">Domains</a><a href="notes.html">Notes</a><a href="#scenarios">Scenarios</a><a href="#new">Often missed</a><a
+          href="#drift">Exam vs docs</a><a href="#review">Review</a><a href="#practice">Practice</a><a href="#lib">Library</a>
+      </nav>
+      <span class="p"><progress id="pg" value="0" max="1" aria-label="Steps done"></progress><span
+          id="pt"></span></span>
+    </div>
+  </div>
+
+  <main>
+    <h1>Claude Certified Architect – Foundations: study roadmap</h1>
+    <p class="dim">Checked against the live certification page and exam guide v1.2 in December 2026. Progress is saved in this browser only; <a href="#backup">export it</a> now and then. The whole plan
+      is about <span id="hrs">50</span> hours: 5 weeks at 10–11 hours each, or use the <a href="#short">10-day
+        version</a>.</p>
+
+    <div class="warn">
+      <p><strong>1. Check that you can register.</strong> The exam is only open to people at Claude Partner Network
+        organizations, signing in with a company email on that partner's record. A personal email address won't work. <a href="https://anthropic-partners.skilljar.com/page/certification-eligibility">Eligibility page</a></p>
+      <p><strong>2. Study from guide v1.2.</strong> <a data-g="1">Version 1.2 (December 2026)</a> is the official scope, and every guide page number here refers to it. Some of its topics may be missing from other practice sets: see <a href="#new">Often missed topics</a>.</p>
+    </div>
+
+    <h2 id="facts">The exam</h2>
+    <div class="tw" tabindex="0" role="region" aria-label="Exam facts">
+      <table>
+        <tbody>
+          <tr>
+            <th>Format</th>
+            <td>60 scenario-based questions, 120 minutes (about 135 with check-in). 4 scenarios drawn at random from 6.
+              Closed book.</td>
+          </tr>
+          <tr>
+            <th>Question type</th>
+            <td>Multiple choice, according to the guide and the FAQ. Many practice sets still include "select two" items; they are good training, but don't expect
+              them.</td>
+          </tr>
+          <tr>
+            <th>Pass mark</th>
+            <td>720 on a scale of 100–1,000. This is a scaled score, not 72% correct.</td>
+          </tr>
+          <tr>
+            <th>Cost and validity</th>
+            <td>$125 per attempt. Valid 12 months, with a free renewal assessment if you renew on time.</td>
+          </tr>
+          <tr>
+            <th>Retakes</th>
+            <td>Wait 14, then 30, then 90 days. Four attempts at most in 12 months.</td>
+          </tr>
+          <tr>
+            <th>Rescheduling</th>
+            <td>Free until 1 hour before an online exam, or 48 hours before a test center exam. After that you lose the
+              fee. <a href="https://anthropic-partners.skilljar.com/page/policies-certifications#rescheduling">Policy</a></td>
+          </tr>
+          <tr>
+            <th>Appeals</th>
+            <td><strong>You have 14 days</strong>: from your exam date to dispute a result, or from the notice of a
+              decision, such as an invalidated result. <a href="#after">What you can appeal</a></td>
+          </tr>
+          <tr>
+            <th>Where</th>
+            <td>Pearson VUE, online or at a test center, in English or Japanese. Your ID must match your profile name
+              exactly.</td>
+          </tr>
+          <tr>
+            <th>Out of scope</th>
+            <td>Fine-tuning, API auth and billing, hosting MCP servers, embeddings and vector databases, computer use,
+              vision, streaming, rate limits, OAuth, cloud provider setup, benchmarks, prompt caching details, token
+              counting. <a data-g="41">Guide p.41</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Links: <a
+        href="https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification">certification
+        page</a> · <a href="https://anthropic-partners.skilljar.com/page/faq-certifications">FAQ</a> · <a
+        href="https://www.pearsonvue.com/us/en/anthropic.html">Pearson VUE</a> · <a href="https://anthropic-partners.skilljar.com/page/policies-certifications">exam policies</a></p>
+
+    <h2 id="setup">Set up the code</h2>
+    <p>You need <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> for the Python examples and <a
+        href="https://code.claude.com/docs/en/setup">Claude Code</a> for exercise 2. Run these from the root of this repository.</p>
+    <pre tabindex="0"><code>./scripts/setup.sh                                # download the study repositories into repos/
+cd repos/claude_cert_architect_foundation_prep
+uv sync                                           # install dependencies into .venv, pytest included
+uv run pytest                                     # tests; the README says they need no API key
+uv run domain5/ts_5_1_context_preservation/main.py          # an offline example
+uv run scenarios/scenario_1_customer_support/simulation.py  # an offline scenario</code></pre>
+    <p><strong>Which examples need an API key:</strong> all seven in Domain 1, plus 2.1, 2.2 and 4.3. They make paid API
+      calls, and without a key they print a message and stop. The other 20 examples and the six scenario simulations
+      don't call the API. For the live ones, run <code>cp .env.example .env</code>, then put your own key in
+      <code>.env</code>. Git ignores that file; never commit it.</p>
+    <p class="dim">The commands and the key list come from that repository's docs and source. They haven't been tested here yet.</p>
+
+    <h2 id="plan">The plan</h2>
+    <p>Each study week works the same way: read the book chapter, build something small, then answer questions on that
+      domain. Times are rough estimates; reviewing your answers is included.</p>
+    <div id="weeks"></div>
+
+    <h3 id="short">10-day version</h3>
+    <ol>
+      <li><strong>Day 1:</strong> eligibility, guide v1.2, the 12 sample questions, the 30-question diagnostic.</li>
+      <li><strong>Days 2–3:</strong> Domain 1 and exercise 1. <strong>Days 4–5:</strong> Domains 3 and 2, exercise 2.
+      </li>
+      <li><strong>Day 6:</strong> Domain 4 and exercise 3. <strong>Day 7:</strong> Domain 5 and the <a href="#new">often missed topics</a>, with their <a href="practice.html">practice questions</a>.</li>
+      <li><strong>Days 8–9:</strong> one timed 60-question mock each day; review every miss. <strong>Day 10:</strong>
+        cheat sheet and rest.</li>
+    </ol>
+
+    <h2 id="tracker">Readiness tracker</h2>
+    <div id="gate" role="status"></div>
+    <div class="tw" tabindex="0" role="region" aria-label="Scores and mastery by domain">
+      <table>
+        <thead>
+          <tr>
+            <th>Domain</th>
+            <th>Weight</th>
+            <th>Tasks mastered</th>
+            <th>Latest score</th>
+            <th>All logged questions</th>
+            <th>Mistakes</th>
+          </tr>
+        </thead>
+        <tbody id="domt"></tbody>
+      </table>
+    </div>
+    <p>Set your level for each task in the <a href="#domains">domain tables</a>. "Mastered" means you can explain the
+      rule without notes and got your last three questions on it right.</p>
+
+    <h3 id="mh">Log a practice set or mock</h3>
+    <form id="mock" class="box" aria-labelledby="mh">
+      <div class="grid">
+        <div><label class="f" for="m-d">Date</label><input type="date" id="m-d" name="d" required></div>
+        <div><label class="f" for="m-k">Set</label><select id="m-k" name="k" required></select></div>
+        <div><label class="f" for="m-n">Name, if other</label><input id="m-n" name="n" maxlength="80"
+            autocomplete="off"></div>
+        <div><label class="f" for="m-a">Total, right/asked</label><input id="m-a" name="a" required pattern="\d+/\d+"
+            placeholder="48/60" autocomplete="off"></div>
+        <div><label class="f" for="m-m">Minutes taken</label><input id="m-m" name="m" inputmode="numeric" pattern="\d+"
+            autocomplete="off"></div>
+      </div>
+      <p class="hint" id="m-h">By domain, if the set reports it. Leave a domain empty if you don't know it.</p>
+      <div class="grid" id="m-dom"></div>
+      <div class="ck"><label><input type="checkbox" name="timed"> Timed, no notes</label><label><input type="checkbox"
+            name="unseen"> I hadn't seen these questions</label></div>
+      <button type="submit">Save result</button> <span id="m-e" role="alert"></span>
+    </form>
+    <div class="tw" tabindex="0" role="region" aria-label="Practice history">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Set</th>
+            <th>Score</th>
+            <th>By domain</th>
+            <th>Conditions</th>
+            <th>Counts toward readiness?</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="mockt"></tbody>
+      </table>
+    </div>
+
+    <h3 id="eh">Log a mistake</h3>
+    <form id="miss" class="box" aria-labelledby="eh">
+      <div class="grid">
+        <div><label class="f" for="e-d">Date</label><input type="date" id="e-d" name="d" required></div>
+        <div><label class="f" for="e-t">Task</label><select id="e-t" name="t" required></select></div>
+        <div><label class="f" for="e-s">Question</label><input id="e-s" name="s" required maxlength="120"
+            placeholder="Purcell 2.7" autocomplete="off"></div>
+        <div class="wide"><label class="f" for="e-c">The concept I missed</label><input id="e-c" name="c" required
+            maxlength="400" autocomplete="off"></div>
+      </div>
+      <p><button type="submit">Save mistake</button> <span id="e-e" role="status"></span></p>
+    </form>
+    <p id="rep"></p>
+    <div class="tw" tabindex="0" role="region" aria-label="Mistakes">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Task</th>
+            <th>Question</th>
+            <th>Concept</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="misst"></tbody>
+      </table>
+    </div>
+
+    <h3 id="backup">Back up, move or reset</h3>
+    <p>The export holds your steps, levels, results and mistakes. Import replaces what is saved here.</p>
+    <div class="row"><button type="button" id="exp">Export progress</button><button type="button" id="imp">Import
+        progress</button><button type="button" id="rst">Reset everything</button><input type="file" id="impf"
+        accept="application/json,.json" hidden aria-label="Progress file"></div>
+    <p id="bk" role="status"></p>
+
+    <h2 id="domains">Domains and all 30 task statements</h2>
+    <p>New to a topic? Start with the <a href="notes.html"><strong>study notes</strong></a>: 28 short pages that cover every task below.</p>
+    <p>"The rule" is the idea most questions on that task turn on. The task links to its page in guide v1.2. "Code"
+      opens a folder with a README, a <code>main.py</code> and a notebook.</p>
+    <div id="doms"></div>
+
+    <h2 id="scenarios">The six scenarios</h2>
+    <p>Each scenario has a typical mistake: see <a href="exam-thinking.html#scenarios">how to think in the exam</a>.</p>
+    <p>You get four of these. Domains are the guide's own list of primary domains; the decisions are a summary of what
+      each setting tends to test.</p>
+    <div class="tw" tabindex="0" role="region" aria-label="Exam scenarios">
+      <table>
+        <thead>
+          <tr>
+            <th>Scenario</th>
+            <th>Domains</th>
+            <th>Decisions to expect</th>
+            <th>Practice</th>
+          </tr>
+        </thead>
+        <tbody id="scent"></tbody>
+      </table>
+    </div>
+
+    <h2 id="confidence">When to trust a confidence score</h2>
+    <p>The guide rejects confidence scores in some places and uses them in others. The difference is whether anyone has
+      checked the score against real outcomes.</p>
+    <div class="tw" tabindex="0" role="region" aria-label="Uses of confidence scores">
+      <table>
+        <thead>
+          <tr>
+            <th>Use</th>
+            <th>Good idea?</th>
+            <th>Why</th>
+            <th>Guide</th>
+          </tr>
+        </thead>
+        <tbody id="conft"></tbody>
+      </table>
+    </div>
+    <p><strong>In a question:</strong> if the score replaces explicit criteria or decides on its own, it is probably
+      wrong. If it is calibrated on labeled data and sends uncertain items to a person, it is probably right.</p>
+
+    <h2 id="new">Often missed topics</h2>
+    <p>Guide v1.2 lists these topics, but none of the eight repositories mentions v1.2, so their questions may not cover them. That is why this roadmap has its own <a href="practice.html"><strong>26 practice questions on these topics</strong></a>. vkorost's book explains most of them.</p>
+    <div class="tw" tabindex="0" role="region" aria-label="Often missed topics">
+      <table>
+        <thead>
+          <tr>
+            <th>Topic</th>
+            <th>What to know</th>
+            <th>Study</th>
+          </tr>
+        </thead>
+        <tbody id="newt"></tbody>
+      </table>
+    </div>
+
+    <h2 id="drift">Where the exam guide and today's docs differ</h2>
+    <p>The guide uses some older names and simplifications. Know both. If a question forces a choice, follow
+      the exam guide's wording.</p>
+    <div class="tw" tabindex="0" role="region" aria-label="Differences between the guide and current documentation">
+      <table>
+        <thead>
+          <tr>
+            <th>Topic</th>
+            <th>Exam guide</th>
+            <th>Current docs</th>
+          </tr>
+        </thead>
+        <tbody id="driftt"></tbody>
+      </table>
+    </div>
+
+    <h2 id="review">One-page review</h2>
+    <p>For the last day. Adapted from <a href="https://github.com/Amey-Thakur/CLAUDE-CERTIFICATIONS/blob/e921bd2084dfcf1b6f77cb0ef95cb0975ed332df/architect-foundations/cheat-sheet.md">Amey Thakur's cheat sheet</a> (MIT license), then checked against
+      guide v1.2 and changed where they differ. Cover the middle column and say each rule aloud.</p>
+    <div class="tw" tabindex="0" role="region" aria-label="One-page review">
+      <table>
+        <thead>
+          <tr>
+            <th>Topic</th>
+            <th>Remember</th>
+            <th>Guide</th>
+          </tr>
+        </thead>
+        <tbody id="revt"></tbody>
+      </table>
+    </div>
+    <h3>On the day</h3>
+    <ul>
+      <li><strong>Online exam only:</strong> rerun the system test on the computer and network you will use, then close
+        the apps on <a href="https://anthropic-partners.skilljar.com/page/computer-and-network-setup">Anthropic's
+          list</a>. Windows and macOS have different lists: the Windows one includes Chrome, Edge, Zoom and the Claude
+        app. At a test center, the computer is provided.</li>
+      <li>Read each scenario carefully once before its questions. They all build on it.</li>
+      <li>One way to split the 120 minutes: about 70 for a first pass, flagging anything that takes over 90 seconds, 30
+        for the flagged questions, and 20 to check.</li>
+      <li>Stuck? Move on. A later question about the same scenario may remind you of what you need.</li>
+      <li>Find the constraint in the question, such as cost, reliability or safety, and drop the options that don't
+        address it. Answer every question.</li>
+    </ul>
+    <h3 id="after">After the exam</h3>
+    <ul>
+      <li><strong>A pass isn't final at once.</strong> Pearson and Anthropic review results first, and the badge comes
+        after that.</li>
+      <li><strong>You can appeal within 14 days</strong> by opening a case with Pearson support. Keep the case number.
+        Appeals cover invalidated results, suspensions and revocations. They also cover a failed result you believe
+        should have been a pass, because of a faulty question for example.</li>
+      <li><strong>Disputing a question doesn't change your score.</strong> If a faulty question affected your result, you get a free
+        retake.</li>
+      <li><strong>Reporting a faulty question is separate.</strong> Anyone can do it, and it never affects your result.
+        But don't discuss exam questions anywhere else: they are confidential.</li>
+    </ul>
+    <p>Source: <a href="https://anthropic-partners.skilljar.com/page/policies-certifications#appeals">Anthropic's certification policies</a>, checked on 23 December 2026. Don't confuse
+      the two periods: 14 days is also the wait before your first retake.</p>
+
+    <h2 id="practice">Practice questions, in the order to use them</h2>
+    <p>Save the full timed mocks for the end: a set you have already seen no longer tells you whether you're ready.</p>
+    <div class="warn">
+      <p><strong>Some sets overlap.</strong> A comparison of the wording of all 1,062 questions in these sets, including the 12 official samples, found:</p>
+      <ul>
+        <li><strong>utkarsh1agarwal exams 1, 2 and 3 share many questions.</strong> 19 questions in exam 1 have a close
+          match in exam 2, 11 in exam 1 have one in exam 3, and 15 in exam 2 have one in exam 3. Count only the first of
+          the three you take. Exams 4, 5 and 6 have few matches.</li>
+        <li><strong>paullarionov's practical test contains all 12 official samples.</strong> Don't count it toward
+          readiness.</li>
+        <li>Purcell, paullarionov's main set, preporato and the dip4k bank have almost no matches with the other sets.
+          The tracker takes the few shared questions out of your mock scores.</li>
+        <li>Amey Thakur's 95 questions have no close match with any other set, but four of the practice questions closely match one in the mocks.</li>
+      </ul>
+      <p>This finds similar wording. The same idea in different words can slip through. Every match is in <a
+          href="duplicates.md">duplicates.md</a> (<a class="gh" href="https://github.com/costinEEST/ccar-f-study-roadmap/blob/main/duplicates.md">easier to read on GitHub↗</a>); after updating a repo, run <code>uv run scripts/check_duplicates.py</code> to
+        redo it.</p>
+    </div>
+    <div class="tw" tabindex="0" role="region" aria-label="Practice question sets">
+      <table>
+        <thead>
+          <tr>
+            <th>Set</th>
+            <th>Questions</th>
+            <th>Use it for</th>
+          </tr>
+        </thead>
+        <tbody id="prac"></tbody>
+      </table>
+    </div>
+    <h3>How to answer</h3>
+    <ul>
+      <li><strong>Read the last sentence first.</strong> "Most effective first step", "root cause" and "guarantee" each
+        point to a different answer.</li>
+      <li><strong>"Must", "never", money, identity or a quoted failure rate</strong> mean enforcement in code: a hook,
+        permission rule or prerequisite check, not a better prompt.</li>
+      <li><strong>Wrong tool chosen?</strong> Fix the tool descriptions first, before routers, classifiers or merging
+        tools.</li>
+      <li><strong>Usually wrong:</strong> a bigger model, a bigger context window, self-reported confidence, sentiment,
+        blind retries, hidden errors, invented flags.</li>
+    </ul>
+    <p>More: <a data-r="ilouh" data-p="README.md#the-13-wrong-answer-patterns">13 wrong-answer patterns</a> · <a
+        data-r="vk" data-p="book/chapters/98d-enforcement-ladder.md">the enforcement ladder</a> · <a data-r="dip"
+        data-p="EXAM_DISTRACTORS_PLAYBOOK.md">distractors playbook</a></p>
+
+    <h2 id="lib">Library</h2>
+    <div class="tw" tabindex="0" role="region" aria-label="Resources and how to use them">
+      <table>
+        <thead>
+          <tr>
+            <th>Resource</th>
+            <th>Verdict</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody id="libt"></tbody>
+      </table>
+    </div>
+    <h3>Repository versions</h3>
+    <p>The eight repositories belong to their authors and aren't part of this one. <code>./scripts/setup.sh</code> downloads them into <code>repos/</code>, at the commits this roadmap was checked against:</p>
+    <div class="tw" tabindex="0" role="region" aria-label="Repository versions">
+      <table>
+        <thead>
+          <tr>
+            <th>Repository</th>
+            <th>Commit</th>
+          </tr>
+        </thead>
+        <tbody id="vert"></tbody>
+      </table>
+    </div>
+    <h3>Left out</h3>
+    <ul>
+      <li><a href="https://github.com/kobenguyent/Arctura">Arctura</a>: not cloned. It is a native macOS exam app, and
+        360 of its 460 questions come from the utkarsh1agarwal repository listed above. Install it only if you want an
+        offline app.</li>
+      <li><strong>certs4future and itexamspro:</strong> both sell "CCAR-F dumps". Where their questions come from wasn't checked, but real exam content is under NDA, and the guide lists invalidated results, revoked credentials and
+        exam bans as penalties for misconduct (<a data-g="37">p.37</a>). Skip them.</li>
+    </ul>
+  </main>
+  <footer>
+    <p>Unofficial study notes, not affiliated with Anthropic. <a href="https://github.com/costinEEST/ccar-f-study-roadmap">Source on GitHub</a></p>
+  </footer>
+
+  <script>
+
+    const V12 = 'https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf';
+    const R = {
+      vk: ['claude-certified-architect-guide', 'vkorost', 'f388d9ec4388ea4ad6bc194e3963fd82c36f0737'], ut: ['claude-architect-exam-guide', 'utkarsh1agarwal', '2849ab6ee49e9295ac460cbc8327bc3a890ab75a'],
+      dip: ['claude_cert_architect_foundation_prep', 'dip4k', 'cdcd5e59f25d5added97507dfad5579f0138d2be'], pl: ['claude-certified-architect', 'paullarionov', '221aea1895058c10f609b064ebb8843455016adb'],
+      pre: ['claude-certification-guide', 'preporato', 'eab02948a33b5d15408486716f25d7d88d38d3cd'], ilouh: ['ccar-f-claude-certified-architect-study-guide', 'ilouhmam2', '11524579c6f2566b699c5ea6024fa46f71dfcd20'],
+      fc: ['ccarflashcards', 'argami', 'c6792b3f5589b7e1470dbc50379111f0d9e870d6'], rpg: ['ccarf-rpg', 'argami', 'f1eedbcd42e6281198a5224bd427bda98eaafd77']
+    };
+    // the published site has no repos/ folder, so there each link goes straight to GitHub
+    const ONLINE = location.hostname.endsWith('.github.io');
+    // link into repos/ (after scripts/setup.sh) plus a GitHub link at the same commit, because browsers show local .md files as plain text
+    const L = (r, p, t) => {
+      const [d, o, h] = R[r]; const dir = !/\.\w+(#|$)/.test(p);
+      const web = `https://github.com/${o}/${d}/${dir ? 'tree' : 'blob'}/${h}/${p}`;
+      return ONLINE ? `<a href="${web}">${t}</a>` : `<a href="repos/${d}/${p}">${t}</a> <a class="gh" href="${web}" aria-label="${t} on GitHub">GitHub↗</a>`
+    };
+    const G = (p, t) => `<a href="${V12}#page=${p}">${t}</a>`;
+    const X = (u, t) => `<a href="${u}">${t}</a>`;
+    const CC = 'https://code.claude.com/docs/en/', PF = 'https://platform.claude.com/docs/en/', AC = 'https://anthropic-partners.skilljar.com/';
+    const ch = { 1: '01-the-agentic-loop', 2: '02-hub-and-spoke', 3: '03-hooks-and-the-loop-lifecycle', 4: '04-designing-tools-that-get-selected', 5: '05-mcp-and-the-built-in-toolkit', 6: '06-the-claude-md-hierarchy', 7: '07-slash-commands-skills-and-plan-mode', 8: '08-claude-code-in-ci-cd', 9: '09-prompting-for-precision', 10: '10-structured-output-and-the-validation-loop', 11: '11-context-window-discipline', 12: '12-escalation-provenance-and-error-propagation' };
+    const C = n => L('vk', `book/chapters/${ch[n]}.md`, `ch. ${n}`);
+    const MOCK = 'https://utkarsh1agarwal.github.io/claude-architect-exam-guide/mock-exam/interactive/';
+
+    const weeks = [
+      ['Before you start', [
+        ['elig', `Confirm your employer is in the Claude Partner Network and your work email is on its record. Adding an email domain usually takes 7–10 days. ${X(AC + 'page/certification-eligibility', 'Eligibility')}`, 15],
+        ['guide', `Read ${G(1, 'exam guide v1.2')} end to end. It is the only authoritative source on scope.`, 60],
+        ['samples', `Answer the 12 official ${G(28, 'sample questions (p.28)')} and study why each wrong option is wrong.`, 30],
+        ['diag', `Take the 30-question diagnostic: ${L('pre', 'cca-f/practice-questions.md', 'preporato practice questions')}. Log your score per domain in the <a href="#tracker">tracker</a>.`, 60]]],
+      ['Week 1: agents (Domain 1, 27%)', [
+        ['c-api', `Course: ${X(AC + 'claude-with-the-anthropic-api', 'Building with the Claude API')}, tool use and agents sections. Skip what you know.`, 180],
+        ['r1', `Read ${C(1)}, ${C(2)}, ${C(3)}. Add ${X('https://www.anthropic.com/engineering/building-effective-agents', 'Building effective agents')} if workflows versus agents is new to you. Short on time? The <a href="notes.html#d1">notes</a> cover the same tasks.`, 150],
+        ['x1', `Build ${G(25, 'official exercise 1')}: an agent loop with 3–4 tools, structured errors and a hook that blocks large refunds. Compare with ${L('dip', 'domain1', 'the domain 1 code')}.`, 180],
+        ['q1', `Questions: ${L('dip', 'practice_exam_bank_300/set_01_domain1_core_agentic_loop.md', 'set 1')}, ${L('dip', 'practice_exam_bank_300/set_02_domain1_multi_agent_topologies.md', 'set 2')}.`, 105]]],
+      ['Week 2: Claude Code and MCP (Domains 3 and 2, 38%)', [
+        ['c-cc', `Courses: ${X(AC + 'claude-code-in-action', 'Claude Code in Action')} and ${X(AC + 'introduction-to-model-context-protocol', 'Introduction to Model Context Protocol')}.`, 180],
+        ['r3', `Read ${C(6)}, ${C(7)}, ${C(8)}, then ${C(4)}, ${C(5)}. Short on time? The <a href="notes.html#d3">notes</a> cover the same tasks.`, 180],
+        ['v12', `Study the <a href="#new">often missed topics</a> and <a href="#confidence">confidence scores</a>, then answer the <a href="practice.html">26 questions</a>.`, 105],
+        ['x2', `Build ${G(26, 'official exercise 2')} in a real repo: CLAUDE.md, a path-scoped rule, a skill with <code>context: fork</code>, an MCP server in <code>.mcp.json</code>. Then add a deny rule, a hook, and a <code>claude -p</code> run with turn and budget limits.`, 150],
+        ['q3', `Questions: ${L('dip', 'practice_exam_bank_300/set_05_domain2_skills_subagents_headless.md', 'set 5 (Claude Code)')}, ${L('dip', 'practice_exam_bank_300/set_08_domain4_tool_schemas_error_handling.md', 'set 8 (tools)')}.`, 90]]],
+      ['Week 3: prompts, output and reliability (Domains 4 and 5, 35%)', [
+        ['r4', `Read ${C(9)}, ${C(10)}, ${C(11)}, ${C(12)}. Short on time? The <a href="notes.html#d4">notes</a> cover the same tasks.`, 165],
+        ['x3', `Build ${G(27, 'official exercise 3')}: an extraction pipeline with nullable fields, a validation-retry loop and a batch run.`, 150],
+        ['x4', `Build ${G(27, 'official exercise 4')}: a coordinator with two subagents, a simulated timeout and two conflicting sources.`, 150],
+        ['q4', `Questions: ${L('dip', 'practice_exam_bank_300/set_11_ccar_f_high_yield_scenarios.md', 'set 11 (cross-domain)')}.`, 60]]],
+      ['Week 4: scenarios and first mocks', [
+        ['sc', `Work through all six ${L('dip', 'scenarios/README.md', 'scenario guides')}. You will get four of them.`, 180],
+        ['m1', `Timed mock 1: ${X('https://www.linkedin.com/posts/purcellmatthew_ccar-f-practice-exam-questions-v2-ugcPost-7491707994921938944-FhH5', 'Matthew Purcell’s 60 questions')} (answers from p.22). The author passed the exam and pitched it at that level.`, 180],
+        ['m2', `Timed mock 2: ${X('https://claude-guides.com/practice/#/ccar-f', 'claude-guides.com CCAR-F')}, 60 questions scored by domain.`, 180],
+        ['weak', `Reread the chapters for your two weakest domains and drill them with ${X('https://argami.github.io/ccarflashcards/ccarflashcards.html', 'flashcards')}.`, 90]]],
+      ['Week 5: finish', [
+        ['m3', `Timed mocks 3 and 4: ${X(MOCK, 'utkarsh1agarwal player')}, exam 2, then a hard-mode exam (4, 5 or 6). Skip exams 1 and 3: they <a href="#practice">share questions with exam 2</a>.`, 360],
+        ['gate', `Book when you score 80% or more on two different unseen mocks within 120 minutes each, with no domain below 70%, and all 30 tasks are at "Mastered". The <a href="#tracker">tracker</a> checks this. It is this plan’s threshold, not an official one.`, 10],
+        ['mem', `Memorize the pure facts: ${X('https://www.linkedin.com/posts/purcellmatthew_ccar-f-exam-quick-reference-ugcPost-7491711563893039104-Q1VM', 'Matthew Purcell’s 3-page quick reference')}, the <a href="#review">one-page review</a> and ${L('ut', 'study-guide/cheat-sheet.md', 'cheat sheet')}. Correct the import depth using the <a href="#drift">differences table</a>.`, 90],
+        ['recheck', `Reopen the certification page and confirm the guide is still v1.2.`, 5],
+        ['day', `Check your ID name and reread <a href="#review">the tips for the day</a>. For an online exam, also run ${X(AC + 'page/computer-and-network-setup', 'the system test')} and clear your desk. Aim for about 90 seconds a question on the first pass, and flag the rest.`, 30]]]];
+
+    const doms = [
+      ['1. Agentic architecture and orchestration (27%)', '1-agentic-architecture', [CC + 'agent-sdk/agent-loop', CC + 'agent-sdk/subagents', CC + 'agent-sdk/hooks', CC + 'agent-sdk/sessions'], [
+        ['1.1 Agentic loops', 'Continue on <code>tool_use</code>, stop on <code>end_turn</code>. Never parse text to decide; an iteration cap is only a safety net. Notes: <a href="agentic-loop.html">agentic loops</a>, <a href="agent-sdk.html">Agent SDK</a>, <a href="message-roles.html">message roles</a>, <a href="api-response.html">the API response</a>, <a href="api-response.html#stop">stop reasons</a>.', 1, 'ts_1_1_multi_tool_agent_loop'],
+        ['1.2 Coordinator and subagents', 'All communication goes through the coordinator. Gaps in the report usually mean the task was split too narrowly. Notes: <a href="decomposition.html#coverage">avoiding gaps</a>, <a href="multi-agent.html">multi-agent systems</a>, <a href="hub-and-spoke.html">hub-and-spoke</a>.', 2, 'ts_1_2_coordinator_subagents'],
+        ['1.3 Spawning and context', 'A subagent starts a fresh conversation, so put findings in its prompt. It still gets CLAUDE.md, tools and permissions; a fork also gets the parent’s conversation. Several Task calls in one response run in parallel. Notes: <a href="hub-and-spoke.html">hub-and-spoke</a>, <a href="context-isolation.html">context isolation</a>.', 2, 'ts_1_3_subagent_invocation_spawning'],
+        ['1.4 Enforcement and handoff', 'If the order must hold, block it in code. A human handoff carries ID, root cause, amount and recommendation. Several problems in one message: split them, then give one answer. Notes: <a href="hooks.html#order">forcing the order</a>, <a href="hooks.html">hooks</a>, <a href="escalation.html#handoff">handoff</a>, <a href="escalation.html#several">several problems</a>.', 3, 'ts_1_4_prerequisite_enforcement'],
+        ['1.5 Hooks', 'PreToolUse blocks or redirects a call. PostToolUse cleans up results before Claude reads them. Notes: <a href="hooks.html">hooks</a>.', 3, 'ts_1_5_sdk_hooks'],
+        ['1.6 Task decomposition', 'Predictable work: a fixed chain. Open-ended work: a plan that adapts. Large reviews: per file, then across files. Notes: <a href="decomposition.html">splitting a task</a>.', 2, 'ts_1_6_task_decomposition'],
+        ['1.7 Sessions', 'Resume if context is still valid, fork to compare approaches, start fresh with a summary if tool results are stale. When you resume, say which files changed. Notes: <a href="sessions.html">sessions</a>, <a href="context-isolation.html#fork-session">fork_session</a>.', 2, 'ts_1_7_session_management']]],
+      ['2. Tool design and MCP (18%)', '2-tool-design-mcp', [PF + 'agents-and-tools/tool-use/define-tools', CC + 'mcp', CC + 'tools-reference', 'https://www.anthropic.com/engineering/writing-tools-for-agents'], [
+        ['2.1 Tool interfaces', 'The description drives selection. State inputs, examples, edge cases and when to use the other tool. Notes: <a href="tool-design.html">tool design</a>, <a href="input-schema.html">input schemas</a>.', 4, 'ts_2_1_tool_interface_design'],
+        ['2.2 Structured errors', 'Return <code>isError</code> with category, retryable flag and message. No results is not a failure. Notes: <a href="tool-errors.html">tool errors</a>.', 12, 'ts_2_2_mcp_structured_errors'],
+        ['2.3 Distribution and tool_choice', 'Give each agent only the tools its role needs. The guide’s “4–5, not 18” is an illustration, not a limit. <code>any</code> forces some tool; a named tool forces that one. Notes: <a href="tool-design.html#sets">tools for each agent</a>, <a href="tool-design.html#choice">tool_choice</a>, <a href="multi-agent.html">multi-agent systems</a>, <a href="multi-agent.html#extra">one small extra tool</a>.', 4, 'ts_2_3_tool_distribution_and_choice'],
+        ['2.4 MCP integration', 'Team servers in <code>.mcp.json</code> with env variables; personal ones in <code>~/.claude.json</code>. Resources expose catalogs. Notes: <a href="mcp.html">MCP servers</a>.', 5, 'ts_2_4_mcp_server_integration'],
+        ['2.5 Built-in tools', 'Grep searches content, Glob searches paths. If Edit finds no unique match, use Read then Write. Notes: <a href="built-in-tools.html">built-in tools</a>.', 5, 'ts_2_5_builtin_tools_usage']]],
+      ['3. Claude Code configuration and workflows (20%)', '3-claude-code-workflows', [CC + 'memory', CC + 'skills', CC + 'permissions', CC + 'headless', CC + 'best-practices'], [
+        ['3.1 CLAUDE.md hierarchy', 'A new teammate missing instructions means they sit at user level. Rules that must hold belong in permissions or hooks. Notes: <a href="claude-md.html">CLAUDE.md, rules and settings</a>.', 6, 'ts_3_1_claude_code_workflows'],
+        ['3.2 Commands and skills', 'Project folder to share, home folder for personal. <code>context: fork</code> keeps noisy output out of the main session. Notes: <a href="skills.html">skills and commands</a>.', 7, 'ts_3_2_slash_commands_and_skills'],
+        ['3.3 Path-specific rules', 'Use glob rules when files of one type are scattered, such as tests. Use a subfolder CLAUDE.md for one folder. Notes: <a href="claude-md.html#paths">rules for certain files</a>.', 6, 'ts_3_3_path_specific_rules'],
+        ['3.4 Plan mode', 'Plan for many files, several valid approaches or architecture. Execute directly for a clear, small fix. Notes: <a href="plan-mode.html">plan mode</a>.', 7, 'ts_3_4_plan_mode_and_refinement'],
+        ['3.5 Iterative refinement', 'Give 2–3 input/output examples, or tests first. Report interacting problems together, independent ones in turn. Notes: <a href="plan-mode.html#rounds">how to say what you want</a>.', 7, 'ts_3_5_iterative_refinement_interview'],
+        ['3.6 CI/CD', '<code>-p</code> avoids waits for interactive input, but doesn’t cap the run: add turn and budget limits and a job timeout. JSON output with a schema is parseable. Review in a separate session. Notes: <a href="ci.html">CI and code review</a>.', 8, 'ts_3_6_cicd_pipeline_automation']]],
+      ['4. Prompt engineering and structured output (20%)', '4-prompt-engineering', [PF + 'agents-and-tools/tool-use/overview', PF + 'build-with-claude/structured-outputs', PF + 'build-with-claude/batch-processing'], [
+        ['4.1 Explicit criteria', 'List what to report and what to skip. "Be conservative" doesn’t improve precision. Notes: <a href="prompt-criteria.html">clear criteria</a>.', 9, 'ts_4_1_explicit_criteria_classification'],
+        ['4.2 Few-shot examples', '2–4 examples of the ambiguous cases, with the reasoning, fix inconsistent output. Notes: <a href="prompt-criteria.html#examples">good examples</a>.', 9, 'ts_4_2_few_shot_and_multi_instance'],
+        ['4.3 Structured output', 'A schema guarantees shape, not truth. Make fields nullable if the source may lack them, or Claude may invent values. Notes: <a href="structured-output.html">structured output</a>.', 10, 'ts_4_3_structured_output_tool_use'],
+        ['4.4 Validation and retry', 'Retry with the specific error. Retrying can’t help if the information isn’t in the document. Notes: <a href="structured-output.html#retry">trying again</a>.', 10, 'ts_4_4_validation_retry_feedback'],
+        ['4.5 Batches', '50% cheaper, up to 24 hours, no latency guarantee. Never for a blocking check. Resubmit failures by <code>custom_id</code>. Notes: <a href="batch-api.html">batches</a>.', 8, 'ts_4_5_message_batches_api'],
+        ['4.6 Multi-pass review', 'A fresh instance reviews better than the author session. Per-file passes, then one integration pass. Notes: <a href="ci.html#review">independent review</a>, <a href="decomposition.html#review">many files</a>.', 8, 'ts_4_6_multi_pass_review']]],
+      ['5. Context management and reliability (15%)', '5-context-reliability', [PF + 'build-with-claude/context-windows', CC + 'context-window', 'https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents'], [
+        ['5.1 Preserving context', 'Keep amounts, dates and IDs in a "case facts" block outside the summary. Trim tool output. Key points first. Notes: <a href="context-budget.html">context and budget</a>, <a href="message-roles.html#assistant">why you resend the history</a>.', 11, 'ts_5_1_context_preservation'],
+        ['5.2 Escalation', 'Escalate on a direct request, a policy gap or no progress. Sentiment and self-rated confidence are poor triggers. Notes: <a href="escalation.html">escalation triggers</a>.', 12, 'ts_5_2_escalation_and_provenance'],
+        ['5.3 Error propagation', 'Recover locally first, then pass up failure type, what was tried and partial results. Don’t hide errors or abort everything. Notes: <a href="tool-errors.html#local">who should fix it</a>, <a href="hub-and-spoke.html#errors">when a subagent fails</a>.', 12, 'ts_5_3_error_propagation_coverage'],
+        ['5.4 Large codebases', 'Vague answers signal degraded context. Use scratchpads, subagents, <code>/compact</code> and saved state. Notes: <a href="built-in-tools.html#explore">exploring code</a>, <a href="built-in-tools.html#long">when the context is full</a>.', 11, 'ts_5_4_scratchpads_and_human_review'],
+        ['5.5 Human review', '97% overall can hide one bad document type. Check by type and field, and sample high-confidence results too. Notes: <a href="human-review.html">human review</a>.', 12, 'ts_5_5_human_review_calibration'],
+        ['5.6 Provenance', 'Keep each claim tied to its source and date. Report conflicting figures with attribution; don’t pick one. Notes: <a href="provenance.html">sources and conflicts</a>.', 12, 'ts_5_6_provenance_and_uncertainty']]]];
+
+    // Bruniaux cheat sheets for each domain
+    const CARDS = [[['m16-multi-agent-topologie', 'agent topologies'], ['m17-multi-agent-communication-trust', 'communication and trust'], ['m11-hooks-evenements-systeme', 'hook events'], ['m03-sessions-continuite', 'sessions']], [['t11-search-tools-decision', 'search tools'], ['t12-mcp-servers-overview', 'MCP servers']], [['t05-hierarchie-configuration', 'configuration levels'], ['c06-configuration-decision-guide', 'where to configure'], ['c04-commands-skills-plugins-agents', 'skills, plugins and agents'], ['m10-skills', 'skills'], ['m05-plan-mode', 'plan mode'], ['m15-tdd-bdd-sdd', 'tests first'], ['t02-mode-non-interactif', 'non-interactive mode']], [], [['m02-context-management', 'context management'], ['m04-compact-vs-clear', 'compact or clear']]];
+
+    const newt = [
+      ['Choosing CLAUDE.md, permission rules or hooks (3.1)', 'Preference: CLAUDE.md. Prohibition: a deny rule in settings. Action that must run every time: a hook. Rules are checked deny, then ask, then allow; the first match wins.', `${C(6)}, ${C(3)}, ${X(CC + 'permissions', 'docs')}`],
+      ['<code>--max-turns</code>, <code>--max-budget-usd</code> (3.6)', 'Both cap a non-interactive (<code>-p</code>) run. The budget uses an estimate and spend can go past it, so leave headroom.', `${C(8)}, ${X(CC + 'cli-reference', 'docs')}`],
+      ['<code>--system-prompt</code>, <code>--append-system-prompt</code> (3.6)', 'The first replaces the default prompt; the second adds to it.', `${C(8)}, ${X(CC + 'cli-reference', 'docs')}`],
+      ['<code>REVIEW.md</code> (3.6)', 'Instructions for code review only: what to flag and skip. The managed Code Review reads it from the base or default branch, never from the PR’s own changes. Skipping paths, lowering severity and capping minor comments need the root file on a protected default branch.', `${C(8)}, ${X(CC + 'code-review-customize', 'docs')}`],
+      ['Sliding windows and tool definition size (5.1)', 'A sliding window drops the oldest turns or search results, so save key facts first (<a href="context-budget.html#choose">notes</a>). Tool definitions sent with a request use context even if no tool is called. Load fewer, or defer them with tool search.', `${C(11)} (tool definitions), ${X(PF + 'build-with-claude/context-windows', 'docs')}, ${X(PF + 'agents-and-tools/tool-use/tool-search-tool', 'tool search')}`]];
+
+    const scen = [
+      ['1. Customer support agent', 3, '1, 2, 5', 'Prerequisite checks before refunds; hook or prompt; when to escalate; what a handoff contains; keeping case facts', 'scenario_1_customer_support', `${G(25, 'exercise 1')}`],
+      ['2. Code generation with Claude Code', 4, '3, 5', 'CLAUDE.md, rule or skill; plan mode or direct; project or user scope; managing long sessions', 'scenario_2_code_generation', `${G(26, 'exercise 2')}`],
+      ['3. Multi-agent research', 4, '1, 2, 5', 'How to split the topic; what to pass to subagents; parallel calls; partial failures; conflicting sources', 'scenario_3_multi_agent_research', `${G(27, 'exercise 4')}`],
+      ['4. Developer productivity', 4, '2, 3, 1', 'Which built-in tool; when to add an MCP server; exploring a large codebase; subagents for noisy searches', 'scenario_4_developer_productivity', `${G(26, 'exercise 2')}`],
+      ['5. Claude Code in CI', 4, '3, 4', 'Non-interactive runs and their limits; parseable output; review criteria that cut false positives; batch or real time', 'scenario_5_continuous_integration', `${G(26, 'exercise 2')}, <a href="practice.html">practice questions</a>`],
+      ['6. Structured data extraction', 4, '4, 5', 'Schema design and nullable fields; retry with errors; what a retry can’t fix; batches; sending items to human review', 'scenario_6_structured_data_extraction', `${G(27, 'exercise 3')}`]];
+
+    const conf = [
+      ['Deciding when a support agent escalates', 'No', 'A model’s own rating is a poor guide to how hard the case is. Use explicit criteria: a direct request, a policy gap, no progress.', `${G(21, '5.2, p.21')}; ${G(29, 'sample question 3')}`],
+      ['“Report only high-confidence findings” in a review prompt', 'No', 'It doesn’t improve precision. Name the kinds of issue to report and to skip.', G(16, '4.1, p.16')],
+      ['A confidence value next to each review finding', 'Yes, for routing', 'It helps decide what gets a closer look. It doesn’t replace the review.', G(20, '4.6, p.20')],
+      ['Field-level scores in extraction, to choose what people check', 'Yes, once calibrated', 'Set thresholds on labeled data, by field and document type. Keep sampling high-confidence results to catch new errors.', G(23, '5.5, p.23')]];
+
+    const drift = [
+      ['Grep and Glob', 'Built-in tools for searching content and finding files', `Still the exam answer. But on macOS, Linux and WSL, Claude Code leaves them out by default and searches with <code>grep</code> and <code>find</code> in Bash. Name them in <code>--allowedTools</code>, or in a subagent that has no Bash, to get them back. ${X(CC + 'tools-reference', 'Docs')}`],
+      ['Subagent context', 'Subagents don’t inherit the coordinator’s context', `True of the conversation history. They still get CLAUDE.md, tool definitions, permission rules and thinking settings. A fork inherits the conversation too. ${X(CC + 'agent-sdk/subagents', 'Docs')}`],
+      ['Tool definitions', 'They take up context', `On the API, yes, for every tool you send. Claude Code defers MCP tools by default: only names and server instructions load at the start. ${X(CC + 'mcp', 'Docs')}`],
+      ['Tools per agent', 'Contrasts 4–5 with 18', `Selection gets worse beyond about 30–50 loaded tools; tool search helps from about 10. The principle is the same: load only what is relevant. ${X(PF + 'agents-and-tools/tool-use/tool-search-tool', 'Docs')}`],
+      ['Subagent tool', '<code>Task</code>; <code>allowedTools</code> must include it', `Renamed <code>Agent</code> in Claude Code 2.1.63; <code>Task(...)</code> still works as an alias. ${X(CC + 'sub-agents', 'Docs')}`],
+      ['<code>allowed-tools</code> in a skill', 'Restricts what the skill can use', `Pre-approves tools; it doesn’t restrict. <code>disallowed-tools</code> blocks them. ${X(CC + 'skills', 'Docs')}`],
+      ['Slash commands', '<code>.claude/commands/</code>', `Merged into skills. Old command files still work. ${X(CC + 'skills', 'Docs')}`],
+      ['Path-scoped rules', 'Load when editing matching files', `Load on Read, Write or Edit of a matching file. ${X(CC + 'memory', 'Docs')}`],
+      ['<code>@import</code> depth', 'Not stated. The quick-reference PDF says 5', `Four hops at most. ${X(CC + 'memory', 'Docs')}`],
+      ['<code>stop_reason</code>', '<code>tool_use</code>, <code>end_turn</code>', `Also <code>max_tokens</code>, <code>stop_sequence</code>, <code>pause_turn</code>, <code>refusal</code>, <code>model_context_window_exceeded</code> and others. <a href="api-response.html#stop">What to do for each</a>. ${X(PF + 'build-with-claude/handling-stop-reasons', 'Docs')}`],
+      ['Structured output', 'Tool use with a JSON schema is the most reliable way', `There is also a native option, <code>output_config.format</code>, plus <code>strict: true</code> on tools. ${X(PF + 'build-with-claude/structured-outputs', 'Docs')}`],
+      ['Batches and tools', 'No multi-turn tool calling within one request', `Tool use can be batched, but your code can’t run a tool in the middle of a request. ${X(PF + 'build-with-claude/batch-processing', 'Docs')}`]];
+
+    const prac = [
+      [G(28, 'Official sample questions'), '12', 'Start here. The retired official practice exam has no replacement.'],
+      [L('pre', 'cca-f/practice-questions.md', 'preporato'), '30', 'Diagnostic before you study.'],
+      [L('dip', 'practice_exam_bank_300/README.md', 'dip4k bank'), '385', 'Drills by domain: sets 1, 2, 5, 8, 11, and 12 as an extra mock. Skip sets 6 and 9, and skim 3 and 10: they spend time on caching, OAuth, extended thinking and governance, which the exam excludes or doesn’t list. Set filenames use different domain numbers from the exam.'],
+      ['<a href="practice.html">This roadmap’s own questions</a>', '26', 'Drill in week 2. Written from guide v1.2 and the current docs, on the topics that the other sets may miss.'],
+      [X('https://www.linkedin.com/posts/purcellmatthew_ccar-f-practice-exam-questions-v2-ugcPost-7491707994921938944-FhH5', 'Matthew Purcell v2 (PDF)'), '60', 'Timed mock 1. Covers all six scenarios.'],
+      [L('pl', 'exams/ccar-f/practice.en.md', 'paullarionov') + ' · ' + X('https://claude-guides.com/practice/#/ccar-f', 'online'), '60 + 60', 'Timed mock 2. The second set, the ' + X('https://claude-guides.com/practice/#/ccar-f-practical', 'practical test') + ', contains the official samples, so use it only as a drill.'],
+      [L('ut', 'mock-exam/exam-2-questions.md', 'utkarsh1agarwal') + ' · ' + X(MOCK, 'online player'), '6 × 60', 'Final mocks: exam 2, then 4, 5 or 6 (hard mode). Exams 1–3 overlap, so use 1 and 3 only as extra drills.'],
+      [X('https://github.com/Amey-Thakur/CLAUDE-CERTIFICATIONS/blob/e921bd2084dfcf1b6f77cb0ef95cb0975ed332df/architect-foundations/practice-questions.md', 'Amey Thakur: practice') + ', ' + [1, 2, 3].map(n => X(`https://github.com/Amey-Thakur/CLAUDE-CERTIFICATIONS/blob/e921bd2084dfcf1b6f77cb0ef95cb0975ed332df/architect-foundations/mock-exam-${n}.md`, `mock ${n}`)).join(', ') + ' · ' + X('https://amey-thakur.github.io/CLAUDE-CERTIFICATIONS/guide/quiz.html', 'online'), '50 + 3 × 15', 'For the online version, first choose Architect – Foundations: it opens on another exam. Extra drills with a reason for each answer. Don’t use them to measure readiness: the right answer is the longest option in 84 of the 95. They were written before guide v1.2. The ' + X('https://amey-thakur.github.io/CLAUDE-CERTIFICATIONS/guide/exam-simulator.html?exam=architect-foundations', 'timed simulator') + ' draws from the same questions, so use it to practise pacing.'],
+      [L('fc', 'README.md', 'argami flashcards') + ' · ' + X('https://argami.github.io/ccarflashcards/ccarflashcards.html', 'app'), '347 cards', 'Weak spots and short breaks. English and Spanish.']];
+
+    const review = [
+      ['Agent loop', 'Continue on <code>tool_use</code>, stop on <code>end_turn</code>. An iteration cap is a safety net, not the main way to stop. Never look for phrases like “done” in the text.', G(5, '1.1')],
+      ['Subagents', 'They don’t see the coordinator’s conversation, so pass what they need in the prompt. They return findings, not raw documents.', G(6, '1.3')],
+      ['Hard limits', 'Rules that must always hold go in code: a hook or a prerequisite check, not a prompt.', G(7, '1.4, 1.5')],
+      ['Fixed or adaptive steps', 'Can you list the steps in advance? Then use prompt chaining. If each finding changes the next step, let the agent adapt.', G(8, '1.6')],
+      ['Tool choice', 'Claude picks tools by their descriptions. Make similar tools clearly different, or rename or split them.', G(9, '2.1')],
+      ['Tool errors', 'Set <code>isError</code>. Return a category, whether a retry can help, and a readable description.', G(9, '2.2')],
+      ['Project instructions', 'CLAUDE.md at user, project and directory level for what always applies. <code>.claude/rules/</code> with paths for some files. A skill for a task you start on demand.', G(12, '3.1–3.3')],
+      ['Plan mode', 'For large changes, several valid approaches or architecture decisions. Make small, clear changes directly.', G(14, '3.4')],
+      ['Claude Code in CI', '<code>-p</code> to run without prompts, <code>--output-format json</code> and <code>--json-schema</code> for output that a script can read.', G(15, '3.6')],
+      ['False positives', 'Say what to report and what to skip, with examples for each severity. “Be conservative” doesn’t help.', G(16, '4.1')],
+      ['Missing data', 'Make a field nullable if the source may not have it. A required field invites an invented value.', G(17, '4.3')],
+      ['Validation errors', 'Retry with the document, the failed output and the exact error. A retry can’t find information that isn’t in the source.', G(18, '4.4')],
+      ['Batch or real time', 'Is anyone waiting? If not, batch: 50% cheaper, up to 24 hours, <code>custom_id</code> to match results. No multi-turn tool use within a request.', G(19, '4.5')],
+      ['Escalation', 'When the customer asks for a person, the policy has a gap, or there is no progress. Not on tone or the model’s own confidence.', G(21, '5.2')],
+      ['Failing subagents', 'Report what failed, what was tried, partial results and alternatives. Don’t hide the error, and don’t stop everything for one failure.', G(22, '5.3')],
+      ['Measuring accuracy', 'Check by document type and field, because a good average hides weak spots. Sample high-confidence results too.', G(23, '5.5')],
+      ['Sources', 'Keep each claim with its source and date through every step. Report conflicts instead of picking one.', G(24, '5.6')]];
+
+    const lib = [
+      [G(1, 'Exam guide v1.2'), '<strong>Scope</strong>', 'The official guide. Check the certification page for a newer version.'],
+      [L('vk', 'README.md', 'vkorost book'), '<strong>Main text</strong>', `12 chapters with a ${L('vk', 'book/chapters/98b-coverage-map.md', 'map to all 30 tasks')}. The author failed, filled the gaps, then passed. The ${X('https://github.com/vkorost/claude-certified-architect-guide/releases/latest', 'PDF and EPUB')} are the August 2026 edition; the chapters in the repo were updated in November.`],
+      [L('dip', 'README.md', 'dip4k code'), '<strong>Main code</strong>', 'A Python example for every task, plus scenario simulations. Its README says the tests run offline. It counts 27 tasks, but the guide has 30.'],
+      [L('ut', 'README.md', 'utkarsh1agarwal'), '<strong>Main mocks</strong>', `Also a good second explanation: ${X('https://utkarsh1agarwal.github.io/claude-architect-exam-guide/guide/', 'web guide')}.`],
+      [L('pl', 'guide_en.md', 'paullarionov guide'), 'Second source', 'Study guide in 18 languages, with Anki decks. It lists scenarios 7 and 8, which are not in the official guide.'],
+      [L('pre', 'cca-f/guide.md', 'preporato guide'), 'Second source', 'Shorter single-file guide. Also covers the other four Claude exams.'],
+      [L('ilouh', 'README.md', 'ilouhmam2'), 'Quick read', 'One page of wrong-answer patterns. Read it before your first mock.'],
+      [X('https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160', 'Packt video course'), 'Video course', `By ${X('https://www.linkedin.com/in/reachguptakaran/', 'Karan Gupta')}. <a href="course-map.html">All 46 lessons matched to exam tasks</a>. The lessons that I took are in the <a href="notes.html">study notes</a>.`],
+      [X('https://www.packtpub.com/en-us/product/the-claude-certified-architect-study-guide-9781808828126', 'Vaughan’s study guide'), 'Book', `By Daniel Vaughan (Packt, November 2026, paid). To read more. Part 1 is about this exam; the rest prepares for the Professional exam.`],
+      [X('https://cc.bruniaux.com/glossary', 'Bruniaux glossary'), 'Quick lookup', `Short definitions of Claude Code and API terms, also on ${X('https://cc.bruniaux.com/guide/glossary/', 'one page')}. Confirm details in the official docs.`],
+      [X('https://cc.bruniaux.com/cheatsheets/#catalogue', 'Bruniaux cheat sheets'), 'Quick review', '58 one-page cards on Claude Code. They aren’t written for this exam, so follow the guide where they differ. The useful ones are linked under each domain.'],
+      [X('https://www.linkedin.com/posts/purcellmatthew_ccar-f-exam-quick-reference-ugcPost-7491711563893039104-Q1VM', 'Matthew Purcell’s quick reference (PDF)'), 'Last-day review', '3 pages of facts to memorize.'],
+      [X('https://amey-thakur.github.io/CLAUDE-CERTIFICATIONS/', 'Amey Thakur’s guide'), 'Rules and drills', 'Clear pages on ' + X('https://amey-thakur.github.io/CLAUDE-CERTIFICATIONS/guide/policies.html', 'the exam policies') + ' and ' + X('https://amey-thakur.github.io/CLAUDE-CERTIFICATIONS/guide/confusions.html', 'easily confused topics') + ' for all five Claude exams. Its page for this exam doesn’t follow guide v1.2 yet, so check the scope here.'],
+      [L('rpg', 'README.md', 'ccarf-rpg') + ' · ' + X('https://argami.github.io/ccarf-rpg/', 'play'), 'Optional', 'A 3D quiz game using the flashcards. Fun, not efficient.']];
+
+    const $ = s => document.querySelector(s);
+    const rows = a => a.map(r => `<tr><th>${r[0]}</th>${r.slice(1).map(c => `<td>${c}</td>`).join('')}</tr>`).join('');
+    const dur = m => m < 60 ? `${m} min` : `${+(m / 60).toFixed(1)} h`, sum = s => s.reduce((n, x) => n + x[2], 0);
+    $('#hrs').textContent = Math.round(weeks.reduce((n, w) => n + sum(w[1]), 0) / 60);
+    $('#weeks').innerHTML = weeks.map(([t, s]) => `<h3>${t} · about ${dur(sum(s))}</h3><ul class="steps">${s.map(([id, h, m]) => `<li><label><input type="checkbox" id="s-${id}"><span>${h} <span class="t">${dur(m)}</span></span></label></li>`).join('')}</ul>`).join('');
+    const TP = { '1.1': 5, '1.2': 5, '1.3': 6, '1.4': 7, '1.5': 7, '1.6': 8, '1.7': 8, '2.1': 9, '2.2': 9, '2.3': 10, '2.4': 11, '2.5': 11, '3.1': 12, '3.2': 13, '3.3': 13, '3.4': 14, '3.5': 15, '3.6': 15, '4.1': 16, '4.2': 17, '4.3': 17, '4.4': 18, '4.5': 19, '4.6': 20, '5.1': 20, '5.2': 21, '5.3': 22, '5.4': 22, '5.5': 23, '5.6': 24 };
+    const LV = ['Not started', 'Learning', 'Nearly there', 'Mastered'], WT = [27, 18, 20, 20, 15];
+    const tasks = doms.flatMap(d => d[3].map(x => x[0]));
+    $('#doms').innerHTML = doms.map(([t, g, docs, ts], i) => `<h3>${t}</h3>
+<div class="tw" tabindex="0" role="region" aria-label="Domain ${i + 1} tasks"><table><thead><tr><th>Task</th><th>The rule</th><th>Read</th><th>Code</th><th>My level</th></tr></thead><tbody>${rows(ts.map(([a, b, c, d]) => [G(TP[a.slice(0, 3)], a), b, C(c), L('dip', `domain${i + 1}/${d}`, 'folder'), `<select data-t="${a.slice(0, 3)}" aria-label="My level for ${a}">${LV.map((l, n) => `<option value="${n}">${l}</option>`).join('')}</select>`]))}</tbody></table></div>
+<p>Second explanation: ${X(`https://utkarsh1agarwal.github.io/claude-architect-exam-guide/guide/foundations/domain-${g}.html`, 'utkarsh1agarwal')} · Cheat sheet: ${L('dip', `domain${i + 1}/CHEATSHEET.md`, 'dip4k')} · Official: ${docs.map(u => X(u, u.split('/').pop().replace(/-/g, ' '))).join(', ')}${CARDS[i].length ? ` · Bruniaux cards: ${CARDS[i].map(([s, t]) => X(`https://cc.bruniaux.com/cheatsheets/${s}/`, t)).join(', ')}` : ''}</p>`).join('');
+    $('#newt').innerHTML = rows(newt); $('#driftt').innerHTML = rows(drift); $('#prac').innerHTML = rows(prac); $('#libt').innerHTML = rows(lib); $('#conft').innerHTML = rows(conf); $('#revt').innerHTML = rows(review);
+    $('#scent').innerHTML = rows(scen.map(([n, p, d, w, f, e]) => [G(p, n), d, w, `${L('dip', `scenarios/${f}/SCENARIO_GUIDE.md`, 'guide')}, ${e}`]));
+    $('#vert').innerHTML = rows(Object.values(R).map(([d, o, h]) => [`<a href="https://github.com/${o}/${d}/tree/${h}">${o}/${d}</a>`, `<code>${h}</code>`]));
+    document.querySelectorAll('a[data-g]').forEach(a => a.href = V12 + '#page=' + a.dataset.g);
+    // run then() if scripts/setup.sh has saved the guide in pdfs/, which only happens in a local copy
+    const withLocalGuide = then => {
+      if (location.hostname.endsWith('.github.io')) return;
+      const s = document.createElement('script'); s.src = 'pdfs/ready.js'; s.onload = () => { if (window.localGuide) then('pdfs/exam-guide-v1.2.pdf') }; document.head.append(s);
+    };
+    withLocalGuide(file => document.querySelectorAll('a').forEach(a => { if (a.href.startsWith(V12)) a.href = file + a.hash }));
+    document.querySelectorAll('a[data-r]').forEach(a => a.outerHTML = L(a.dataset.r, a.dataset.p, a.textContent));
+
+    // ---- saved progress: s-<step>: boolean, lv: {task: 0-3}, mocks: [...], miss: [...]
+    const KEY = 'ccarf-roadmap'; let st = {};
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+    const frac = s => { const m = /^(\d+)\/(\d+)$/.exec(String(s ?? '').trim()); return m && +m[2] > 0 && +m[1] <= +m[2] ? [+m[1], +m[2]] : null };
+    const pct = ([a, b]) => Math.round(a / b * 100);
+    // keep only well-formed data, so a damaged or foreign file can't break the page
+    const clean = x => {
+      const o = {}; if (!x || typeof x !== 'object' || Array.isArray(x)) x = {};
+      for (const k in x) if (/^s-[\w-]+$/.test(k) && x[k] === true) o[k] = true;
+      o.lv = {}; for (const t of tasks) { const k = t.slice(0, 3), v = x.lv?.[k]; if ([1, 2, 3].includes(v)) o.lv[k] = v }
+      const text = v => typeof v === 'string' ? v : '';
+      const day = d => /^\d{4}-\d\d-\d\d$/.test(text(d)) && !isNaN(Date.parse(d));
+      const score = v => frac(text(v)) ? v.trim() : '';
+      o.mocks = (Array.isArray(x.mocks) ? x.mocks : []).filter(m => m && day(m.d) && score(m.a)).map(m => ({ d: m.d, k: Object.hasOwn(SETS, text(m.k)) ? m.k : 'other', n: text(m.n), a: score(m.a), m: Number.isInteger(m.m) && m.m > 0 ? m.m : 0, by: [0, 1, 2, 3, 4].map(i => score(m.by?.[i])), timed: m.timed === true, unseen: m.unseen === true }));
+      o.miss = (Array.isArray(x.miss) ? x.miss : []).filter(m => m && day(m.d) && Object.hasOwn(TP, text(m.t))).map(m => ({ d: m.d, t: m.t, s: text(m.s), c: text(m.c) }));
+      return o
+    };
+    const load = () => { try { st = clean(JSON.parse(localStorage.getItem(KEY))) } catch { st = clean({}) } };
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)) } catch { $('#bk').textContent = 'This browser is not saving progress. Export it before you close the page.' } draw() };
+    // [label, group, problem]. Sets in one group share questions, so only the first attempt in a group can count.
+    const SETS = {
+      official: ['Official samples', 'official', 'not a full mock'], pre: ['preporato diagnostic', 'pre', 'not a full mock'], v12: ['This roadmap’s own questions', 'v12', 'not a full mock'], dip: ['dip4k set', 'dip', 'a drill, not a full mock'], amey: ['Amey Thakur questions or simulator', 'amey', 'the right answer is usually the longest, so scores run high'],
+      purcell: ['Purcell 60', 'purcell'], pl: ['paullarionov main set', 'pl'], plp: ['paullarionov practical test', 'plp', 'it contains the official samples'],
+      ut1: ['utkarsh1agarwal exam 1', 'ut123'], ut2: ['utkarsh1agarwal exam 2', 'ut123'], ut3: ['utkarsh1agarwal exam 3', 'ut123'], ut4: ['utkarsh1agarwal exam 4', 'ut4'], ut5: ['utkarsh1agarwal exam 5', 'ut5'], ut6: ['utkarsh1agarwal exam 6', 'ut6'], other: ['Other', '']
+    };
+    const label = m => m.k === 'other' || m.k === 'dip' && m.n ? `${m.k === 'dip' ? 'dip4k ' : ''}${m.n || 'unnamed'}` : SETS[m.k][0];
+    const group = m => SETS[m.k][1] || 'other:' + m.n.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+    // Question numbers in each mock that closely match another set, from duplicates.md. Update after rerunning scripts/check_duplicates.py.
+    const SHARED = { purcell: { ut2: ["6.6"] }, ut1: { plp: ["18", "46", "47"], ut4: ["3", "34"], official: ["18", "25", "47"], ut6: ["25"] }, ut2: { purcell: ["55"], official: ["6", "24", "54"], plp: ["24", "54"], ut6: ["24"] }, ut3: { official: ["6", "16", "31", "40"], plp: ["6", "16", "22", "31", "40"] }, ut4: { ut1: ["3", "34"] }, ut6: { ut1: ["26"], ut2: ["26"] } };
+    // how many questions in this mock you had already met; the plan starts with the official samples, so those always count as met
+    const met = (m, before) => new Set(Object.entries(SHARED[m.k] || {}).flatMap(([k, q]) => k === 'official' || before.has(k) ? q : [])).size;
+    // why a result can't count toward readiness, or '' if it does. Questions already met are left out, assuming you got them right.
+    const problem = (m, first, n) => {
+      const [a, b] = frac(m.a), by = m.by.map(frac), full = by.every(Boolean), add = i => by.reduce((s, x) => s + x[i], 0);
+      return SETS[m.k][2] || (b < 60 ? 'fewer than 60 questions' : !first ? 'an earlier attempt used this set or one that shares its questions' : !m.unseen ? 'seen before' : !m.timed ? 'not timed' : !(m.m >= 1) ? 'minutes missing' : m.m > 120 ? 'over 120 minutes' : (a - n) / (b - n) < .8 ? `below 80%${n ? ` without the ${n} already seen` : ''}` : !full ? 'a domain score is missing' : add(0) !== a || add(1) !== b ? 'domain scores don’t add up to the total' : by.some(x => x[0] / x[1] < .7) ? 'a domain is below 70%' : '')
+    };
+    const boxes = [...document.querySelectorAll('.steps input')], lvs = [...document.querySelectorAll('select[data-t]')];
+    $('#m-dom').innerHTML = doms.map((d, i) => `<div><label class="f" for="m-${i}">Domain ${i + 1}</label><input id="m-${i}" name="b${i}" pattern="\\d+/\\d+" aria-describedby="m-h" autocomplete="off"></div>`).join('');
+    $('#m-k').innerHTML = '<option value="">Choose a set</option>' + Object.entries(SETS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('');
+    $('#e-t').innerHTML = '<option value="">Choose a task</option>' + tasks.map(t => `<option value="${t.slice(0, 3)}">${t}</option>`).join('');
+    const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-') };
+    const newest = k => st[k].map((m, i) => [m, i]).sort((a, b) => b[0].d.localeCompare(a[0].d) || b[1] - a[1]);
+
+    function draw() {
+      boxes.forEach(b => b.checked = !!st[b.id]); lvs.forEach(s => s.value = st.lv[s.dataset.t] || 0);
+      const n = boxes.filter(b => b.checked).length; $('#pg').max = boxes.length; $('#pg').value = n; $('#pt').textContent = `${n} of ${boxes.length} steps`;
+      const mocks = newest('mocks');
+      $('#domt').innerHTML = rows(doms.map((d, i) => {
+        const ts = d[3].map(x => x[0].slice(0, 3)), sc = mocks.map(([m]) => frac(m.by[i])).filter(Boolean), all = sc.reduce((s, x) => [s[0] + x[0], s[1] + x[1]], [0, 0]);
+        return [d[0].replace(/ \(.*/, ''), WT[i] + '%', `${ts.filter(t => st.lv[t] === 3).length} of ${ts.length} tasks`, sc[0] ? `latest ${pct(sc[0])}%` : 'no score yet', all[1] ? `${all[0]} of ${all[1]} right (${pct(all)}%)` : 'none logged', `${st.miss.filter(m => +m.t[0] === i + 1).length} mistakes`]
+      }));
+      // readiness: this plan's rule, stated in week 5
+      const seen = new Set(), before = new Set(), state = new Map(), old = new Map();
+      for (const [m, i] of [...mocks].reverse()) { const g = group(m), n = met(m, before); old.set(i, n); state.set(i, problem(m, !seen.has(g), n)); seen.add(g); before.add(m.k) }
+      const pass = [...state.values()].filter(x => !x).length, ms = tasks.filter(t => st.lv[t.slice(0, 3)] === 3).length, ready = pass >= 2 && ms === tasks.length;
+      $('#gate').innerHTML = `<p><strong>${ready ? 'Ready to book, by this plan’s rule.' : 'Not ready yet, by this plan’s rule.'}</strong> Qualifying mocks: ${Math.min(pass, 2)} of 2. Tasks mastered: ${ms} of ${tasks.length}.</p>
+  <p class="hint">You need two different mocks. Each must have 60 or more questions, be your first attempt, take at most 120 minutes, score 80% or more, and have every domain at 70% or more. utkarsh1agarwal exams 1–3 share questions, so they count as one. Questions that you had already met in the official samples or an earlier logged set are taken out of the total, as if you got them right; domain scores aren’t adjusted. This is this plan’s rule, not an official one, and a domain can have as few as 9 questions, so one lucky or unlucky set means little.</p>`;
+      $('#mockt').innerHTML = mocks.length ? mocks.map(([m, i]) => `<tr><th>${m.d}</th><td>${esc(label(m))}</td><td>${m.a} (${pct(frac(m.a))}%)${m.m ? `, ${m.m} min` : ''}</td><td>${m.by.map((b, j) => frac(b) ? `D${j + 1} ${pct(frac(b))}%` : '').filter(Boolean).join(', ') || 'not recorded'}</td><td>${m.timed ? 'timed' : 'untimed'}, ${m.unseen ? 'unseen' : 'seen before'}</td><td>${state.get(i) ? `no: ${state.get(i)}` : old.get(i) ? `yes, as ${frac(m.a)[0] - old.get(i)}/${frac(m.a)[1] - old.get(i)} without the ${old.get(i)} already seen` : 'yes, counts'}</td><td><button type="button" data-del="mocks" data-i="${i}" aria-label="Delete ${esc(label(m))}, ${m.d}">Delete</button></td></tr>`).join('') : '<tr><td colspan="7">No results yet.</td></tr>';
+      const cnt = {}; st.miss.forEach(m => cnt[m.t] = (cnt[m.t] || 0) + 1);
+      const rep = Object.entries(cnt).filter(x => x[1] > 1).sort((a, b) => b[1] - a[1]);
+      $('#rep').innerHTML = rep.length ? `<strong>Repeated mistakes, study these next:</strong> ${rep.map(([t, c]) => `${esc(tasks.find(x => x.startsWith(t)))} (${c})`).join(', ')}` : 'Tasks that you miss more than once will be listed here.';
+      $('#misst').innerHTML = st.miss.length ? newest('miss').map(([m, i]) => `<tr><th>${m.d}</th><td>${esc(tasks.find(x => x.startsWith(m.t)))}</td><td>${esc(m.s)}</td><td>${esc(m.c)}</td><td><button type="button" data-del="miss" data-i="${i}" aria-label="Delete mistake ${esc(m.s)}, ${m.d}">Delete</button></td></tr>`).join('') : '<tr><td colspan="5">No mistakes logged yet.</td></tr>';
+    }
+    boxes.forEach(b => b.addEventListener('change', () => { if (b.checked) st[b.id] = true; else delete st[b.id]; save() }));
+    lvs.forEach(s => s.addEventListener('change', () => { st.lv[s.dataset.t] = +s.value; save() }));
+    $('#mock').addEventListener('submit', e => {
+      e.preventDefault(); const f = e.target.elements, by = [0, 1, 2, 3, 4].map(i => f['b' + i].value.trim()), say = (el, t) => { $('#m-e').textContent = t; el.focus() };
+      if (f.k.value === 'other' && !f.n.value.trim()) return say(f.n, 'Give this set a name.');
+      const tot = frac(f.a.value); if (!tot) return say(f.a, 'The total must be right/asked, such as 48/60.');
+      for (let i = 0; i < 5; i++)if (by[i] && !frac(by[i])) return say(f['b' + i], `Domain ${i + 1} must be right/asked, such as 12/16.`);
+      if (by.every(Boolean)) { const s = by.map(frac).reduce((a, b) => [a[0] + b[0], a[1] + b[1]], [0, 0]); if (s[0] !== tot[0] || s[1] !== tot[1]) return say(f.b0, `The domains add up to ${s[0]}/${s[1]}, but the total is ${tot[0]}/${tot[1]}.`) }
+      st.mocks.push({ d: f.d.value, k: f.k.value, n: f.n.value.trim(), a: f.a.value.trim(), m: +f.m.value || 0, by, timed: f.timed.checked, unseen: f.unseen.checked });
+      e.target.reset(); f.d.value = today(); save(); $('#m-e').textContent = 'Saved.';
+    });
+    $('#miss').addEventListener('submit', e => {
+      e.preventDefault(); const f = e.target.elements; st.miss.push({ d: f.d.value, t: f.t.value, s: f.s.value.trim(), c: f.c.value.trim() });
+      e.target.reset(); f.d.value = today(); save(); $('#e-e').textContent = 'Saved.';
+    });
+    document.addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b && confirm(b.getAttribute('aria-label') + '?')) { st[b.dataset.del].splice(+b.dataset.i, 1); save() } });
+    $('#exp').addEventListener('click', () => {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: KEY, saved: today(), data: st }, null, 1)], { type: 'application/json' }));
+      a.download = `ccarf-progress-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); $('#bk').textContent = 'Exported to your downloads folder.';
+    });
+    $('#imp').addEventListener('click', () => $('#impf').click());
+    $('#impf').addEventListener('change', async e => {
+      const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+      try {
+        const j = JSON.parse(await file.text()); if (j.app !== KEY) throw 0; const d = clean(j.data);
+        if (!confirm(`Replace the progress saved here with ${file.name} (${d.mocks.length} results, ${d.miss.length} mistakes)?`)) return;
+        st = d; $('#bk').textContent = 'Imported.'; save();
+      } catch { $('#bk').textContent = 'That file isn’t a progress export from this page. Nothing was changed.' }
+    });
+    $('#rst').addEventListener('click', () => { if (confirm('Delete all saved steps, levels, results and mistakes? This can’t be undone unless you exported them.')) { st = clean({}); $('#bk').textContent = 'Everything was reset.'; save() } });
+    addEventListener('storage', e => { if (e.key === KEY || e.key === null) { load(); draw() } });
+    addEventListener('pageshow', e => { if (e.persisted) { load(); draw() } });
+    $('#m-d').value = $('#e-d').value = today(); load(); draw();
+    // the menu can wrap onto more lines, so keep section headings below its real height.
+    // This runs last, because the step count drawn above can make the menu wrap.
+    const bar = $('.bar');
+    const fit = () => {
+      const fixed = getComputedStyle(bar).position === 'sticky';
+      document.documentElement.style.scrollPaddingTop = fixed ? `${bar.offsetHeight + 16}px` : '';
+    };
+    fit(); new ResizeObserver(fit).observe(bar);
+    // the browser may have jumped to a linked section before the tables above it were filled in
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+  </script>
+  <script src="offline.js"></script>
+</body>
+
 </html>

@@ -6,25 +6,34 @@ This is an unofficial project, not affiliated with Anthropic. It contains no rea
 
 > **Check first that you can register.** The exam is only open to people whose company is in the Claude Partner Network, using a company email address. See the [eligibility page](https://anthropic-partners.skilljar.com/page/certification-eligibility).
 
-**Open it online: [the roadmap](https://costineest.github.io/ccar-f-study-roadmap/roadmap.html), [the study notes](https://costineest.github.io/ccar-f-study-roadmap/notes.html) and [the practice questions](https://costineest.github.io/ccar-f-study-roadmap/practice.html).**
+**Open it online: [the roadmap](https://costineest.github.io/ccar-f-study-roadmap/), [the study notes](https://costineest.github.io/ccar-f-study-roadmap/notes.html) and [the practice questions](https://costineest.github.io/ccar-f-study-roadmap/practice.html).**
 
 ## What's here
 
 | File | What it is |
 |---|---|
-| `roadmap.html` | The 5-week plan (about 52 hours, or a 10-day version), all 30 task statements, the six scenarios, a one-page review, and a readiness tracker |
+| `index.html` | The 5-week plan (about 52 hours, or a 10-day version), all 30 task statements, the six scenarios, a one-page review, and a readiness tracker |
 | `practice.html` | 26 original questions on guide topics that other practice sets may miss, with a reason for every option |
 | `notes.html` | Start page for 28 short study notes that cover all 30 tasks, in reading order |
 | `exam-thinking.html`, `hooks.html`, … | The notes, one file for each topic. They share `notes.css` |
 | `course-map.html` | The lessons of the Packt video course, matched to exam tasks and notes |
 | `guide.js` | Opens your local copy of the exam guide when you study offline |
+| `offline.js`, `sw.js` | Save the online version in your browser, so that it opens without internet |
+| `roadmap.html` | Sends old links to `index.html` |
 | `duplicates.md` | Which practice sets share questions, so that you don't count the same mock twice |
 | `scripts/setup.sh` | Downloads the study repositories and the exam guide |
 | `scripts/check_duplicates.py` | Compares the practice sets and writes `duplicates.md` |
 
+## Offline
+
+- **Online version:** open it once with internet, and wait until the bottom of the page says that all pages are saved. They then open without internet at the same address. If a download fails, the pages that were saved still work, and the next page you open tries again. With internet, you always get the newest version. Clearing the browser's site data deletes the copy, and also your progress.
+- **Local copy:** open `index.html` from the folder. The pages load nothing from the internet.
+
+Links to other websites still need internet. `setup.sh`, below, downloads the exam guide and the study repositories, and links to them in your local copy then work offline too.
+
 ## Run it locally
 
-The online version is enough for studying. Get a local copy to run the exercises or read the study material offline. You need Git, and [uv](https://docs.astral.sh/uv/getting-started/installation/) for anything in Python.
+The online version is enough for studying. Get a local copy to run the exercises or read the exam guide and study repositories offline. You need Git, and [uv](https://docs.astral.sh/uv/getting-started/installation/) for anything in Python.
 
 ```bash
 git clone https://github.com/costinEEST/ccar-f-study-roadmap.git
@@ -32,7 +41,7 @@ cd ccar-f-study-roadmap
 ./scripts/setup.sh
 ```
 
-Then open `roadmap.html` in a browser. Links to the exam guide and the study repositories now open your downloaded files, so they also work offline.
+Then open `index.html` in a browser. Links to the exam guide and the study repositories now open your downloaded files, so they also work offline.
 
 `setup.sh` puts about 230 MB into `repos/` and `pdfs/`. Git ignores both folders. If a download is interrupted, run it again.
 
