@@ -27,6 +27,54 @@
     </ul>
     </div>
 
+    <h2 id="why">Why not just ask for JSON?</h2>
+
+    <p>"Return only JSON" in a prompt is a request. It works most of the time, and then one day your program gets this:</p>
+
+<pre><code>Here is your JSON:
+{ "name": "Ana",
+  "years": "twenty-five" }</code></pre>
+
+    <p>There is extra text before the JSON, the field should be <code>age</code>, and the value should be the number <code>25</code>. Any one of these can stop a program. Here is what each method really promises:</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="What each method guarantees about the shape">
+      <table style="--c2:&#x27;What you get&#x27;;--c3:&#x27;Use it when&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Method</th>
+            <th scope="col">What you get</th>
+            <th scope="col">Use it when</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">"Return JSON" in the prompt</th>
+            <td>No guarantee</td>
+            <td>A person reads the answer, or you are only trying something</td>
+          </tr>
+          <tr>
+            <th scope="row">A tool with a schema</th>
+            <td>Usually the right fields and types, but <code>"2"</code> instead of <code>2</code> or a missing field is still possible</td>
+            <td>The exam asks for the most reliable way</td>
+          </tr>
+          <tr>
+            <th scope="row">A tool with <code>strict: true</code></th>
+            <td>The input follows the schema</td>
+            <td>Claude calls a real tool, or you use the tool method in your own code</td>
+          </tr>
+          <tr>
+            <th scope="row">JSON output</th>
+            <td>The answer follows the schema that you set in <code>output_config.format</code></td>
+            <td>You want data, not an action</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>The last two hold only when the answer is complete, so check <code>stop_reason</code> first. And no method checks whether the values are <em>true</em> (<a href="#semantic">below</a>).</p>
+
+    <p><strong>When do you need this?</strong> Whenever a program reads the answer: saving to a database, calling another system, the next step of a pipeline, or one agent reading the result of another. When a person reads it, normal text is better.</p>
+
     <h2 id="tool">The exam's way: a tool that you never run</h2>
 
     <p>You define a tool whose input is the data you want. Claude "calls" it, and you read the input. There is nothing to run.</p>
@@ -71,6 +119,8 @@
       </table>
     </div>
 
+    <p><strong><code>any</code> and a forced tool only guarantee that a tool is called.</strong> They don't check the input. That is the job of <code>strict: true</code>, which also needs <code>"additionalProperties": false</code> in the schema. With <code>auto</code>, Claude may answer in text, so your code must expect that.</p>
+
     <h2 id="today">Today's way</h2>
 
     <p>The API can now follow a schema directly, without a tool:</p>
@@ -79,6 +129,43 @@
       <li><strong><code>output_config.format</code>:</strong> the final answer is JSON that follows your schema.</li>
       <li><strong><code>strict: true</code></strong> on a tool: its input follows the schema.</li>
     </ul>
+
+<pre><code>import json
+
+import anthropic
+
+SCHEMA: dict[str, object] = {
+    "type": "object",
+    "properties": {
+        "supplier": {"type": "string"},
+        "vat_number": {"type": ["string", "null"]},
+    },
+    "required": ["supplier", "vat_number"],
+    "additionalProperties": False,
+}
+
+
+def extract(client: anthropic.Anthropic, invoice: str) -&gt; dict[str, str | None]:
+    response = client.messages.create(
+        model="claude-opus-5-6",
+        max_tokens=4000,
+        messages=[
+            {
+                "role": "user",
+                "content": f"&lt;invoice&gt;{invoice}&lt;/invoice&gt;\nExtract the data. "
+                "Use null if a value isn't shown.",
+            }
+        ],
+        output_config={"format": {"type": "json_schema", "schema": SCHEMA}},
+    )
+    if response.stop_reason != "end_turn":
+        raise RuntimeError(f"No usable answer: {response.stop_reason}")
+    text = next(block.text for block in response.content if block.type == "text")
+    return json.loads(text)</code></pre>
+
+    <p>The code looks for the <code>text</code> block instead of taking the first one, because a thinking block can come before it.</p>
+
+    <p><strong>The same idea in other places:</strong> <a href="ci.html#result"><code>--json-schema</code></a> in Claude Code, and <a href="https://code.claude.com/docs/en/agent-sdk/structured-outputs"><code>output_format</code></a> in the Agent SDK for Python.</p>
 
     <p><strong>In the exam, still choose the tool method:</strong> the guide says that tool use is the most reliable approach. In new code, use the direct way. The newest models also reject a forced tool (<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use">list</a>).</p>
 
@@ -231,6 +318,16 @@ def find_problems(invoice: Invoice) -&gt; list[str]:
     <h2 id="check">Check yourself</h2>
 
     <details>
+      <summary>Your prompt says "return only valid JSON", and one answer in 200 can't be read. Do you write the rule more strongly?</summary>
+      <p>No. A prompt only asks. Use a schema: tool use in the exam, <code>output_config.format</code> or a strict tool in new code.</p>
+    </details>
+
+    <details>
+      <summary>You force the tool, and it still gets <code>"quantity": "two"</code>. How is that possible?</summary>
+      <p>Forcing makes Claude call the tool, but doesn't check the input. Add <code>strict: true</code>.</p>
+    </details>
+
+    <details>
       <summary>Some contracts have no end date, and Claude writes one anyway. What do you change?</summary>
       <p>Allow <code>null</code> for the field, and say when to use it.</p>
     </details>
@@ -259,7 +356,8 @@ def find_problems(invoice: Invoice) -&gt; list[str]:
 
     <ul>
       <li>Bruniaux: <a href="https://cc.bruniaux.com/guide/glossary/#structured-outputs">structured outputs</a>, <a href="https://cc.bruniaux.com/guide/glossary/#strict-tool-use">strict tool use</a>, <a href="https://cc.bruniaux.com/glossary/nullable-fields/">nullable fields</a>, <a href="https://cc.bruniaux.com/glossary/validation-retry-loop/">validation retry loop</a></li>
-      <li>Anthropic, for code and limits: <a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs">structured outputs</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules">schema rules</a></li>
+      <li>Anthropic, for code and limits: <a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs">structured outputs</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules">schema rules</a>, <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use">strict tool use</a></li>
+      <li>Video: "Guaranteeing Structured Output" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
       <li>To read more: <a href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/10-structured-output-and-the-validation-loop.md">chapter 10 of the vkorost book</a></li>
     </ul>
 
