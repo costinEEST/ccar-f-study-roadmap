@@ -331,7 +331,12 @@ def find_problems(invoice: Invoice) -&gt; list[str]:
 
     <h2 id="retry">Trying again</h2>
 
-    <p>A useful second request contains three things: <strong>the document, the failed result, and the exact error.</strong> "The lines add up to 135.00, but the stated total is 153.00. Read both again." Without the error, Claude can only guess what was wrong.</p>
+    <p>A useful second request contains three things: <strong>the document, the failed result, and the exact error.</strong></p>
+
+    <ul>
+      <li><strong>Weak:</strong> "Something was wrong. Try again." Which field? What was wrong with it? Claude can only guess.</li>
+      <li><strong>Better:</strong> "The lines add up to 135.00, but the stated total is 153.00. Read both again."</li>
+    </ul>
 
     <div class="tw" tabindex="0" role="region" aria-label="When a retry can help">
       <table style="--c2:&#x27;Retry?&#x27;">
@@ -372,6 +377,55 @@ def find_problems(invoice: Invoice) -&gt; list[str]:
 
     <p><strong>Set a limit.</strong> If you keep asking for a value that doesn't exist, Claude may finally invent one to satisfy you.</p>
 
+    <h3 id="loop">The loop in code</h3>
+
+    <p>Extract, check, send the problems back, and stop after a few attempts. <code>find_problems</code> is the function <a href="#semantic">above</a>, saved in <code>invoice_check.py</code>. <code>ask_claude</code> sends one prompt and returns the JSON, like <code>extract</code> in <a href="#today">today's way</a>.</p>
+
+<pre><code>"""Extract, check, and try again with the exact problems."""
+
+import json
+from collections.abc import Callable
+
+from invoice_check import Invoice, find_problems
+
+MAX_ATTEMPTS = 3
+
+
+class NeedsPerson(Exception):
+    """The result still has problems. A person must decide."""
+
+
+def extract_checked(document: str, ask_claude: Callable[[str], Invoice]) -&gt; Invoice:
+    first_prompt = f"&lt;document&gt;{document}&lt;/document&gt;\nExtract the invoice."
+    prompt = first_prompt
+    problems: list[str] = []
+    for _ in range(MAX_ATTEMPTS):
+        invoice = ask_claude(prompt)
+        previous, problems = problems, find_problems(invoice)
+        if not problems:
+            return invoice
+        if problems == previous:
+            break  # the same problems again: another try won't help
+        prompt = (
+            f"{first_prompt}\n"
+            f"&lt;failed_result&gt;{json.dumps(invoice)}&lt;/failed_result&gt;\n"
+            f"&lt;problems&gt;{'; '.join(problems)}&lt;/problems&gt;\n"
+            "Read the document again and correct these problems. "
+            "If the document really says this, keep its values."
+        )
+    raise NeedsPerson("; ".join(problems))</code></pre>
+
+    <ul>
+      <li><strong>The feedback must reach the next request.</strong> A loop that finds the problems but sends the same prompt again is still a blind retry.</li>
+      <li><strong>Three attempts is a choice,</strong> not a rule of the API. Measure how often the second and third attempts help.</li>
+      <li><strong>The same problems twice?</strong> Stop early. Perhaps the document itself is wrong, and a person should see it.</li>
+      <li><strong>Don't push Claude to make the numbers fit.</strong> That's why the prompt says to keep what the document really says. A result that passes the check can still be wrong.</li>
+      <li><strong>Give the person everything:</strong> the document, the last result and the problems. More in <a href="human-review.html">human review</a>.</li>
+      <li><strong>Network errors and rate limits are different.</strong> The answer never arrived, so there is nothing to correct. The Python SDK already tries those again, twice by default (<a href="https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/python#retries">docs</a>).</li>
+    </ul>
+
+    <p>The loop is tested with simulated answers: correct at once, corrected on the second attempt, the same problem twice, and wrong three times.</p>
+
     <h2 id="check">Check yourself</h2>
 
     <details>
@@ -400,6 +454,11 @@ def find_problems(invoice: Invoice) -&gt; list[str]:
     </details>
 
     <details>
+      <summary>Your code checks the result and calls Claude again with the same prompt, up to three times. The errors often stay. What is missing?</summary>
+      <p>The feedback. Send the document, the failed result and the exact errors.</p>
+    </details>
+
+    <details>
       <summary>You retried five times for a tax number that isn't on the page. What do you do now?</summary>
       <p>Stop. Save <code>null</code>, or send the document that has it.</p>
     </details>
@@ -419,7 +478,7 @@ def find_problems(invoice: Invoice) -&gt; list[str]:
     <ul>
       <li>Bruniaux: <a href="https://cc.bruniaux.com/guide/glossary/#structured-outputs">structured outputs</a>, <a href="https://cc.bruniaux.com/guide/glossary/#strict-tool-use">strict tool use</a>, <a href="https://cc.bruniaux.com/glossary/nullable-fields/">nullable fields</a>, <a href="https://cc.bruniaux.com/glossary/validation-retry-loop/">validation retry loop</a></li>
       <li>Anthropic, for code and limits: <a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs">structured outputs</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules">schema rules</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting">troubleshooting</a>, <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use">strict tool use</a></li>
-      <li>Videos: "Guaranteeing Structured Output" and "Preventing Failures with JSON Schema" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
+      <li>Videos: "Guaranteeing Structured Output", "Preventing Failures with JSON Schema" and "Retry Loops" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
       <li>To read more: <a href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/10-structured-output-and-the-validation-loop.md">chapter 10 of the vkorost book</a></li>
     </ul>
 
