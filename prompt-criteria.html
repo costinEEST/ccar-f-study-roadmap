@@ -14,7 +14,7 @@
   <main>
     <p><a href="roadmap.html#domains">← Roadmap, tasks 4.1 and 4.2</a> · <a href="notes.html">All notes</a></p>
     <h1>Clear criteria and examples</h1>
-    <p>"Be careful" doesn't tell Claude what to do differently. A list of what to report and what to skip does. When rules still leave room for doubt, a few well-chosen examples remove it.</p>
+    <p>A good prompt says exactly what you want. "Be careful" doesn't tell Claude what to do differently. A list of what to report and what to skip does. When rules still leave room for doubt, a few well-chosen examples remove it.</p>
     <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=16">exam guide v1.2</a> and Anthropic's docs on 25 December 2026.</p>
     <div class="warn">
     <p><strong>For the exam:</strong></p>
@@ -23,6 +23,140 @@
       <li><strong>Too many false alarms (task 4.1, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=16">p.16</a>):</strong> say exactly what to report and what to skip. "Only high confidence" doesn't help.</li>
       <li><strong>Inconsistent output (task 4.2, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=17">p.17</a>):</strong> add 2–4 examples of the <em>difficult</em> cases, with the reason for each decision.</li>
     </ul>
+    </div>
+
+    <h2 id="parts">The parts of a good prompt</h2>
+
+    <p>"Analyze this" leaves Claude to guess what you want. Imagine a new colleague who is very good but knows nothing about your project. If your prompt would confuse them, it will confuse Claude too.</p>
+
+    <p>Here is a complete prompt for one task, explaining what went wrong on a server:</p>
+
+<pre style="white-space: pre-wrap"><code>You help the on-call engineer understand incidents.
+
+&lt;context&gt;
+Online shop on AWS. The payment service was updated at 02:10.
+&lt;/context&gt;
+
+&lt;instructions&gt;
+Read the log and explain the incident.
+1. List the errors, with the time of each one.
+2. Give the most probable cause, and the log lines that support it.
+3. Suggest the next step.
+The engineer reads this on a phone at night, so use at most 150 words.
+&lt;/instructions&gt;
+
+&lt;rules&gt;
+Use only facts from the log.
+If the log doesn't show the cause, write "Cause: not shown in the log" and say what to check.
+&lt;/rules&gt;
+
+&lt;format&gt;
+Errors:
+Cause:
+Evidence:
+Next step:
+&lt;/format&gt;
+
+&lt;log&gt;
+…
+&lt;/log&gt;</code></pre>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Parts of a prompt and what goes wrong without them">
+      <table style="--c2:&#x27;What it does&#x27;;--c3:&#x27;Without it&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Part</th>
+            <th scope="col">What it does</th>
+            <th scope="col">Without it</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Role</th>
+            <td>Sets the focus and the tone. One sentence is enough.</td>
+            <td>The answer is too general</td>
+          </tr>
+          <tr>
+            <th scope="row">Task</th>
+            <td>Says exactly what to do, in steps if the order matters</td>
+            <td>Claude guesses what you want</td>
+          </tr>
+          <tr>
+            <th scope="row">Context</th>
+            <td>Gives the facts that Claude can't know: your systems, versions, recent changes</td>
+            <td>The advice is correct in general, but wrong for you</td>
+          </tr>
+          <tr>
+            <th scope="row">Reason</th>
+            <td>Says why, so Claude can decide cases that you didn’t mention</td>
+            <td>Rules are followed too literally, or in the wrong places</td>
+          </tr>
+          <tr>
+            <th scope="row">Rules</th>
+            <td>Set the limits, and say what to do when information is missing</td>
+            <td>Gaps can be filled with guesses</td>
+          </tr>
+          <tr>
+            <th scope="row">Format</th>
+            <td>Names the sections or fields</td>
+            <td>Each answer looks different</td>
+          </tr>
+          <tr>
+            <th scope="row">Examples</th>
+            <td>Show the difficult cases (<a href="#examples">below</a>)</td>
+            <td>Similar cases get different answers</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>You don't always need all seven. A small, clear request can be one sentence. Add a part when you see the problem that it solves.</p>
+
+    <ul>
+      <li><strong>A role isn't knowledge.</strong> "You are a senior engineer" changes the style and the focus. It doesn't tell Claude which version you use. That's the job of the context.</li>
+      <li><strong>Give context that matters for the question,</strong> not everything you have. Too much hides the important part (<a href="context-budget.html#choose">choosing what to keep</a>).</li>
+      <li><strong>Long documents go first.</strong> Above about 20,000 tokens, put the documents at the top and the question at the end. Anthropic measured clearly better answers this way (<a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#long-context-prompting">docs</a>). In a short prompt like this one, the log can stay last.</li>
+    </ul>
+
+    <p><strong>Why the tags?</strong> Tags such as <code>&lt;rules&gt;</code> and <code>&lt;log&gt;</code> show Claude which text is an instruction and which is data. Choose clear names and use the same ones everywhere. Tags make mistakes less likely, but they don't protect you from harmful instructions hidden in the data (<a href="https://cc.bruniaux.com/cheatsheets/c03-xml-prompting-anchors/">XML in prompts</a>).</p>
+
+    <h3 id="unknown">Let Claude say "I don't know"</h3>
+
+    <p>"Don't guess" is only half a rule. Also say what to do instead, as in the prompt above: write "not shown in the log". Anthropic's docs recommend this against invented facts, together with asking for the lines that support each claim (<a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations">docs</a>).</p>
+
+    <p>The same is true for style: "write in full paragraphs" works better than "don't use lists".</p>
+
+    <h3 id="limits">What a prompt can't guarantee</h3>
+
+    <p>A good prompt makes the right answer much more likely, but never certain. When it must be certain, use something stronger:</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="When a prompt is not enough">
+      <table style="--c2:&#x27;A prompt is enough when&#x27;;--c3:&#x27;Otherwise use&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">You need</th>
+            <th scope="col">A prompt is enough when</th>
+            <th scope="col">Otherwise use</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">A fixed format</th>
+            <td>A person reads the answer</td>
+            <td><a href="structured-output.html">A schema</a>, when a program reads it</td>
+          </tr>
+          <tr>
+            <th scope="row">True facts</th>
+            <td>A mistake is cheap and easy to see</td>
+            <td><a href="structured-output.html#semantic">Checks in code</a>, or a person</td>
+          </tr>
+          <tr>
+            <th scope="row">A rule that is never broken</th>
+            <td>An exception does no harm</td>
+            <td><a href="hooks.html#choose">A hook or a permission rule</a>, for example for refunds</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
 
     <h2 id="criteria">From vague to clear</h2>
@@ -68,7 +202,7 @@
 
     <h2 id="severity">Severity levels</h2>
 
-    <p>"High, medium, low" means something different to everyone. Define each level with an example from your code:</p>
+    <p>"High, medium, low" means something different to everyone. Define each level with real code, not only with a description (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=17">task 4.1, p.17</a>):</p>
 
     <div class="tw" tabindex="0" role="region" aria-label="Severity levels with examples">
       <table style="--c2:&#x27;Means&#x27;;--c3:&#x27;Example&#x27;">
@@ -83,17 +217,17 @@
           <tr>
             <th scope="row">High</th>
             <td>Wrong data, or a security hole</td>
-            <td>The user ID in the address isn't checked, so anyone can open any invoice</td>
+            <td><code>Invoice.get(request.args["id"])</code>, and nobody checks who owns the invoice</td>
           </tr>
           <tr>
             <th scope="row">Medium</th>
             <td>Fails in some cases</td>
-            <td>The list crashes when it's empty</td>
+            <td><code>total / len(items)</code> crashes when the list is empty</td>
           </tr>
           <tr>
             <th scope="row">Low</th>
             <td>Works, but costs time later</td>
-            <td>The same tax rule is written in three places</td>
+            <td><code>price * 1.19</code> is written in three files</td>
           </tr>
         </tbody>
       </table>
@@ -112,7 +246,44 @@
       <li><strong>Turn it on again</strong> when the numbers are good.</li>
     </ol>
 
-    <p>To find out what goes wrong, add a field such as <code>detected_pattern</code> to each finding: "string joined into SQL". When developers dismiss findings, count which pattern they dismiss. The guide has this in <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=18">task 4.4, p.18–19</a>.</p>
+    <p>Turning it off helps today. Better criteria solve the cause. The guide asks for both (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=16">task 4.1, p.16–17</a>).</p>
+
+    <h3 id="tempting">Fixes that sound good</h3>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Tempting fixes for false alarms">
+      <table style="--c2:&#x27;Why it is not the first step&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Tempting fix</th>
+            <th scope="col">Why it is not the first step</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">"Report only what you are very sure about"</th>
+            <td>Claude can be sure and wrong. The prompt still doesn't say what counts as a problem.</td>
+          </tr>
+          <tr>
+            <th scope="row">A second pass that checks each finding</th>
+            <td>With the same unclear rule, it can make the same mistake, and it costs more. It helps later, when it must <a href="ci.html#verify">look for proof</a>.</td>
+          </tr>
+          <tr>
+            <th scope="row">A larger model</th>
+            <td>It gets the same unclear rule, at a higher price.</td>
+          </tr>
+          <tr>
+            <th scope="row">Keep the category on while you improve it</th>
+            <td>The false alarms continue, and people keep ignoring the good findings too.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Example: a bot often says that a comment doesn't match the code, and it's often wrong. Turn off this category. Then write the rule: "Report a comment only if it says something that the code doesn't do. Quote the comment and the line of code." Add one real mismatch, and one comment that is only short or old-fashioned, with "nothing to report". The docs also recommend asking for such proof when findings turn out to be wrong (<a href="https://code.claude.com/docs/en/code-review-customize#choose-what-to-write-in-review-md">docs</a>).</p>
+
+    <h3 id="pattern">Find out what goes wrong</h3>
+
+    <p>Add a field such as <code>detected_pattern</code> to each finding: "string joined into SQL". When developers dismiss findings, count which pattern they dismiss. The guide has this in <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=18">task 4.4, p.18–19</a>.</p>
 
     <h2 id="examples">Good examples</h2>
 
@@ -132,11 +303,64 @@ Reason: an outage would look like "no orders".
 
     <p>The two look alike, but the answers differ. The reason lets Claude decide new cases that aren't in the examples.</p>
 
+    <p>This is called <em>few-shot prompting</em>: you show a few inputs with the right answers. A prompt without examples is <em>zero-shot</em>.</p>
+
     <ul>
+      <li><strong>Start with zero-shot</strong> for a common task with clear instructions, such as "explain Kubernetes to a beginner". It's shorter and costs less.</li>
+      <li><strong>Add examples</strong> when the answers differ from run to run, the format is unusual, or your team has its own idea of what is right.</li>
+    </ul>
+
+    <p>When you choose the examples:</p>
+
+    <ul>
+      <li><strong>One example isn't enough to show a rule.</strong> "Server restart → infrastructure, medium" doesn't say why it's medium. For "database timeout", Claude still has to guess the priority. Define the levels, and show cases with different ones.</li>
       <li><strong>How many?</strong> The guide says 2–4; Anthropic's docs say 3–5. A few different ones are better than many similar ones.</li>
       <li><strong>Show the format too:</strong> place, problem, severity, suggested fix.</li>
       <li><strong>Mix the results.</strong> If every example has a finding, Claude learns to always find something.</li>
       <li><strong>Use different document types</strong> when you extract data: a table, a letter, a list. Include one where the value is missing and the answer is <code>null</code>.</li>
+    </ul>
+
+    <h2 id="big">Big or difficult tasks</h2>
+
+    <h3 id="split">Split it</h3>
+
+    <p>"Design our whole cloud platform" asks for too many decisions at once. Go in steps: network, then servers, then storage, then a review of everything together.</p>
+
+    <p>One prompt with numbered steps is often enough. Use separate calls when you want to check a result before the next step uses it, or when the order must always be the same. See <a href="decomposition.html">splitting a task</a>.</p>
+
+    <h3 id="thinking">Let Claude think first</h3>
+
+    <p>For math, logic or finding a cause, Claude does better when it works through the problem before it answers. There are two ways:</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Two ways to let Claude reason before it answers">
+      <table style="--c2:&#x27;How it works&#x27;;--c3:&#x27;When&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Way</th>
+            <th scope="col">How it works</th>
+            <th scope="col">When</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Chain-of-thought prompt</th>
+            <td>You ask Claude to think the problem through first, and to put the final answer in <code>&lt;answer&gt;</code> tags</td>
+            <td>Thinking is off</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="https://platform.claude.com/docs/en/build-with-claude/thinking">Adaptive thinking</a></th>
+            <td>Claude decides when and how much to think. You set the <code>effort</code> level.</td>
+            <td>Current models; it is on by default from Claude 5</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ul>
+      <li><strong>With thinking on, "think step by step" is usually not needed.</strong> A general request, such as "consider several causes before you decide", often works better than your own list of thinking steps.</li>
+      <li><strong>Ask for evidence, not for all the thoughts.</strong> "Give the log lines that support the cause" is something you can check. Some new models may refuse a prompt that asks for their full reasoning; a short explanation is fine (<a href="https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/categories#reasoning-extraction">docs</a>).</li>
+      <li><strong>Thinking costs time and output tokens.</strong> A simple task doesn't need much of it.</li>
+      <li><strong>More thinking doesn't fix unclear criteria.</strong> If Claude doesn't know what counts as a bug, say it.</li>
     </ul>
 
     <h2 id="first">Which fix first?</h2>
@@ -196,6 +420,16 @@ Reason: an outage would look like "no orders".
     <h2 id="check">Check yourself</h2>
 
     <details>
+      <summary>Your prompt says "don't guess", but Claude still invents a cause when the log doesn't show one. What do you add?</summary>
+      <p>Say what to write instead, such as "Cause: not shown in the log", and ask for the lines that support each cause.</p>
+    </details>
+
+    <details>
+      <summary>The prompt lists the exact sections, and a program reads the answer. Once a week, it fails to read one. Do you write the format rule in capitals?</summary>
+      <p>No. A prompt can't guarantee a format. Use a schema.</p>
+    </details>
+
+    <details>
       <summary>A review bot reports 40 style problems for each real bug. Do you ask it to report only what it's 90% sure about?</summary>
       <p>No. List what to report and what to skip. The model's own certainty isn't a reliable filter.</p>
     </details>
@@ -206,8 +440,23 @@ Reason: an outage would look like "no orders".
     </details>
 
     <details>
+      <summary>"Report only what you're sure about" didn't reduce the false alarms in that category. Do you add a checking pass, or use a larger model?</summary>
+      <p>Neither, as a first step. Both would work with the same unclear rule. Turn the category off, and write clear criteria with code examples.</p>
+    </details>
+
+    <details>
       <summary>Your instructions are detailed, but two similar cases still get different answers. What do you add?</summary>
       <p>A few examples of exactly those cases, with the reason for each.</p>
+    </details>
+
+    <details>
+      <summary>You add "You are a senior cloud engineer", but the advice still doesn't fit your systems. What is missing?</summary>
+      <p>Context: which systems and versions you use, and what changed. A role only sets the focus and the style.</p>
+    </details>
+
+    <details>
+      <summary>You ask a question about a 100-page report. Where do you put the question?</summary>
+      <p>At the end, after the report.</p>
     </details>
 
     <details>
@@ -218,8 +467,9 @@ Reason: an outage would look like "no orders".
     <h2 id="sources">Sources</h2>
 
     <ul>
-      <li>Bruniaux: <a href="https://cc.bruniaux.com/glossary/fewshot-prompting/">few-shot prompting</a>, <a href="https://cc.bruniaux.com/guide/glossary/#evaluation">evaluation</a></li>
-      <li>Anthropic: <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">prompting best practices</a></li>
+      <li>Bruniaux: <a href="https://cc.bruniaux.com/glossary/fewshot-prompting/">few-shot prompting</a>, <a href="https://cc.bruniaux.com/cheatsheets/c02-prompting-basics/">prompting basics</a>, <a href="https://cc.bruniaux.com/guide/glossary/#evaluation">evaluation</a></li>
+      <li>Anthropic: <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">prompting best practices</a>, <a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations">fewer invented facts</a>, <a href="https://code.claude.com/docs/en/code-review-customize#choose-what-to-write-in-review-md">what to write in REVIEW.md</a></li>
+      <li>Videos: "Understanding Prompting" and "Understanding Prompting Techniques" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
       <li>To read more: <a href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/09-prompting-for-precision.md">chapter 9 of the vkorost book</a></li>
     </ul>
 
