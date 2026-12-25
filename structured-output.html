@@ -208,7 +208,64 @@ def extract(client: anthropic.Anthropic, invoice: str) -&gt; dict[str, str | Non
       </table>
     </div>
 
+    <p>To choose types, shapes (flat, nested or array) and good descriptions, see <a href="input-schema.html#shapes">input schemas</a>.</p>
+
     <p><strong>Optional or null?</strong> <em>Optional</em> means the field can be missing. <em>Null</em> means it is there, and the answer is "not in the document". Required and nullable together is often best: Claude must look, and may say that there is nothing. More in <a href="input-schema.html#missing">input schemas</a>.</p>
+
+    <h2 id="fix">Extraction goes wrong: what to change</h2>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Extraction problems, their cause and the fix">
+      <table style="--c2:&#x27;Probable cause&#x27;;--c3:&#x27;Fix&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">What you see</th>
+            <th scope="col">Probable cause</th>
+            <th scope="col">Fix</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><code>"25"</code> instead of <code>25</code></th>
+            <td>The schema is only a hint</td>
+            <td>Strict mode, or JSON output</td>
+          </tr>
+          <tr>
+            <th scope="row">The due date in the field for the invoice date</th>
+            <td>The description is only "Date"</td>
+            <td>"The day the invoice was issued, often near the top. Not the due date."</td>
+          </tr>
+          <tr>
+            <th scope="row">An invented tax number</th>
+            <td>The field is required, and <code>null</code> isn’t allowed</td>
+            <td>Allow <code>null</code></td>
+          </tr>
+          <tr>
+            <th scope="row">A value is missing, but the document has it</th>
+            <td>The field is optional, so Claude skipped it</td>
+            <td>Make it required, and allow <code>null</code></td>
+          </tr>
+          <tr>
+            <th scope="row">Only the first product of an invoice</th>
+            <td>One set of fields for many things</td>
+            <td>An <a href="input-schema.html#shapes">array</a> of products</td>
+          </tr>
+          <tr>
+            <th scope="row">An empty object, <code>{}</code></th>
+            <td>The schema doesn’t name the object’s fields</td>
+            <td>List the fields. If you can’t know them, use an array of <code>key</code> and <code>value</code> pairs.</td>
+          </tr>
+          <tr>
+            <th scope="row">Error 400 before Claude answers</th>
+            <td>A rule that isn’t supported, such as <code>minimum</code> or <code>nullable</code></td>
+            <td>Remove it. Check limits in code, and write <code>["string", "null"]</code> instead of <code>nullable</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Look for the cause in this order: type, description, required or <code>null</code>, shape. More problems and fixes are in the <a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting">docs</a>.</p>
+
+    <p><strong>Then test it</strong> on real documents, including bad ones: a missing value, two similar dates, no products, many products. Even a very good schema can return a wrong value, so keep the checks below.</p>
 
     <h2 id="semantic">Right shape, wrong value</h2>
 
@@ -333,6 +390,11 @@ def find_problems(invoice: Invoice) -&gt; list[str]:
     </details>
 
     <details>
+      <summary>The schema is strict, but <code>invoice_date</code> often contains the due date. What do you change?</summary>
+      <p>The description. Both are valid dates, so the type can't help. Say which date you want, where it usually is, and which one it is not.</p>
+    </details>
+
+    <details>
       <summary>You use a strict schema, and one total is still wrong. Is the schema broken?</summary>
       <p>No. A schema checks shape. Compare the total with the lines in code.</p>
     </details>
@@ -356,8 +418,8 @@ def find_problems(invoice: Invoice) -&gt; list[str]:
 
     <ul>
       <li>Bruniaux: <a href="https://cc.bruniaux.com/guide/glossary/#structured-outputs">structured outputs</a>, <a href="https://cc.bruniaux.com/guide/glossary/#strict-tool-use">strict tool use</a>, <a href="https://cc.bruniaux.com/glossary/nullable-fields/">nullable fields</a>, <a href="https://cc.bruniaux.com/glossary/validation-retry-loop/">validation retry loop</a></li>
-      <li>Anthropic, for code and limits: <a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs">structured outputs</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules">schema rules</a>, <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use">strict tool use</a></li>
-      <li>Video: "Guaranteeing Structured Output" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
+      <li>Anthropic, for code and limits: <a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs">structured outputs</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules">schema rules</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting">troubleshooting</a>, <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use">strict tool use</a></li>
+      <li>Videos: "Guaranteeing Structured Output" and "Preventing Failures with JSON Schema" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
       <li>To read more: <a href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/10-structured-output-and-the-validation-loop.md">chapter 10 of the vkorost book</a></li>
     </ul>
 
