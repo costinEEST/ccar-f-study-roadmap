@@ -15,7 +15,7 @@
     <p><a href="index.html#domains">← Roadmap, task 5.5</a> · <a href="notes.html">All notes</a></p>
     <h1>Human review and confidence scores</h1>
     <p>People can't check everything, so you choose what they check. A confidence score can help with that choice, but only after you have compared it with correct answers.</p>
-    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=23">exam guide v1.2</a> and Anthropic's docs on 25 December 2026.</p>
+    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=23">exam guide v1.2</a> and Anthropic's docs on 26 December 2026.</p>
     <div class="warn">
     <p><strong>For the exam (task 5.5, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=23">p.23</a>):</strong></p>
 
@@ -64,6 +64,51 @@
     </div>
 
     <p>If you stop human review because of the 97%, every fourth receipt is wrong and nobody sees it. Look at the <em>fields</em> too: the names may be perfect while the dates are often wrong.</p>
+
+    <h3 id="groups">Which groups?</h3>
+
+    <p>Ask "how accurate is it <em>for this kind of work?</em>" The exam guide names the first two groups. The others help in other systems, such as a support agent:</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Ways to group the results">
+      <table style="--c2:&#x27;Example&#x27;;--c3:&#x27;What it can show&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Group by</th>
+            <th scope="col">Example</th>
+            <th scope="col">What it can show</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Document type</th>
+            <td>Invoices, receipts, contracts</td>
+            <td>One type is much harder than the others</td>
+          </tr>
+          <tr>
+            <th scope="row">Field</th>
+            <td>Name, date, total</td>
+            <td>The dates are often wrong, the names never</td>
+          </tr>
+          <tr>
+            <th scope="row">Task</th>
+            <td>Sorting, extracting, summarising</td>
+            <td>Sorting works, but summaries leave things out</td>
+          </tr>
+          <tr>
+            <th scope="row">Topic of the question</th>
+            <td>Billing, refunds, technical problems</td>
+            <td>Technical answers are often wrong</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ul>
+      <li><strong>Save the group with each result.</strong> Otherwise you can't split the numbers later.</li>
+      <li><strong>The group alone doesn't tell you what is correct.</strong> For that, you need a sample with known right answers.</li>
+      <li><strong>Decide what "correct" means for each task.</strong> A category or a total is right or wrong. A summary needs clear criteria, such as "names all three risks" (<a href="https://platform.claude.com/docs/en/test-and-evaluate/develop-tests">docs</a>).</li>
+      <li><strong>Don't make the groups too small.</strong> With four contracts, one mistake is already 25%.</li>
+    </ul>
 
     <h2 id="calibrate">What does "0.9" mean?</h2>
 
@@ -132,6 +177,52 @@
 
     <p>Continue with this after the launch. It tells you the real error rate, and shows new kinds of error.</p>
 
+    <p><strong>Be careful with the total.</strong> Say that 25 of 25 invoices and 18 of 25 receipts are right. The simple average is 86%, but 90% of your real documents are invoices. So give each group its real share: 0.9 × 100% + 0.1 × 72% = 97.2%.</p>
+
+    <h2 id="alerts">Set an alarm for each group</h2>
+
+    <p>After the launch, an alarm on the average comes too late, or never. Here, the receipts suddenly get much worse:</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="The same change seen in one group and in the average">
+      <table style="--c2:&#x27;Before&#x27;;--c3:&#x27;After&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Accuracy</th>
+            <th scope="col">Before</th>
+            <th scope="col">After</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">900 invoices</th>
+            <td>99.6%</td>
+            <td>99.6%</td>
+          </tr>
+          <tr>
+            <th scope="row">100 receipts</th>
+            <td>90%</td>
+            <td>60%</td>
+          </tr>
+          <tr>
+            <th scope="row"><strong>All</strong></th>
+            <td><strong>98.6%</strong></td>
+            <td><strong>95.6%</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>An alarm for "under 90% overall" stays silent. An alarm for "receipts under 85%" rings.</p>
+
+    <ul>
+      <li><strong>Choose each limit by the cost of a mistake.</strong> A wrong payment needs a stricter limit than a wrong label. Don't set a low limit only because the results are poor today.</li>
+      <li><strong>When the alarm rings, send that group to people.</strong> The other groups can stay automatic. Then find the cause, and test again.</li>
+      <li><strong>Don't react to one mistake in a small sample.</strong> If 22 of 25 are right, that is 88%, but the real number could be anywhere from about 70% to 96%. Check more documents first.</li>
+      <li><strong>Accuracy comes with a delay,</strong> because a person must check the sample. Faster signs for each group are failed checks in code, corrections by users and more results with low scores. They don't prove an error, but they show where to look.</li>
+    </ul>
+
+    <p>The guide asks you to keep measuring by group. The alarms are one way to do it, not something that it names. Anthropic also recommends several methods together: automatic tests, monitoring after the launch, and regular checks by people (<a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">article</a>).</p>
+
     <h2 id="two">Isn't confidence a bad signal?</h2>
 
     <p>In <a href="escalation.html">escalation</a>, a model's own confidence is a wrong answer. Here, it's right. The difference:</p>
@@ -187,10 +278,22 @@
       <p>Perhaps no contract is in it. Take a sample from each type.</p>
     </details>
 
+    <details>
+      <summary>The overall accuracy stays at 96%, but customers complain about wrong receipts. Why did no alarm ring?</summary>
+      <p>The alarm watches only the average. Receipts are a small group, so their errors hardly change it. Give each group its own limit.</p>
+    </details>
+
+    <details>
+      <summary>You check 25 invoices and 25 receipts. Can you use the average of the two as your total accuracy?</summary>
+      <p>Only if you really get as many receipts as invoices. Otherwise, count each group by its real share.</p>
+    </details>
+
     <h2 id="sources">Sources</h2>
 
     <ul>
-      <li>Bruniaux: <a href="https://cc.bruniaux.com/glossary/confidence-calibration/">confidence calibration</a></li>
+      <li>Bruniaux: <a href="https://cc.bruniaux.com/glossary/confidence-calibration/">confidence calibration</a>, <a href="https://cc.bruniaux.com/glossary/evaluation/">evaluation</a></li>
+      <li>Anthropic: <a href="https://platform.claude.com/docs/en/test-and-evaluate/develop-tests">success criteria and tests</a>, <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">evals for AI agents</a></li>
+      <li>Video: "Accuracy Metrics" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
       <li>Next to this page: <a href="index.html#confidence">when to trust a confidence score</a>, a short table on the roadmap</li>
       <li>To read more: <a href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/12-escalation-provenance-and-error-propagation.md">chapter 12 of the vkorost book</a></li>
     </ul>
