@@ -224,6 +224,40 @@ promised to customer: reply by 2026-12-28
     <p><strong>With several agents</strong> (task 5.1, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=21">p.21</a>): ask each one to return key facts, sources and dates, not its
       long reasoning. The next agent then has less to read.</p>
 
+    <h3 id="vague">The summary lost the exact amount</h3>
+    <p>The chat was summarized, and now the agent says "your recent refund" instead of "$129.90 for order 48213". Four ideas
+      sound good, but only one solves the cause:</p>
+    <div class="tw" tabindex="0" role="region" aria-label="Four ways to keep exact facts, compared">
+      <table style="--c2:'Solves it'">
+        <thead>
+          <tr>
+            <th scope="col">Idea</th>
+            <th scope="col">Does it solve the problem?</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Put exact facts in a block outside the summary</th>
+            <td><strong>Yes.</strong> The summary never touches them, and they are in every request.</td>
+          </tr>
+          <tr>
+            <th scope="row">Tell the summary to keep every number</th>
+            <td>It helps, but it's only an instruction. One missed number is gone from all later turns.</td>
+          </tr>
+          <tr>
+            <th scope="row">Save the whole chat in a database, and search it when needed</th>
+            <td>Good for rare details. But Claude must first notice that something is missing. "Your recent refund" looks complete, so it may never search.</td>
+          </tr>
+          <tr>
+            <th scope="row">Use a larger context window</th>
+            <td>It only delays the problem. A long enough chat fills any window.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>In a question,</strong> ask: "Is the exact fact in every request, without luck?" The exam guide describes this
+      block as part of each prompt, outside the summarized history (task 5.1, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=21">p.21</a>).</p>
+
     <h3 id="facts">Four rules for a facts block</h3>
 
     <ol>
@@ -270,7 +304,7 @@ promised to customer: reply by 2026-12-28
 
     <ul>
       <li><strong>Save the exact facts first,</strong> outside the summary.</li>
-      <li><strong>Say what to keep:</strong> "keep order numbers, amounts, dates and what we promised".</li>
+      <li><strong>Say what to keep:</strong> "keep order numbers, amounts, dates and what we promised". This helps, but it <a href="#vague">doesn't replace the first step</a>.</li>
       <li><strong>Don't summarize a summary many times.</strong> Each round loses a little more.</li>
       <li><strong>In Claude Code,</strong> the CLAUDE.md in the project's main folder is loaded again after <code>/compact</code>. Something that you only said in the conversation may be gone.</li>
     </ul>
@@ -406,6 +440,11 @@ total                               $0.08</code></pre>
       <summary>A support agent summarizes old turns. Later it says "a refund of around $100" instead of $129.90. What do you
         change?</summary>
       <p>Keep exact amounts, dates and IDs in a facts block outside the summary, and send it with every request.</p>
+    </details>
+    <details>
+      <summary>The full chat is in a database, and the agent can search it. Why can it still say "your recent refund"?</summary>
+      <p>Nothing tells it that a detail is missing, so it doesn't search. Facts that are needed often belong in every
+        request.</p>
     </details>
     <details>
       <summary>An agent forgets early findings, so a colleague suggests a model with a larger window. Is that enough?</summary>
