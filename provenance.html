@@ -15,7 +15,7 @@
     <p><a href="index.html#domains">← Roadmap, task 5.6</a> · <a href="notes.html">All notes</a></p>
     <h1>Sources, dates and conflicts</h1>
     <p>When several agents build a report, facts pass through many summaries. If a fact loses its source on the way, nobody can check it, and two numbers that only have different dates look like a contradiction.</p>
-    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=24">exam guide v1.2</a> and Anthropic's docs on 25 December 2026.</p>
+    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=24">exam guide v1.2</a> and Anthropic's docs on 26 December 2026.</p>
     <div class="warn">
     <p><strong>For the exam (task 5.6, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=24">p.24</a>):</strong></p>
 
@@ -47,6 +47,51 @@
   "data_from": "2025",
   "method": "all new registrations"
 }</code></pre>
+
+    <p>The guide asks for the claim, the quote, the source and the date (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=24">p.24</a>, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=28">p.28</a>). Anthropic's own research system adds the citations in a last step, but that agent gets the documents too, not only the report (<a href="https://www.anthropic.com/engineering/multi-agent-research-system">article</a>).</p>
+
+    <h2 id="how">Who found it, how and when</h2>
+
+    <p>These fields are not in the guide's list, but they help you to find mistakes in a real system:</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Extra fields that show how a fact was found">
+      <table style="--c2:&#x27;Question&#x27;;--c3:&#x27;Why it helps&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Field</th>
+            <th scope="col">Question</th>
+            <th scope="col">Why it helps</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><code>found_by</code></th>
+            <td>Which agent found it?</td>
+            <td>You can see which agent to correct when a fact is wrong</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>tool</code> and <code>query</code></th>
+            <td>How was it found?</td>
+            <td>Internal data often has no web address. "<code>lookup_order</code>, order 48213" can be repeated; "<code>lookup_order</code>" alone can't.</td>
+          </tr>
+          <tr>
+            <th scope="row"><code style="white-space:nowrap">retrieved_at</code></th>
+            <td>When did we look?</td>
+            <td>Prices, stock or the status of an incident can change in minutes</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>Let your code fill in these three.</strong> It knows which agent ran, which tool was called and what time it is. Claude can only write what it saw, so a time that it adds itself may be invented.</p>
+
+    <h3 id="proof">A source field isn't proof</h3>
+
+    <ul>
+      <li><strong>Check the quote.</strong> Your code can search for it in the document. If it isn't there, don't use the claim.</li>
+      <li><strong>Look at the quality of the source.</strong> Anthropic's testers saw early agents prefer pages made for search engines over better sources. Rules about good sources in the prompt helped (<a href="https://www.anthropic.com/engineering/multi-agent-research-system">article</a>).</li>
+      <li><strong>Be careful with <code>"confidence": 0.98</code>.</strong> If the agent chose this number itself and nobody tested it, it doesn't show which of two facts is right. It can help to choose what to check first. See <a href="index.html#confidence">when to trust a confidence score</a>.</li>
+    </ul>
 
     <h2 id="conflict">When two numbers disagree</h2>
 
@@ -96,14 +141,17 @@
 
     <p><strong>Who decides?</strong> The agent that reads the documents reports both values and marks the conflict. The coordinator decides what to do before the text is written. The guide wants it in this order.</p>
 
-    <h2 id="dates">Two dates</h2>
+    <h2 id="dates">Three dates</h2>
 
     <ul>
       <li><strong>When it was published:</strong> March 2026.</li>
       <li><strong>When the data is from:</strong> 2025.</li>
+      <li><strong>When you looked it up:</strong> 26 December 2026, 10:30.</li>
     </ul>
 
-    <p>Always ask for both. An article from this week can use numbers from 2019.</p>
+    <p>Always ask for the first two. An article from this week can use numbers from 2019. The third matters for data that changes often. It doesn't replace the others: you can look up an old number today.</p>
+
+    <p>Claude's web search gives a <code>page_age</code>, which is when the site was last updated (<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool#search-results">docs</a>). That isn't the date of the data either.</p>
 
     <h2 id="report">A report that says how sure it is</h2>
 
@@ -120,16 +168,19 @@ Missing
 
     <p><strong>Use a form that fits the content:</strong> numbers in a table, news as text, technical points as a list. The guide mentions this as a skill.</p>
 
-    <h2 id="citations">Two steps for data with quotes</h2>
+    <h2 id="citations">Citations and structured data</h2>
 
-    <p>The Claude API has <a href="https://platform.claude.com/docs/en/build-with-claude/citations">citations</a>, which connect each statement to a place in the document. They don't work in the same request as a JSON schema: the API returns an error. So use two steps:</p>
+    <p>The Claude API has <a href="https://platform.claude.com/docs/en/build-with-claude/citations">citations</a>, which connect each statement to a place in the document. The API takes the quoted text directly from your document, so the quote is real. You must still check that it supports the claim.</p>
+
+    <p>Citations don't work in the same request as a JSON schema: the API returns a 400 error. The docs recommend this instead (<a href="https://platform.claude.com/docs/en/build-with-claude/citations#get-structured-data-with-citations">docs</a>):</p>
 
     <ol>
-      <li>Ask for the answer with citations.</li>
-      <li>In a second step, turn it into your structure and keep the citations.</li>
+      <li>Ask for one line per field, such as <code>growth: 12%</code>, with a citation for each line.</li>
+      <li>Split the lines in your code, and keep the citation next to its field.</li>
+      <li>Check that each field has a value and a citation. The API doesn't promise either.</li>
     </ol>
 
-    <p>The docs suggest a simpler way for small cases: ask for one line per field, and split the lines in your code. This is not in the exam guide.</p>
+    <p>Don't ask for "only JSON" in the prompt. The request works, but there may be few or no citations. None of this is in the exam guide.</p>
 
     <h2 id="check">Check yourself</h2>
 
@@ -149,6 +200,16 @@ Missing
     </details>
 
     <details>
+      <summary>Two agents report different prices. One adds "confidence: 0.95", the other 0.80. Do you use the first price?</summary>
+      <p>No. The agents chose these numbers themselves. Compare the sources and the dates. If the difference stays, show both.</p>
+    </details>
+
+    <details>
+      <summary>A stock level has a source, but no time. What can go wrong?</summary>
+      <p>It may be out of date, and nobody can see that. Let your code save when it was looked up.</p>
+    </details>
+
+    <details>
       <summary>One of the databases was offline, and the report doesn't mention it. What is wrong?</summary>
       <p>The reader can't see the gap. Add a "missing" part.</p>
     </details>
@@ -157,9 +218,10 @@ Missing
 
     <ul>
       <li>Bruniaux: <a href="https://cc.bruniaux.com/glossary/coverage-annotations/">coverage annotations</a></li>
-      <li>Anthropic: <a href="https://platform.claude.com/docs/en/build-with-claude/citations">citations</a>, <a href="https://www.anthropic.com/engineering/multi-agent-research-system">how its research system works</a></li>
+      <li>Anthropic: <a href="https://platform.claude.com/docs/en/build-with-claude/citations">citations</a>, <a href="https://www.anthropic.com/engineering/multi-agent-research-system">how its research system works</a>, <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool">web search</a></li>
       <li>Next to this page: <a href="context-isolation.html">a brief that keeps sources</a></li>
       <li>To read more: <a href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/12-escalation-provenance-and-error-propagation.md">chapter 12 of the vkorost book</a></li>
+      <li>Video: "Provenance" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
     </ul>
 
     <nav class="pn" aria-label="Previous and next page">
