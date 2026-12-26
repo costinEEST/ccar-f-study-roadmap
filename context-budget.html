@@ -11,14 +11,14 @@
 
 <body>
   <main>
-    <p><a href="index.html#domains">← Roadmap, task 5.1</a> · <a href="notes.html">All notes</a></p>
+    <p><a href="index.html#domains">← Roadmap, tasks 5.1 and 5.4</a> · <a href="notes.html">All notes</a></p>
     <h1>Managing context and budget</h1>
     <p>Claude knows only what is in the current request. That space, the <a
         href="https://cc.bruniaux.com/glossary/context-window/">context window</a>, is limited, you pay for what you put
       in it, and answers get worse when it is full of things that don't matter. So your application must choose what goes
       in.</p>
     <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=20">exam guide v1.2</a> and Anthropic's docs on 25
-      December 2026, and "Where to put what" on 26 December.</p>
+      December 2026, and "Where to put what" and "When a long conversation gets worse" on 26 December.</p>
 
     <div class="warn">
       <p><strong>For the exam:</strong> study how to keep important facts, not the arithmetic.</p>
@@ -49,7 +49,8 @@
     <ul>
       <li><strong>Context rot:</strong> accuracy and recall drop as the context grows, well before the limit (<a
           href="https://platform.claude.com/docs/en/build-with-claude/context-windows">Anthropic</a>, <a
-          href="https://cc.bruniaux.com/glossary/context-rot/">glossary</a>).</li>
+          href="https://cc.bruniaux.com/glossary/context-rot/">glossary</a>). See <a href="#degradation">what it looks
+          like</a>.</li>
       <li><strong><a href="https://cc.bruniaux.com/glossary/lostinthemiddle/">Lost in the middle</a>:</strong> details in
         the middle of a long input can be missed more often than those at the start or end. So <a href="#position">the
           place matters</a>.</li>
@@ -274,6 +275,76 @@ promised to customer: reply by 2026-12-28
       <li><strong>In Claude Code,</strong> the CLAUDE.md in the project's main folder is loaded again after <code>/compact</code>. Something that you only said in the conversation may be gone.</li>
     </ul>
 
+    <h2 id="degradation">When a long conversation gets worse</h2>
+    <p>The answers were good for an hour, and now Claude ignores a rule from the first message. This is context
+      degradation. In the exam guide it means inconsistent and vague answers (task 5.4, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=22">p.22</a>), but rules and format can slip in
+      the same way. It's normal for a long context, not a bug in your
+      app: every new message and tool result competes for the same limited attention (<a
+        href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic</a>).</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Signs of a worse conversation and what helps">
+      <table style="--c2:'You see';--c3:'What helps'">
+        <thead>
+          <tr>
+            <th scope="col">What slips</th>
+            <th scope="col">You see</th>
+            <th scope="col">What helps</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Facts</th>
+            <td>"Typical patterns" instead of the classes it found, or an answer that contradicts an earlier one. This is the one to know for the exam.</td>
+            <td>A <a href="built-in-tools.html#long">notes file</a>, or a <a href="#facts">facts block</a></td>
+          </tr>
+          <tr>
+            <th scope="row">Format</th>
+            <td>You asked for JSON only, and get JSON with an explanation</td>
+            <td><a href="structured-output.html">A schema</a>, not another reminder</td>
+          </tr>
+          <tr>
+            <th scope="row">Role or style</th>
+            <td>A security reviewer starts to sound like a general assistant</td>
+            <td>The role in the system prompt</td>
+          </tr>
+          <tr>
+            <th scope="row">Rules</th>
+            <td>You said "don't guess", and guesses appear</td>
+            <td>The rule in the system prompt, and a check of the answer when a mistake is expensive</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="missing">First check: is the rule still there?</h3>
+    <p>Look at the request that your app really sends. There are two different problems:</p>
+    <ul>
+      <li><strong>The rule is gone.</strong> It was in the first user message, and a sliding window or a summary removed it.
+        Put it in the system prompt, which you send with every request.</li>
+      <li><strong>The rule is there, but Claude misses it.</strong> Make the context smaller, or repeat the rule near the
+        end.</li>
+    </ul>
+    <p>In Claude Code, put lasting rules in the project's main CLAUDE.md. It is loaded again after <code>/compact</code>. A
+      rule that you only typed in the chat can get lost in the summary (<a
+        href="https://code.claude.com/docs/en/context-window#what-survives-compaction">what survives</a>).</p>
+
+    <h3 id="four">Four ways to prevent it</h3>
+    <ol>
+      <li><strong>Lasting rules go in the system prompt,</strong> not in the first message.</li>
+      <li><strong>Repeat a critical rule when the work changes,</strong> for example from research to writing. One short
+        sentence near the end is enough. With the API, a system message with <code>clear_at</code> (beta, newer models) shows
+        a reminder for one turn only, so reminders don't pile up (<a
+          href="https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages#turn-scoped-system-messages">docs</a>).</li>
+      <li><strong>One goal for each session.</strong> In Claude Code, use <code>/clear</code> between unrelated tasks. A
+        subagent keeps a long search out of your conversation.</li>
+      <li><strong>Start again from a short summary:</strong> the goal, the rules, what is done and what is next. Save it
+        before the answers get worse, because a confused conversation also gives a confused summary. See <a
+          href="sessions.html#summary">a good summary</a>.</li>
+    </ol>
+    <p><strong>Corrected the same thing twice?</strong> Don't try a third time. The failed attempts stay in the context.
+      Anthropic's advice is to use <code>/clear</code> and write one better prompt with what you learned (<a
+        href="https://code.claude.com/docs/en/best-practices#steer-the-session">docs</a>).</p>
+
     <h2 id="cost">What it costs</h2>
     <p>Input and output have different prices, so calculate them separately. For example, 10,000 input and 2,000 output
       tokens on Claude Opus 5.6, at $4 and $20 per million:</p>
@@ -352,6 +423,16 @@ total                               $0.08</code></pre>
         facts and sources help too.</p>
     </details>
     <details>
+      <summary>After 60 messages, a chatbot no longer follows a rule from the first user message. What do you check
+        first?</summary>
+      <p>Whether the rule is still in the request. A sliding window or a summary may have removed it. Then move it to the
+        system prompt.</p>
+    </details>
+    <details>
+      <summary>Late in a session, Claude adds explanations around the JSON. Should you repeat "JSON only"?</summary>
+      <p>It can help, but it's no guarantee. If a program reads the answer, use a schema.</p>
+    </details>
+    <details>
       <summary>Does prompt caching free space in the context window?</summary>
       <p>No. It lowers the price of repeated input. The tokens still count toward the window.</p>
     </details>
@@ -368,7 +449,7 @@ total                               $0.08</code></pre>
           href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">context engineering for
           agents</a></li>
       <li>Bruniaux glossary: linked in the text. Cheat sheets: <a href="https://cc.bruniaux.com/cheatsheets/m02-context-management/">context management</a>, <a href="https://cc.bruniaux.com/cheatsheets/m04-compact-vs-clear/">compact or clear</a>, <a href="https://cc.bruniaux.com/cheatsheets/t19-context-window-200k-1m/">context window sizes</a></li>
-      <li>Videos: "Managing context &amp; budget" and "Context Positioning" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
+      <li>Videos: "Managing context &amp; budget", "Context Positioning" and "Context Degradation" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
     </ul>
 
     <nav class="pn" aria-label="Previous and next page">
