@@ -1,105 +1,176 @@
-// Saves this site's own pages for offline use. With internet, you always get the newest page.
-// There is no list of pages to maintain: it starts at index.html and follows the links to other pages.
-const CACHE = 'ccarf-pages';
-const START = ['index.html', 'roadmap.html', 'notes.css', 'guide.js', 'offline.js'];
-const DAY = 24 * 60 * 60 * 1000;
-const COMPLETE_AT = 'saved-at'; // set only while the copy is complete: when that was last checked
+// Button mode. Serves the saved files when there is no internet, and saves each page you visit.
+// The page (offline.js) downloads the whole site, because a browser may stop a worker during a long download.
+const ROOT = new URL("./", location);
+const CACHE = `offline:${ROOT.pathname}`; // projects on the same host, such as github.io, share their storage
+const LIST = new URL("offline-files.json", ROOT).href; // the newest list
+const DONE = new URL("offline-saved.json", ROOT).href; // only in the cache: the list of the last complete copy
+const FIRST = [
+  "index.html",
+  "offline.html",
+  "notes.css",
+  "guide.js",
+  "offline.js",
+  "offline.css",
+];
+const OLD = "ccarf-pages"; // the cache of the automatic version, before there was a button. offline.js removes it too
+const ignore = () => {};
 
-// Only files next to this one, so never the large repos/ and pdfs/ folders.
-const nameOf = url => {
-  const { origin, pathname } = new URL(url), root = new URL('./', location);
-  if (origin !== root.origin || !pathname.startsWith(root.pathname)) return null;
-  const name = pathname.slice(root.pathname.length) || 'index.html';
-  return /^[\w-]+\.(html|css|js|md)$/.test(name) ? name : null;
+// The address of a file in the list, or null for requests that aren't ours.
+const fileOf = ({ method, url }) => {
+  const { origin, pathname } = new URL(url);
+  if (method !== "GET" || origin !== ROOT.origin) return null;
+  if (!pathname.startsWith(ROOT.pathname)) return null;
+  const file = origin + pathname + (pathname.endsWith("/") ? "index.html" : "");
+  return file === LIST ? null : file;
 };
 
-const ignore = () => { };
-const readSaved = async name => (await caches.open(CACHE)).match(name);
-const linksIn = html => [...html.matchAll(/href="([\w-]+\.(?:html|md))/g)].map(m => m[1]);
+// Each version of a file has its own place in the cache, so a new version never replaces a part of a complete copy.
+// offline.js uses the same names.
+const place = (file, hash) => `${file}?offline=${hash}`;
+const hashIn = (list, file) =>
+  list?.files.find(({ url }) => new URL(url, ROOT).href === file)?.hash;
+const readList = async (cache, name) => (await cache.match(name))?.json();
 
-// Remember if the copy is complete, and tell the open pages, so that offline.js can show it.
-async function report(complete) {
-  if (complete) await (await caches.open(CACHE)).put(COMPLETE_AT, new Response(String(Date.now())));
-  else await caches.open(CACHE).then(cache => cache.delete(COMPLETE_AT)).catch(ignore);
-  for (const page of await self.clients.matchAll({ includeUncontrolled: true })) page.postMessage({ complete });
-}
-
-async function saveAll() {
+// Finds the saved version of a file: first the one of the complete copy, so that all pages fit together.
+// "current" is false if the site has a newer one. "listed" is false for a file that isn't in the newest saved list.
+async function find(file) {
   const cache = await caches.open(CACHE);
-  const seen = new Set(START);
-  let next = START, online = false, failed = false;
-  while (next.length) {
-    const found = await Promise.all(next.map(async name => {
-      try {
-        const res = await fetch(name, { cache: 'no-cache' });
-        online = true;
-        if (!res.ok) throw new Error(res.status);
-        await cache.put(name, res.clone());
-        return name.endsWith('.html') ? linksIn(await res.text()) : [];
-      } catch {
-        failed = true;
-        return [];
-      }
-    }));
-    next = [...new Set(found.flat())].filter(name => !seen.has(name));
-    next.forEach(name => seen.add(name));
-  }
-  if (!online) return; // no internet: the copy is as good as it was
-  if (!failed) {
-    // Everything was saved, so pages that the site no longer has can go.
-    for (const { url } of await cache.keys()) {
-      const name = nameOf(url);
-      if (name && !seen.has(name)) await cache.delete(url);
-    }
-  }
-  await report(!failed);
+  const newest = hashIn(await readList(cache, LIST), file);
+  const done = hashIn(await readList(cache, DONE), file);
+  const saved =
+    (await cache.match(place(file, done))) ??
+    (await cache.match(place(file, newest))) ??
+    (await cache.match(file, { ignoreSearch: true }));
+  return { saved, current: !done || done === newest, listed: !!newest };
+}
+const readSaved = async (file) => (await find(file)).saved;
+
+// The newest file list, or undefined. A sign-in page of a Wi-Fi isn't valid JSON, so it never replaces the list.
+async function newestList(cache) {
+  const res = await fetch(LIST, { cache: "no-cache" });
+  if (!res.ok) return undefined;
+  const list = await res.clone().json();
+  await cache.put(LIST, res);
+  return list;
 }
 
-let saving;
-const refresh = () => saving ??= saveAll().catch(() => report(false)).finally(() => { saving = undefined });
-
-// Update the pages that you haven't opened too: once a day, or on the next page you open if something is missing.
-async function refreshIfNeeded() {
-  const complete = await readSaved(COMPLETE_AT);
-  if (!complete || Date.now() - Number(await complete.text()) > DAY) await refresh();
+// Saves a file only if its content is the one in the list. So a wrong answer never replaces a good copy, and private
+// pages and API answers, which aren't in the list, are never saved. It only adds files: offline.js deletes the old ones,
+// under a lock, so that nobody deletes a file that a complete copy needs.
+async function save(cache, file, res) {
+  const bytes = await res.arrayBuffer();
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  const parts = Array.from(digest, (b) => b.toString(16).padStart(2, "0"));
+  const hash = parts.join("");
+  const known = hashIn(await readList(cache, LIST), file);
+  // Another content can mean that the site has changed. Only the newest list can tell.
+  if (known !== hash && hashIn(await newestList(cache), file) !== hash) return;
+  const headers = new Headers(res.headers);
+  for (const name of ["content-encoding", "content-length"])
+    headers.delete(name);
+  await cache.put(place(file, hash), new Response(bytes, { headers }));
 }
 
-// Save a page you opened. The copy is no longer complete if that fails, or if the page links to one that isn't saved.
-async function save(name, res) {
-  const html = name.endsWith('.html') ? await res.clone().text() : '';
-  try {
-    await (await caches.open(CACHE)).put(name, res);
-    const saved = await Promise.all(linksIn(html).map(readSaved));
-    if (!saved.includes(undefined)) return;
-  } catch { }
-  await report(false);
-  await refresh();
+async function saveVisited(file, res) {
+  await save(await caches.open(CACHE), file, res);
 }
 
-// Saved copies are only a help: if the browser's storage is full or broken, the page still comes from the internet.
-async function newestOrSaved(name, event) {
-  const saved = await readSaved(name).catch(ignore);
-  // Don't wait long for an answer when there is a saved copy. Once the answer starts, let it finish.
+// With internet you get the newest file. The saved copy is for errors, and for when nothing answers for 3 seconds.
+// A storage problem never blocks a file that comes from the internet.
+async function newestOrSaved(request, file, event) {
+  const { saved, listed } = (await find(file).catch(ignore)) ?? {};
   const wait = new AbortController();
   const timer = saved && setTimeout(() => wait.abort(), 3000);
   try {
-    const res = await fetch(event.request.url, { cache: 'no-cache', signal: wait.signal });
-    if (res.ok) event.waitUntil(save(name, res.clone()).catch(ignore));
+    const res = await fetch(request.url, {
+      cache: "no-cache",
+      credentials: request.credentials,
+      signal: wait.signal,
+    });
+    // Don't even copy other files, such as a large download: with a copy, the browser reads all of it into memory, also
+    // if the copy is cancelled. A page that isn't listed can be new, so save() looks at the newest list.
+    const isPage = /^text\/html/i.test(res.headers.get("content-type"));
+    if (res.status === 200 && !res.redirected && (listed || isPage))
+      event.waitUntil(saveVisited(file, res.clone()).catch(ignore));
     return res.status >= 500 && saved ? saved : res;
   } catch (e) {
     if (saved) return saved;
+    if (request.mode === "navigate") return notSaved();
     throw e;
   } finally {
     clearTimeout(timer);
   }
 }
 
-// If a download fails, start anyway with the pages that were saved. The next page you open tries again.
-self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(saveAll().catch(ignore)) });
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
-self.addEventListener('fetch', e => {
-  const name = e.request.method === 'GET' && nameOf(e.request.url);
-  if (!name) return;
-  e.respondWith(newestOrSaved(name, e));
-  if (e.request.mode === 'navigate') e.waitUntil(refreshIfNeeded().catch(ignore));
+// The page for "you are offline, and this page isn't saved". Status 503, so nobody takes it for the real page.
+async function notSaved() {
+  const page = await readSaved(new URL("offline.html", ROOT).href).catch(
+    ignore,
+  );
+  const html = page
+    ? (await page.text()).replace("<head>", `<head><base href="${ROOT}">`)
+    : "<!DOCTYPE html><title>No internet</title><p>This page isn't saved.";
+  const headers = { "content-type": "text/html; charset=utf-8" };
+  return new Response(html, { status: 503, headers });
+}
+
+// Audio and video ask for a part of the file. Without this answer, seeking fails, and Safari doesn't play at all.
+async function part(request, file) {
+  const { saved, current } = (await find(file).catch(ignore)) ?? {};
+  if (!saved) return fetch(request);
+  if (!current) {
+    const newest = await fetch(request).catch(ignore);
+    if (newest?.ok) return newest;
+  }
+  const [, from, to] =
+    /^bytes=(\d*)-(\d*)$/.exec(request.headers.get("range")) ?? [];
+  if (!from && !to) return saved;
+  const bytes = await saved.blob();
+  const start = from ? Number(from) : Math.max(0, bytes.size - Number(to));
+  const end = Math.min(from && to ? Number(to) : Infinity, bytes.size - 1);
+  const headers = new Headers(saved.headers);
+  if (start > end) {
+    headers.set("content-range", `bytes */${bytes.size}`);
+    return new Response(null, { status: 416, headers });
+  }
+  headers.set("content-range", `bytes ${start}-${end}/${bytes.size}`);
+  headers.set("accept-ranges", "bytes");
+  const body = bytes.slice(start, end + 1);
+  return new Response(body, { status: 206, headers });
+}
+
+// Save the start of the site. If that fails, start anyway: the pages you visit are saved later.
+async function saveFirst() {
+  const cache = await caches.open(CACHE);
+  await newestList(cache);
+  await Promise.all(
+    FIRST.map(async (name) => {
+      const file = new URL(name, ROOT).href;
+      const res = await fetch(file, { cache: "no-cache" });
+      if (res.ok) await save(cache, file, res);
+    }),
+  );
+}
+
+self.addEventListener("install", (e) => {
+  self.skipWaiting();
+  e.waitUntil(saveFirst().catch(ignore));
+});
+self.addEventListener("activate", (e) =>
+  e.waitUntil(
+    caches
+      .delete(OLD)
+      .catch(ignore)
+      .then(() => self.clients.claim()),
+  ),
+);
+self.addEventListener("fetch", (e) => {
+  const file = fileOf(e.request);
+  // The download in offline.js checks and saves its own files.
+  if (!file || e.request.headers.has("x-offline-download")) return;
+  e.respondWith(
+    e.request.headers.has("range")
+      ? part(e.request, file)
+      : newestOrSaved(e.request, file, e),
+  );
 });

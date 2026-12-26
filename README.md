@@ -10,23 +10,25 @@ This is an unofficial project, not affiliated with Anthropic. It contains no rea
 
 ## What's here
 
-| File | What it is |
-|---|---|
-| `index.html` | The 5-week plan (about 52 hours, or a 10-day version), all 30 task statements, the six scenarios, a one-page review, and a readiness tracker |
-| `practice.html` | 26 original questions on guide topics that other practice sets may miss, with a reason for every option |
-| `notes.html` | Start page for 28 short study notes that cover all 30 tasks, in reading order |
-| `exam-thinking.html`, `hooks.html`, … | The notes, one file for each topic. They share `notes.css` |
-| `course-map.html` | The lessons of the Packt video course, matched to exam tasks and notes |
-| `guide.js` | Opens your local copy of the exam guide when you study offline |
-| `offline.js`, `sw.js` | Save the online version in your browser, so that it opens without internet |
-| `roadmap.html` | Sends old links to `index.html` |
-| `duplicates.md` | Which practice sets share questions, so that you don't count the same mock twice |
-| `scripts/setup.sh` | Downloads the study repositories and the exam guide |
-| `scripts/check_duplicates.py` | Compares the practice sets and writes `duplicates.md` |
+| File                                  | What it is                                                                                                                                   |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.html`                          | The 5-week plan (about 52 hours, or a 10-day version), all 30 task statements, the six scenarios, a one-page review, and a readiness tracker |
+| `practice.html`                       | 26 original questions on guide topics that other practice sets may miss, with a reason for every option                                      |
+| `notes.html`                          | Start page for 28 short study notes that cover all 30 tasks, in reading order                                                                |
+| `exam-thinking.html`, `hooks.html`, … | The notes, one file for each topic. They share `notes.css`                                                                                   |
+| `course-map.html`                     | The lessons of the Packt video course, matched to exam tasks and notes                                                                       |
+| `guide.js`                            | Opens your local copy of the exam guide when you study offline                                                                               |
+| `offline.js`, `offline.css`, `sw.js`  | The button that saves the online version in your browser, so that it opens without internet                                                  |
+| `offline.html`                        | What you see without internet if a page isn't saved                                                                                          |
+| `offline-files.json`                  | The files that the button saves. `scripts/build-offline-list.mjs` writes it                                                                  |
+| `roadmap.html`                        | Sends old links to `index.html`                                                                                                              |
+| `duplicates.md`                       | Which practice sets share questions, so that you don't count the same mock twice                                                             |
+| `scripts/setup.sh`                    | Downloads the study repositories and the exam guide                                                                                          |
+| `scripts/check_duplicates.py`         | Compares the practice sets and writes `duplicates.md`                                                                                        |
 
 ## Offline
 
-- **Online version:** open it once with internet, and wait until the bottom of the page says that all pages are saved. They then open without internet at the same address. If a download fails, the pages that were saved still work, and the next page you open tries again. With internet, you always get the newest version. Clearing the browser's site data deletes the copy, and also your progress.
+- **Online version:** press **Save for offline use** on the [roadmap](https://costineest.github.io/ccar-f-study-roadmap/#offline), and wait until it says that all pages are saved. They then open without internet at the same address. With internet, you always get the newest version, and the button tells you when the saved copy can be updated. "Remove saved copy" deletes only the copy. Clearing the browser's site data also deletes your progress.
 - **Local copy:** open `index.html` from the folder. The pages load nothing from the internet.
 
 Links to other websites still need internet. `setup.sh`, below, downloads the exam guide and the study repositories, and links to them in your local copy then work offline too.
@@ -69,6 +71,16 @@ uv run scripts/check_duplicates.py
 ```
 
 If you change the script, run `uv run ruff check`, `uv run ruff format --check` and `uv run ty check`.
+
+## Change a page
+
+After you change a page, write the list for the offline button again, and commit it together with the page. You need [Node.js](https://nodejs.org/) 22 or newer. For a new page, run `git add` first. Save all files before you run it: an editor that formats on save changes them, and then the list is wrong again.
+
+```bash
+node scripts/build-offline-list.mjs
+```
+
+If you forget it, the button can't save the changed page. The "Offline list" check on GitHub then fails.
 
 ## Sources
 
