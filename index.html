@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>CCAR-F roadmap – December 2026</title>
+  <link rel="stylesheet" href="offline.css">
   <style>
     :root {
       color-scheme: light dark;
@@ -379,9 +380,10 @@
   <div class="bar">
     <div>
       <nav aria-label="Sections">
-        <a href="#facts">Exam</a><a href="#setup">Setup</a><a href="#plan">Plan</a><a href="#tracker">Tracker</a><a
-          href="#domains">Domains</a><a href="notes.html">Notes</a><a href="#scenarios">Scenarios</a><a href="#new">Often missed</a><a
-          href="#drift">Exam vs docs</a><a href="#review">Review</a><a href="#practice">Practice</a><a href="#lib">Library</a>
+        <a href="#facts">Exam</a><a href="#offline">Offline</a><a href="#setup">Setup</a><a href="#plan">Plan</a><a
+          href="#tracker">Tracker</a><a href="#domains">Domains</a><a href="notes.html">Notes</a><a
+          href="#scenarios">Scenarios</a><a href="#new">Often missed</a><a href="#drift">Exam vs docs</a><a
+          href="#review">Review</a><a href="#practice">Practice</a><a href="#lib">Library</a>
       </nav>
       <span class="p"><progress id="pg" value="0" max="1" aria-label="Steps done"></progress><span
           id="pt"></span></span>
@@ -390,14 +392,18 @@
 
   <main>
     <h1>Claude Certified Architect – Foundations: study roadmap</h1>
-    <p class="dim">Checked against the live certification page and exam guide v1.2 in December 2026. Progress is saved in this browser only; <a href="#backup">export it</a> now and then. The whole plan
+    <p class="dim">Checked against the live certification page and exam guide v1.2 in December 2026. Progress is saved
+      in this browser only; <a href="#backup">export it</a> now and then. The whole plan
       is about <span id="hrs">50</span> hours: 5 weeks at 10–11 hours each, or use the <a href="#short">10-day
         version</a>.</p>
 
     <div class="warn">
       <p><strong>1. Check that you can register.</strong> The exam is only open to people at Claude Partner Network
-        organizations, signing in with a company email on that partner's record. A personal email address won't work. <a href="https://anthropic-partners.skilljar.com/page/certification-eligibility">Eligibility page</a></p>
-      <p><strong>2. Study from guide v1.2.</strong> <a data-g="1">Version 1.2 (December 2026)</a> is the official scope, and every guide page number here refers to it. Some of its topics may be missing from other practice sets: see <a href="#new">Often missed topics</a>.</p>
+        organizations, signing in with a company email on that partner's record. A personal email address won't work. <a
+          href="https://anthropic-partners.skilljar.com/page/certification-eligibility">Eligibility page</a></p>
+      <p><strong>2. Study from guide v1.2.</strong> <a data-g="1">Version 1.2 (December 2026)</a> is the official scope,
+        and every guide page number here refers to it. Some of its topics may be missing from other practice sets: see
+        <a href="#new">Often missed topics</a>.</p>
     </div>
 
     <h2 id="facts">The exam</h2>
@@ -411,7 +417,8 @@
           </tr>
           <tr>
             <th>Question type</th>
-            <td>Multiple choice, according to the guide and the FAQ. Many practice sets still include "select two" items; they are good training, but don't expect
+            <td>Multiple choice, according to the guide and the FAQ. Many practice sets still include "select two"
+              items; they are good training, but don't expect
               them.</td>
           </tr>
           <tr>
@@ -429,7 +436,8 @@
           <tr>
             <th>Rescheduling</th>
             <td>Free until 1 hour before an online exam, or 48 hours before a test center exam. After that you lose the
-              fee. <a href="https://anthropic-partners.skilljar.com/page/policies-certifications#rescheduling">Policy</a></td>
+              fee. <a
+                href="https://anthropic-partners.skilljar.com/page/policies-certifications#rescheduling">Policy</a></td>
           </tr>
           <tr>
             <th>Appeals</th>
@@ -453,11 +461,21 @@
     <p>Links: <a
         href="https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification">certification
         page</a> · <a href="https://anthropic-partners.skilljar.com/page/faq-certifications">FAQ</a> · <a
-        href="https://www.pearsonvue.com/us/en/anthropic.html">Pearson VUE</a> · <a href="https://anthropic-partners.skilljar.com/page/policies-certifications">exam policies</a></p>
+        href="https://www.pearsonvue.com/us/en/anthropic.html">Pearson VUE</a> · <a
+        href="https://anthropic-partners.skilljar.com/page/policies-certifications">exam policies</a></p>
+
+    <h2 id="offline">Read it without internet</h2>
+    <div data-offline></div>
+    <noscript>
+      <p>Saving for offline use needs JavaScript.</p>
+    </noscript>
+    <p>This saves the roadmap, all study notes and the practice questions in this browser. Links to other websites, and
+      the exam guide, still need internet.</p>
 
     <h2 id="setup">Set up the code</h2>
     <p>You need <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> for the Python examples and <a
-        href="https://code.claude.com/docs/en/setup">Claude Code</a> for exercise 2. Run these from the root of this repository.</p>
+        href="https://code.claude.com/docs/en/setup">Claude Code</a> for exercise 2. Run these from the root of this
+      repository.</p>
     <pre tabindex="0"><code>./scripts/setup.sh                                # download the study repositories into repos/
 cd repos/claude_cert_architect_foundation_prep
 uv sync                                           # install dependencies into .venv, pytest included
@@ -467,8 +485,10 @@ uv run scenarios/scenario_1_customer_support/simulation.py  # an offline scenari
     <p><strong>Which examples need an API key:</strong> all seven in Domain 1, plus 2.1, 2.2 and 4.3. They make paid API
       calls, and without a key they print a message and stop. The other 20 examples and the six scenario simulations
       don't call the API. For the live ones, run <code>cp .env.example .env</code>, then put your own key in
-      <code>.env</code>. Git ignores that file; never commit it.</p>
-    <p class="dim">The commands and the key list come from that repository's docs and source. They haven't been tested here yet.</p>
+      <code>.env</code>. Git ignores that file; never commit it.
+    </p>
+    <p class="dim">The commands and the key list come from that repository's docs and source. They haven't been tested
+      here yet.</p>
 
     <h2 id="plan">The plan</h2>
     <p>Each study week works the same way: read the book chapter, build something small, then answer questions on that
@@ -480,7 +500,8 @@ uv run scenarios/scenario_1_customer_support/simulation.py  # an offline scenari
       <li><strong>Day 1:</strong> eligibility, guide v1.2, the 12 sample questions, the 30-question diagnostic.</li>
       <li><strong>Days 2–3:</strong> Domain 1 and exercise 1. <strong>Days 4–5:</strong> Domains 3 and 2, exercise 2.
       </li>
-      <li><strong>Day 6:</strong> Domain 4 and exercise 3. <strong>Day 7:</strong> Domain 5 and the <a href="#new">often missed topics</a>, with their <a href="practice.html">practice questions</a>.</li>
+      <li><strong>Day 6:</strong> Domain 4 and exercise 3. <strong>Day 7:</strong> Domain 5 and the <a href="#new">often
+          missed topics</a>, with their <a href="practice.html">practice questions</a>.</li>
       <li><strong>Days 8–9:</strong> one timed 60-question mock each day; review every miss. <strong>Day 10:</strong>
         cheat sheet and rest.</li>
     </ol>
@@ -576,7 +597,8 @@ uv run scenarios/scenario_1_customer_support/simulation.py  # an offline scenari
     <p id="bk" role="status"></p>
 
     <h2 id="domains">Domains and all 30 task statements</h2>
-    <p>New to a topic? Start with the <a href="notes.html"><strong>study notes</strong></a>: 28 short pages that cover every task below.</p>
+    <p>New to a topic? Start with the <a href="notes.html"><strong>study notes</strong></a>: 28 short pages that cover
+      every task below.</p>
     <p>"The rule" is the idea most questions on that task turn on. The task links to its page in guide v1.2. "Code"
       opens a folder with a README, a <code>main.py</code> and a notebook.</p>
     <div id="doms"></div>
@@ -619,7 +641,9 @@ uv run scenarios/scenario_1_customer_support/simulation.py  # an offline scenari
       wrong. If it is calibrated on labeled data and sends uncertain items to a person, it is probably right.</p>
 
     <h2 id="new">Often missed topics</h2>
-    <p>Guide v1.2 lists these topics, but none of the eight repositories mentions v1.2, so their questions may not cover them. That is why this roadmap has its own <a href="practice.html"><strong>26 practice questions on these topics</strong></a>. vkorost's book explains most of them.</p>
+    <p>Guide v1.2 lists these topics, but none of the eight repositories mentions v1.2, so their questions may not cover
+      them. That is why this roadmap has its own <a href="practice.html"><strong>26 practice questions on these
+          topics</strong></a>. vkorost's book explains most of them.</p>
     <div class="tw" tabindex="0" role="region" aria-label="Often missed topics">
       <table>
         <thead>
@@ -650,7 +674,9 @@ uv run scenarios/scenario_1_customer_support/simulation.py  # an offline scenari
     </div>
 
     <h2 id="review">One-page review</h2>
-    <p>For the last day. Adapted from <a href="https://github.com/Amey-Thakur/CLAUDE-CERTIFICATIONS/blob/e921bd2084dfcf1b6f77cb0ef95cb0975ed332df/architect-foundations/cheat-sheet.md">Amey Thakur's cheat sheet</a> (MIT license), then checked against
+    <p>For the last day. Adapted from <a
+        href="https://github.com/Amey-Thakur/CLAUDE-CERTIFICATIONS/blob/e921bd2084dfcf1b6f77cb0ef95cb0975ed332df/architect-foundations/cheat-sheet.md">Amey
+        Thakur's cheat sheet</a> (MIT license), then checked against
       guide v1.2 and changed where they differ. Cover the middle column and say each rule aloud.</p>
     <div class="tw" tabindex="0" role="region" aria-label="One-page review">
       <table>
@@ -684,18 +710,21 @@ uv run scenarios/scenario_1_customer_support/simulation.py  # an offline scenari
       <li><strong>You can appeal within 14 days</strong> by opening a case with Pearson support. Keep the case number.
         Appeals cover invalidated results, suspensions and revocations. They also cover a failed result you believe
         should have been a pass, because of a faulty question for example.</li>
-      <li><strong>Disputing a question doesn't change your score.</strong> If a faulty question affected your result, you get a free
+      <li><strong>Disputing a question doesn't change your score.</strong> If a faulty question affected your result,
+        you get a free
         retake.</li>
       <li><strong>Reporting a faulty question is separate.</strong> Anyone can do it, and it never affects your result.
         But don't discuss exam questions anywhere else: they are confidential.</li>
     </ul>
-    <p>Source: <a href="https://anthropic-partners.skilljar.com/page/policies-certifications#appeals">Anthropic's certification policies</a>, checked on 23 December 2026. Don't confuse
+    <p>Source: <a href="https://anthropic-partners.skilljar.com/page/policies-certifications#appeals">Anthropic's
+        certification policies</a>, checked on 23 December 2026. Don't confuse
       the two periods: 14 days is also the wait before your first retake.</p>
 
     <h2 id="practice">Practice questions, in the order to use them</h2>
     <p>Save the full timed mocks for the end: a set you have already seen no longer tells you whether you're ready.</p>
     <div class="warn">
-      <p><strong>Some sets overlap.</strong> A comparison of the wording of all 1,062 questions in these sets, including the 12 official samples, found:</p>
+      <p><strong>Some sets overlap.</strong> A comparison of the wording of all 1,062 questions in these sets, including
+        the 12 official samples, found:</p>
       <ul>
         <li><strong>utkarsh1agarwal exams 1, 2 and 3 share many questions.</strong> 19 questions in exam 1 have a close
           match in exam 2, 11 in exam 1 have one in exam 3, and 15 in exam 2 have one in exam 3. Count only the first of
@@ -704,10 +733,13 @@ uv run scenarios/scenario_1_customer_support/simulation.py  # an offline scenari
           readiness.</li>
         <li>Purcell, paullarionov's main set, preporato and the dip4k bank have almost no matches with the other sets.
           The tracker takes the few shared questions out of your mock scores.</li>
-        <li>Amey Thakur's 95 questions have no close match with any other set, but four of the practice questions closely match one in the mocks.</li>
+        <li>Amey Thakur's 95 questions have no close match with any other set, but four of the practice questions
+          closely match one in the mocks.</li>
       </ul>
       <p>This finds similar wording. The same idea in different words can slip through. Every match is in <a
-          href="duplicates.md">duplicates.md</a> (<a class="gh" href="https://github.com/costinEEST/ccar-f-study-roadmap/blob/main/duplicates.md">easier to read on GitHub↗</a>); after updating a repo, run <code>uv run scripts/check_duplicates.py</code> to
+          href="duplicates.md">duplicates.md</a> (<a class="gh"
+          href="https://github.com/costinEEST/ccar-f-study-roadmap/blob/main/duplicates.md">easier to read on
+          GitHub↗</a>); after updating a repo, run <code>uv run scripts/check_duplicates.py</code> to
         redo it.</p>
     </div>
     <div class="tw" tabindex="0" role="region" aria-label="Practice question sets">
@@ -751,7 +783,8 @@ uv run scenarios/scenario_1_customer_support/simulation.py  # an offline scenari
       </table>
     </div>
     <h3>Repository versions</h3>
-    <p>The eight repositories belong to their authors and aren't part of this one. <code>./scripts/setup.sh</code> downloads them into <code>repos/</code>, at the commits this roadmap was checked against:</p>
+    <p>The eight repositories belong to their authors and aren't part of this one. <code>./scripts/setup.sh</code>
+      downloads them into <code>repos/</code>, at the commits this roadmap was checked against:</p>
     <div class="tw" tabindex="0" role="region" aria-label="Repository versions">
       <table>
         <thead>
@@ -768,12 +801,14 @@ uv run scenarios/scenario_1_customer_support/simulation.py  # an offline scenari
       <li><a href="https://github.com/kobenguyent/Arctura">Arctura</a>: not cloned. It is a native macOS exam app, and
         360 of its 460 questions come from the utkarsh1agarwal repository listed above. Install it only if you want an
         offline app.</li>
-      <li><strong>certs4future and itexamspro:</strong> both sell "CCAR-F dumps". Where their questions come from wasn't checked, but real exam content is under NDA, and the guide lists invalidated results, revoked credentials and
+      <li><strong>certs4future and itexamspro:</strong> both sell "CCAR-F dumps". Where their questions come from wasn't
+        checked, but real exam content is under NDA, and the guide lists invalidated results, revoked credentials and
         exam bans as penalties for misconduct (<a data-g="37">p.37</a>). Skip them.</li>
     </ul>
   </main>
   <footer>
-    <p>Unofficial study notes, not affiliated with Anthropic. <a href="https://github.com/costinEEST/ccar-f-study-roadmap">Source on GitHub</a></p>
+    <p>Unofficial study notes, not affiliated with Anthropic. <a
+        href="https://github.com/costinEEST/ccar-f-study-roadmap">Source on GitHub</a></p>
   </footer>
 
   <script>

@@ -1,0 +1,201 @@
+{
+ "version": "e28d4cc24c8e7bf0",
+ "bytes": 658684,
+ "files": [
+  {
+   "url": "agent-sdk.html",
+   "bytes": 12933,
+   "hash": "f589931b5c8a10c24d391116622e8c8b69309738442faa6737e1eba73def3cf9"
+  },
+  {
+   "url": "agentic-loop.html",
+   "bytes": 14372,
+   "hash": "062e8516a617363d8bf8796721d3f25512263c4ba75cc1c8b7933241084b04cc"
+  },
+  {
+   "url": "api-response.html",
+   "bytes": 18893,
+   "hash": "01f4818372c36dc0ff2b46d8c22c97a978de95d57d4049d87a3465b47b50c6af"
+  },
+  {
+   "url": "batch-api.html",
+   "bytes": 12122,
+   "hash": "d7306a12d138b89d8f074930295a83447704695257728a2fad0a37b2df65f163"
+  },
+  {
+   "url": "built-in-tools.html",
+   "bytes": 16270,
+   "hash": "e5406852703cc246070ca08d52f5c48dea501ba550ba9c43cf89c7410e480bec"
+  },
+  {
+   "url": "ci.html",
+   "bytes": 22192,
+   "hash": "faed9a1141bc05b9cb3a880be4e6078c0bbd40b6157e1f8beb36cc57249257d9"
+  },
+  {
+   "url": "claude-code.html",
+   "bytes": 13582,
+   "hash": "49b79be3b0233af99c1ee798f9c91a1cd3bc87016016d557da014c40ed6aa68e"
+  },
+  {
+   "url": "claude-md.html",
+   "bytes": 20474,
+   "hash": "93a18c6b34989c8abe2f12d4485e394f0c4bf999af59c4b52e5ca5d0add86f80"
+  },
+  {
+   "url": "context-budget.html",
+   "bytes": 29051,
+   "hash": "e520c779940ae3385f6d803583e8d268915e36dbc70bae9ebbda531fa7a7b659"
+  },
+  {
+   "url": "context-isolation.html",
+   "bytes": 13481,
+   "hash": "1cd1035b1054f71593b139e2d5657abb30c0e8c5452fba0c1f593cfef3440697"
+  },
+  {
+   "url": "course-map.html",
+   "bytes": 23598,
+   "hash": "aad028eea3c14f40d20663c41cf5ca19647a41d9e7a8ebf04710bb1b38114f4d"
+  },
+  {
+   "url": "decomposition.html",
+   "bytes": 11031,
+   "hash": "43bc3cf59ff8e5eea19d41b97026175560c8aff1a472b6a56970596ee1886dae"
+  },
+  {
+   "url": "duplicates.md",
+   "bytes": 7174,
+   "hash": "0303ba6417676636c495499440e22cfa9f2f499878f90f3695358cf8d40444a6"
+  },
+  {
+   "url": "escalation.html",
+   "bytes": 14363,
+   "hash": "86fc9fdc995c29b230958aa4baab676da0636e3e7cad164e2921a4f509a262fc"
+  },
+  {
+   "url": "exam-thinking.html",
+   "bytes": 15632,
+   "hash": "55be3de64a8fd2610e69e8865c76c2dfd27d5afd428cd31eb59270fab12db6bf"
+  },
+  {
+   "url": "guide.js",
+   "bytes": 463,
+   "hash": "bcf30e148466864e5edf525cb601a54bf5dbfec3da6a36bb26ddb5d5ae187225"
+  },
+  {
+   "url": "hooks.html",
+   "bytes": 20327,
+   "hash": "03768b24a8624eebc4c63eca11ff70d5cb61dc42939a58f635d790e5cea92f8d"
+  },
+  {
+   "url": "hub-and-spoke.html",
+   "bytes": 14474,
+   "hash": "cc2010e7d243a0b0ab87fe0f8e01d9bd80cdc3f78006d2eba3268312b70ab79a"
+  },
+  {
+   "url": "human-review.html",
+   "bytes": 14587,
+   "hash": "320bf256b3bb2ac9f1207b31a0075daac71690da56fa64eb68132395057d7b39"
+  },
+  {
+   "url": "index.html",
+   "bytes": 82015,
+   "hash": "3810048010a44f21bb711251afb8e8b12f2b1172309de1c295c603c33b34aca8"
+  },
+  {
+   "url": "input-schema.html",
+   "bytes": 15898,
+   "hash": "42c8dddc4ba6554796ec005b2000cfa67913604bed6e7d417b224eb3980b59af"
+  },
+  {
+   "url": "mcp.html",
+   "bytes": 15778,
+   "hash": "8bcc46789313f2d856f80e541bf6275e0d735a2451cad8164cd67ea0abae7b45"
+  },
+  {
+   "url": "message-roles.html",
+   "bytes": 10110,
+   "hash": "65a90bfd2b2fffacc3d660cdb91a06256551cff0d6675fb1a6af18090cfa0892"
+  },
+  {
+   "url": "multi-agent.html",
+   "bytes": 13591,
+   "hash": "c604e63cc5e621ddb6dbbe57be6756280a063b0295f51b9f4e7ddeba91e3b79d"
+  },
+  {
+   "url": "notes.css",
+   "bytes": 2834,
+   "hash": "0c04caed0d9825158f07bdd5880dff66352af8ad20233c218e554b8b3adcd9bb"
+  },
+  {
+   "url": "notes.html",
+   "bytes": 11469,
+   "hash": "5b667eebfc34667ad8f5653703a67669b4e660d1381a4b095efcc69d1fe2a747"
+  },
+  {
+   "url": "offline.css",
+   "bytes": 1289,
+   "hash": "5fb90166ecf2a49079e66f76156a27bc1b1abdbc6721e427d1f550e3fb49d084"
+  },
+  {
+   "url": "offline.html",
+   "bytes": 620,
+   "hash": "0c9bd800fb5dc3c271723313772cd1843c2001f82386d42b0f2f578959fc9a40"
+  },
+  {
+   "url": "offline.js",
+   "bytes": 18972,
+   "hash": "5a2c4b741a4a9cb1eabf2941c6486f6b020ecdbe5b491024c02f6e8ce82b1d89"
+  },
+  {
+   "url": "plan-mode.html",
+   "bytes": 16115,
+   "hash": "7432066ad9578d1e47c77b391d793cc9064daa35416994b1d9976ba711a458f4"
+  },
+  {
+   "url": "practice.html",
+   "bytes": 34433,
+   "hash": "457032160ffb2ba75554ba189a283311b79e5c7d3bec801a01c6d134f7aa4ec6"
+  },
+  {
+   "url": "prompt-criteria.html",
+   "bytes": 25378,
+   "hash": "0629379731bd93e8e9aec9c14456c184d6bcf1248a32257ba8c1090ef752e038"
+  },
+  {
+   "url": "provenance.html",
+   "bytes": 12797,
+   "hash": "ef5c813ff5ef32e7becd4a50a946c32aea4ad280a73ed0dd1a2442411988f617"
+  },
+  {
+   "url": "roadmap.html",
+   "bytes": 551,
+   "hash": "ecce333e3772bab6cc96f3fdd44ee381793148e56db245d258335bc09be0681e"
+  },
+  {
+   "url": "sessions.html",
+   "bytes": 11407,
+   "hash": "d8cfcd167db47de57d5dfa70e609d962ce10733fecb872966e3f54e3859c73e8"
+  },
+  {
+   "url": "skills.html",
+   "bytes": 14625,
+   "hash": "45c26c9edd3f73d3b04987074485e73b12ce9be22462b686ce26851be33192b8"
+  },
+  {
+   "url": "structured-output.html",
+   "bytes": 27025,
+   "hash": "39ef08956831fb29956ad39381acdf2fc75c8f1c7b9d9402b9c0e8a4cc80643f"
+  },
+  {
+   "url": "tool-design.html",
+   "bytes": 24300,
+   "hash": "62771fb01ccd6d4402b44651a5b35e0ff38d5895d4de790e2936414fab43efb9"
+  },
+  {
+   "url": "tool-errors.html",
+   "bytes": 24458,
+   "hash": "27a6aac577ffbec2f1cc960a49aa2b11de3aa708ff226ff153a942a473935de9"
+  }
+ ]
+}
