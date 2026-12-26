@@ -18,7 +18,7 @@
       in it, and answers get worse when it is full of things that don't matter. So your application must choose what goes
       in.</p>
     <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=20">exam guide v1.2</a> and Anthropic's docs on 25
-      December 2026.</p>
+      December 2026, and "Where to put what" on 26 December.</p>
 
     <div class="warn">
       <p><strong>For the exam:</strong> study how to keep important facts, not the arithmetic.</p>
@@ -51,9 +51,85 @@
           href="https://platform.claude.com/docs/en/build-with-claude/context-windows">Anthropic</a>, <a
           href="https://cc.bruniaux.com/glossary/context-rot/">glossary</a>).</li>
       <li><strong><a href="https://cc.bruniaux.com/glossary/lostinthemiddle/">Lost in the middle</a>:</strong> details in
-        the middle of a long input are missed more often than those at the start or end. Put key findings first, under
-        clear headings.</li>
+        the middle of a long input can be missed more often than those at the start or end. So <a href="#position">the
+          place matters</a>.</li>
     </ul>
+
+    <h2 id="position">Where to put what</h2>
+    <p>The same text can work better or worse depending on its place. Models use the start and the end of a long input
+      reliably, but can miss findings in the middle (task 5.1, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=20">p.20</a>). This was measured in a <a
+        href="https://arxiv.org/abs/2307.03172">2023 study</a> with older models. It's a tendency, not a fixed rule, and it
+      matters little in a short prompt.</p>
+    <div class="tw" tabindex="0" role="region" aria-label="What to put at the start, in the middle and at the end of a prompt">
+      <table style="--c2:'What goes there';--c3:'Why'">
+        <thead>
+          <tr>
+            <th scope="col">Place</th>
+            <th scope="col">What goes there</th>
+            <th scope="col">Why</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Start: the system prompt</th>
+            <td>Role, and rules that are true for every request</td>
+            <td>It comes before all messages, and stays the same, so it can be <a
+                href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">cached</a></td>
+          </tr>
+          <tr>
+            <th scope="row">Middle: top of the user message</th>
+            <td>Long documents, logs, search results</td>
+            <td>This is material to look things up in, not instructions</td>
+          </tr>
+          <tr>
+            <th scope="row">End: after the documents</th>
+            <td>What to do now: the task and the question</td>
+            <td>With 20,000 tokens or more, a question at the end improved answers by up to 30% in Anthropic's tests (<a
+                href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#long-context-prompting">docs</a>)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Example:</strong></p>
+    <pre tabindex="0"><code>system:
+  You answer questions about our returns policy.
+  Use only the documents. If they don't answer it, say so.
+
+user:
+  &lt;documents&gt;
+    &lt;document index="1"&gt;
+      &lt;source&gt;returns-policy.md&lt;/source&gt;
+      &lt;document_content&gt;… 40 pages …&lt;/document_content&gt;
+    &lt;/document&gt;
+    &lt;document index="2"&gt;
+      &lt;source&gt;order-48213.json&lt;/source&gt;
+      &lt;document_content&gt;…&lt;/document_content&gt;
+    &lt;/document&gt;
+  &lt;/documents&gt;
+
+  First quote the policy lines that apply to this order.
+  Then answer: can the customer still return it, and until when?</code></pre>
+    <p>Asking for quotes first helps Claude find the parts that matter in a long document.</p>
+
+    <h3 id="buried">The common mistake: a rule inside the documents</h3>
+    <p>"Never promise a refund date" is on page 23 of a policy that you paste in. Claude may miss it there. Move each rule
+      that Claude must follow into the system prompt, and keep the long policy as reference. If a broken rule would be
+      expensive, check it in code too: a good place isn't a guarantee (<a href="prompt-criteria.html#limits">what a prompt
+        can't guarantee</a>).</p>
+
+    <h3 id="findings">"Key findings first" or "question last"?</h3>
+    <p>Both, because they are about different things:</p>
+    <ul>
+      <li><strong>Inside the material:</strong> when you combine many results, such as reports from five subagents, start
+        with a short summary of the key findings. Put the details below it, each under a clear heading (task 5.1, <a
+          href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=21">p.21</a>).</li>
+      <li><strong>In the whole prompt:</strong> the question comes after all of that material.</li>
+    </ul>
+
+    <h3 id="late">A new rule in a long conversation</h3>
+    <p>Editing the system prompt halfway changes the start of the request, so the cached part after it can't be reused. On
+      newer models you can add a message with the role <code>system</code> at the point where the new rule starts (<a
+        href="https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages">docs</a>).</p>
 
     <h2 id="full">What happens when the window is full</h2>
     <p>In some chat apps, the oldest messages fall out. <strong>The API doesn't do that for you:</strong></p>
@@ -150,7 +226,7 @@ promised to customer: reply by 2026-12-28
     <h3 id="facts">Four rules for a facts block</h3>
 
     <ol>
-      <li><strong>Put it where Claude looks:</strong> near the start, under a clear heading, not in the middle.</li>
+      <li><strong>Put it where Claude looks:</strong> near the start or just before the question, under a clear heading, not <a href="#position">in the middle</a>. If it changes often, just before the question is better, because the text before it can stay cached.</li>
       <li><strong>Keep it current.</strong> If the refund changes from $129.90 to $99.90, replace the line. Two amounts are worse than none.</li>
       <li><strong>Take facts from your systems.</strong> "The customer says it's order 48213" becomes a fact only after a lookup.</li>
       <li><strong>Keep it short.</strong> If everything is important, nothing is.</li>
@@ -266,6 +342,16 @@ total                               $0.08</code></pre>
         findings at the start.</p>
     </details>
     <details>
+      <summary>You send a 60-page contract and one question about it. What goes first?</summary>
+      <p>The contract, then the question. Rules that are true for every contract go in the system prompt.</p>
+    </details>
+    <details>
+      <summary>A coordinator joins ten subagent reports into one input. The final answer leaves out findings from reports 4
+        to 7. What do you change?</summary>
+      <p>Start the input with a summary of the key findings, and give each report its own heading. Shorter reports with only
+        facts and sources help too.</p>
+    </details>
+    <details>
       <summary>Does prompt caching free space in the context window?</summary>
       <p>No. It lowers the price of repeated input. The tokens still count toward the window.</p>
     </details>
@@ -277,10 +363,12 @@ total                               $0.08</code></pre>
       <li>Anthropic: <a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">context windows</a>, <a
           href="https://platform.claude.com/docs/en/build-with-claude/token-counting">token counting</a>, <a
           href="https://platform.claude.com/docs/en/build-with-claude/compaction">compaction</a>, <a
+          href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#long-context-prompting">long
+          prompts</a>, <a
           href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">context engineering for
           agents</a></li>
       <li>Bruniaux glossary: linked in the text. Cheat sheets: <a href="https://cc.bruniaux.com/cheatsheets/m02-context-management/">context management</a>, <a href="https://cc.bruniaux.com/cheatsheets/m04-compact-vs-clear/">compact or clear</a>, <a href="https://cc.bruniaux.com/cheatsheets/t19-context-window-200k-1m/">context window sizes</a></li>
-      <li>Video: "Managing context &amp; budget" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
+      <li>Videos: "Managing context &amp; budget" and "Context Positioning" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
     </ul>
 
     <nav class="pn" aria-label="Previous and next page">
