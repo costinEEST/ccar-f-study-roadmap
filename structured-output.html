@@ -274,7 +274,7 @@ def extract(client: anthropic.Anthropic, invoice: str) -&gt; dict[str, str | Non
 <pre><code>{ "lines": [ { "text": "Chairs", "amount": "120.00" }, { "text": "Delivery", "amount": "15.00" } ],
   "stated_total": "153.00" }</code></pre>
 
-    <p>The lines add up to 135.00. Perhaps Claude swapped two digits, or perhaps the invoice itself is wrong. Only code can notice:</p>
+    <p>The lines add up to 135.00. Without a check, <a href="tool-errors.html#spread">the next steps trust the wrong value</a>. Perhaps Claude swapped two digits, or perhaps the invoice itself is wrong. Only code can notice:</p>
 
 <pre><code>"""Check an extracted invoice: the schema gave the shape, this checks the meaning."""
 

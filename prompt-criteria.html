@@ -115,7 +115,7 @@ Next step:
     <ul>
       <li><strong>A role isn't knowledge.</strong> "You are a senior engineer" changes the style and the focus. It doesn't tell Claude which version you use. That's the job of the context.</li>
       <li><strong>Give context that matters for the question,</strong> not everything you have. Too much hides the important part (<a href="context-budget.html#choose">choosing what to keep</a>).</li>
-      <li><strong>Long documents go first.</strong> Above about 20,000 tokens, put the documents at the top and the question at the end. Anthropic measured clearly better answers this way (<a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#long-context-prompting">docs</a>). In a short prompt like this one, the log can stay last.</li>
+      <li><strong>Long documents go first.</strong> Above about 20,000 tokens, put the documents at the top and the question at the end. Anthropic measured clearly better answers this way (<a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#long-context-prompting">docs</a>). In a short prompt like this one, the log can stay last. See <a href="context-budget.html#position">where to put what</a>.</li>
     </ul>
 
     <p><strong>Why the tags?</strong> Tags such as <code>&lt;rules&gt;</code> and <code>&lt;log&gt;</code> show Claude which text is an instruction and which is data. Choose clear names and use the same ones everywhere. Tags make mistakes less likely, but they don't protect you from harmful instructions hidden in the data (<a href="https://cc.bruniaux.com/cheatsheets/c03-xml-prompting-anchors/">XML in prompts</a>).</p>

@@ -110,12 +110,13 @@ claude --resume slow-checkout --fork-session</code></pre>
 
 <pre><code>Goal: move the shop from REST to GraphQL.
 Decided: keep the old endpoints until March. Reason: the mobile app uses them.
+Rule: don't change public URLs.
 Done: products, categories.
 Next: orders. Start in src/orders/api.py.
 Known problem: discount codes have two formats, "SAVE10" and "save-10".
 Check again: the test results are from 20 December.</code></pre>
 
-    <p>It keeps decisions and their reasons, and leaves out old file contents. It also says what must be checked again.</p>
+    <p>It keeps the rules, the decisions and their reasons, and leaves out old file contents. It also says what must be checked again.</p>
 
     <h2 id="commands">The commands</h2>
 

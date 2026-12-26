@@ -11,14 +11,14 @@
 
 <body>
   <main>
-    <p><a href="index.html#domains">← Roadmap, task 5.1</a> · <a href="notes.html">All notes</a></p>
+    <p><a href="index.html#domains">← Roadmap, tasks 5.1 and 5.4</a> · <a href="notes.html">All notes</a></p>
     <h1>Managing context and budget</h1>
     <p>Claude knows only what is in the current request. That space, the <a
         href="https://cc.bruniaux.com/glossary/context-window/">context window</a>, is limited, you pay for what you put
       in it, and answers get worse when it is full of things that don't matter. So your application must choose what goes
       in.</p>
     <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=20">exam guide v1.2</a> and Anthropic's docs on 25
-      December 2026.</p>
+      December 2026, and "Where to put what" and "When a long conversation gets worse" on 26 December.</p>
 
     <div class="warn">
       <p><strong>For the exam:</strong> study how to keep important facts, not the arithmetic.</p>
@@ -49,11 +49,88 @@
     <ul>
       <li><strong>Context rot:</strong> accuracy and recall drop as the context grows, well before the limit (<a
           href="https://platform.claude.com/docs/en/build-with-claude/context-windows">Anthropic</a>, <a
-          href="https://cc.bruniaux.com/glossary/context-rot/">glossary</a>).</li>
+          href="https://cc.bruniaux.com/glossary/context-rot/">glossary</a>). See <a href="#degradation">what it looks
+          like</a>.</li>
       <li><strong><a href="https://cc.bruniaux.com/glossary/lostinthemiddle/">Lost in the middle</a>:</strong> details in
-        the middle of a long input are missed more often than those at the start or end. Put key findings first, under
-        clear headings.</li>
+        the middle of a long input can be missed more often than those at the start or end. So <a href="#position">the
+          place matters</a>.</li>
     </ul>
+
+    <h2 id="position">Where to put what</h2>
+    <p>The same text can work better or worse depending on its place. Models use the start and the end of a long input
+      reliably, but can miss findings in the middle (task 5.1, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=20">p.20</a>). This was measured in a <a
+        href="https://arxiv.org/abs/2307.03172">2023 study</a> with older models. It's a tendency, not a fixed rule, and it
+      matters little in a short prompt.</p>
+    <div class="tw" tabindex="0" role="region" aria-label="What to put at the start, in the middle and at the end of a prompt">
+      <table style="--c2:'What goes there';--c3:'Why'">
+        <thead>
+          <tr>
+            <th scope="col">Place</th>
+            <th scope="col">What goes there</th>
+            <th scope="col">Why</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Start: the system prompt</th>
+            <td>Role, and rules that are true for every request</td>
+            <td>It comes before all messages, and stays the same, so it can be <a
+                href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">cached</a></td>
+          </tr>
+          <tr>
+            <th scope="row">Middle: top of the user message</th>
+            <td>Long documents, logs, search results</td>
+            <td>This is material to look things up in, not instructions</td>
+          </tr>
+          <tr>
+            <th scope="row">End: after the documents</th>
+            <td>What to do now: the task and the question</td>
+            <td>With 20,000 tokens or more, a question at the end improved answers by up to 30% in Anthropic's tests (<a
+                href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#long-context-prompting">docs</a>)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Example:</strong></p>
+    <pre tabindex="0"><code>system:
+  You answer questions about our returns policy.
+  Use only the documents. If they don't answer it, say so.
+
+user:
+  &lt;documents&gt;
+    &lt;document index="1"&gt;
+      &lt;source&gt;returns-policy.md&lt;/source&gt;
+      &lt;document_content&gt;… 40 pages …&lt;/document_content&gt;
+    &lt;/document&gt;
+    &lt;document index="2"&gt;
+      &lt;source&gt;order-48213.json&lt;/source&gt;
+      &lt;document_content&gt;…&lt;/document_content&gt;
+    &lt;/document&gt;
+  &lt;/documents&gt;
+
+  First quote the policy lines that apply to this order.
+  Then answer: can the customer still return it, and until when?</code></pre>
+    <p>Asking for quotes first helps Claude find the parts that matter in a long document.</p>
+
+    <h3 id="buried">The common mistake: a rule inside the documents</h3>
+    <p>"Never promise a refund date" is on page 23 of a policy that you paste in. Claude may miss it there. Move each rule
+      that Claude must follow into the system prompt, and keep the long policy as reference. If a broken rule would be
+      expensive, check it in code too: a good place isn't a guarantee (<a href="prompt-criteria.html#limits">what a prompt
+        can't guarantee</a>).</p>
+
+    <h3 id="findings">"Key findings first" or "question last"?</h3>
+    <p>Both, because they are about different things:</p>
+    <ul>
+      <li><strong>Inside the material:</strong> when you combine many results, such as reports from five subagents, start
+        with a short summary of the key findings. Put the details below it, each under a clear heading (task 5.1, <a
+          href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=21">p.21</a>).</li>
+      <li><strong>In the whole prompt:</strong> the question comes after all of that material.</li>
+    </ul>
+
+    <h3 id="late">A new rule in a long conversation</h3>
+    <p>Editing the system prompt halfway changes the start of the request, so the cached part after it can't be reused. On
+      newer models you can add a message with the role <code>system</code> at the point where the new rule starts (<a
+        href="https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages">docs</a>).</p>
 
     <h2 id="full">What happens when the window is full</h2>
     <p>In some chat apps, the oldest messages fall out. <strong>The API doesn't do that for you:</strong></p>
@@ -147,10 +224,44 @@ promised to customer: reply by 2026-12-28
     <p><strong>With several agents</strong> (task 5.1, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=21">p.21</a>): ask each one to return key facts, sources and dates, not its
       long reasoning. The next agent then has less to read.</p>
 
+    <h3 id="vague">The summary lost the exact amount</h3>
+    <p>The chat was summarized, and now the agent says "your recent refund" instead of "$129.90 for order 48213". Four ideas
+      sound good, but only one solves the cause:</p>
+    <div class="tw" tabindex="0" role="region" aria-label="Four ways to keep exact facts, compared">
+      <table style="--c2:'Solves it'">
+        <thead>
+          <tr>
+            <th scope="col">Idea</th>
+            <th scope="col">Does it solve the problem?</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Put exact facts in a block outside the summary</th>
+            <td><strong>Yes.</strong> The summary never touches them, and they are in every request.</td>
+          </tr>
+          <tr>
+            <th scope="row">Tell the summary to keep every number</th>
+            <td>It helps, but it's only an instruction. One missed number is gone from all later turns.</td>
+          </tr>
+          <tr>
+            <th scope="row">Save the whole chat in a database, and search it when needed</th>
+            <td>Good for rare details. But Claude must first notice that something is missing. "Your recent refund" looks complete, so it may never search.</td>
+          </tr>
+          <tr>
+            <th scope="row">Use a larger context window</th>
+            <td>It only delays the problem. A long enough chat fills any window.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>In a question,</strong> ask: "Is the exact fact in every request, without luck?" The exam guide describes this
+      block as part of each prompt, outside the summarized history (task 5.1, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=21">p.21</a>).</p>
+
     <h3 id="facts">Four rules for a facts block</h3>
 
     <ol>
-      <li><strong>Put it where Claude looks:</strong> near the start, under a clear heading, not in the middle.</li>
+      <li><strong>Put it where Claude looks:</strong> near the start or just before the question, under a clear heading, not <a href="#position">in the middle</a>. If it changes often, just before the question is better, because the text before it can stay cached.</li>
       <li><strong>Keep it current.</strong> If the refund changes from $129.90 to $99.90, replace the line. Two amounts are worse than none.</li>
       <li><strong>Take facts from your systems.</strong> "The customer says it's order 48213" becomes a fact only after a lookup.</li>
       <li><strong>Keep it short.</strong> If everything is important, nothing is.</li>
@@ -193,10 +304,80 @@ promised to customer: reply by 2026-12-28
 
     <ul>
       <li><strong>Save the exact facts first,</strong> outside the summary.</li>
-      <li><strong>Say what to keep:</strong> "keep order numbers, amounts, dates and what we promised".</li>
+      <li><strong>Say what to keep:</strong> "keep order numbers, amounts, dates and what we promised". This helps, but it <a href="#vague">doesn't replace the first step</a>.</li>
       <li><strong>Don't summarize a summary many times.</strong> Each round loses a little more.</li>
       <li><strong>In Claude Code,</strong> the CLAUDE.md in the project's main folder is loaded again after <code>/compact</code>. Something that you only said in the conversation may be gone.</li>
     </ul>
+
+    <h2 id="degradation">When a long conversation gets worse</h2>
+    <p>The answers were good for an hour, and now Claude ignores a rule from the first message. This is context
+      degradation. In the exam guide it means inconsistent and vague answers (task 5.4, <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=22">p.22</a>), but rules and format can slip in
+      the same way. It's normal for a long context, not a bug in your
+      app: every new message and tool result competes for the same limited attention (<a
+        href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic</a>).</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Signs of a worse conversation and what helps">
+      <table style="--c2:'You see';--c3:'What helps'">
+        <thead>
+          <tr>
+            <th scope="col">What slips</th>
+            <th scope="col">You see</th>
+            <th scope="col">What helps</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Facts</th>
+            <td>"Typical patterns" instead of the classes it found, or an answer that contradicts an earlier one. This is the one to know for the exam.</td>
+            <td>A <a href="built-in-tools.html#long">notes file</a>, or a <a href="#facts">facts block</a></td>
+          </tr>
+          <tr>
+            <th scope="row">Format</th>
+            <td>You asked for JSON only, and get JSON with an explanation</td>
+            <td><a href="structured-output.html">A schema</a>, not another reminder</td>
+          </tr>
+          <tr>
+            <th scope="row">Role or style</th>
+            <td>A security reviewer starts to sound like a general assistant</td>
+            <td>The role in the system prompt</td>
+          </tr>
+          <tr>
+            <th scope="row">Rules</th>
+            <td>You said "don't guess", and guesses appear</td>
+            <td>The rule in the system prompt, and a check of the answer when a mistake is expensive</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="missing">First check: is the rule still there?</h3>
+    <p>Look at the request that your app really sends. There are two different problems:</p>
+    <ul>
+      <li><strong>The rule is gone.</strong> It was in the first user message, and a sliding window or a summary removed it.
+        Put it in the system prompt, which you send with every request.</li>
+      <li><strong>The rule is there, but Claude misses it.</strong> Make the context smaller, or repeat the rule near the
+        end.</li>
+    </ul>
+    <p>In Claude Code, put lasting rules in the project's main CLAUDE.md. It is loaded again after <code>/compact</code>. A
+      rule that you only typed in the chat can get lost in the summary (<a
+        href="https://code.claude.com/docs/en/context-window#what-survives-compaction">what survives</a>).</p>
+
+    <h3 id="four">Four ways to prevent it</h3>
+    <ol>
+      <li><strong>Lasting rules go in the system prompt,</strong> not in the first message.</li>
+      <li><strong>Repeat a critical rule when the work changes,</strong> for example from research to writing. One short
+        sentence near the end is enough. With the API, a system message with <code>clear_at</code> (beta, newer models) shows
+        a reminder for one turn only, so reminders don't pile up (<a
+          href="https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages#turn-scoped-system-messages">docs</a>).</li>
+      <li><strong>One goal for each session.</strong> In Claude Code, use <code>/clear</code> between unrelated tasks. A
+        subagent keeps a long search out of your conversation.</li>
+      <li><strong>Start again from a short summary:</strong> the goal, the rules, what is done and what is next. Save it
+        before the answers get worse, because a confused conversation also gives a confused summary. See <a
+          href="sessions.html#summary">a good summary</a>.</li>
+    </ol>
+    <p><strong>Corrected the same thing twice?</strong> Don't try a third time. The failed attempts stay in the context.
+      Anthropic's advice is to use <code>/clear</code> and write one better prompt with what you learned (<a
+        href="https://code.claude.com/docs/en/best-practices#steer-the-session">docs</a>).</p>
 
     <h2 id="cost">What it costs</h2>
     <p>Input and output have different prices, so calculate them separately. For example, 10,000 input and 2,000 output
@@ -261,9 +442,34 @@ total                               $0.08</code></pre>
       <p>Keep exact amounts, dates and IDs in a facts block outside the summary, and send it with every request.</p>
     </details>
     <details>
+      <summary>The full chat is in a database, and the agent can search it. Why can it still say "your recent refund"?</summary>
+      <p>Nothing tells it that a detail is missing, so it doesn't search. Facts that are needed often belong in every
+        request.</p>
+    </details>
+    <details>
       <summary>An agent forgets early findings, so a colleague suggests a model with a larger window. Is that enough?</summary>
       <p>Usually not. More context also means more context rot and more cost. First remove what isn't needed, and put key
         findings at the start.</p>
+    </details>
+    <details>
+      <summary>You send a 60-page contract and one question about it. What goes first?</summary>
+      <p>The contract, then the question. Rules that are true for every contract go in the system prompt.</p>
+    </details>
+    <details>
+      <summary>A coordinator joins ten subagent reports into one input. The final answer leaves out findings from reports 4
+        to 7. What do you change?</summary>
+      <p>Start the input with a summary of the key findings, and give each report its own heading. Shorter reports with only
+        facts and sources help too.</p>
+    </details>
+    <details>
+      <summary>After 60 messages, a chatbot no longer follows a rule from the first user message. What do you check
+        first?</summary>
+      <p>Whether the rule is still in the request. A sliding window or a summary may have removed it. Then move it to the
+        system prompt.</p>
+    </details>
+    <details>
+      <summary>Late in a session, Claude adds explanations around the JSON. Should you repeat "JSON only"?</summary>
+      <p>It can help, but it's no guarantee. If a program reads the answer, use a schema.</p>
     </details>
     <details>
       <summary>Does prompt caching free space in the context window?</summary>
@@ -277,10 +483,12 @@ total                               $0.08</code></pre>
       <li>Anthropic: <a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">context windows</a>, <a
           href="https://platform.claude.com/docs/en/build-with-claude/token-counting">token counting</a>, <a
           href="https://platform.claude.com/docs/en/build-with-claude/compaction">compaction</a>, <a
+          href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#long-context-prompting">long
+          prompts</a>, <a
           href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">context engineering for
           agents</a></li>
       <li>Bruniaux glossary: linked in the text. Cheat sheets: <a href="https://cc.bruniaux.com/cheatsheets/m02-context-management/">context management</a>, <a href="https://cc.bruniaux.com/cheatsheets/m04-compact-vs-clear/">compact or clear</a>, <a href="https://cc.bruniaux.com/cheatsheets/t19-context-window-200k-1m/">context window sizes</a></li>
-      <li>Video: "Managing context &amp; budget" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
+      <li>Videos: "Managing context &amp; budget", "Context Positioning" and "Context Degradation" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
     </ul>
 
     <nav class="pn" aria-label="Previous and next page">

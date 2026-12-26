@@ -15,7 +15,7 @@
     <p><a href="index.html#domains">← Roadmap, tasks 2.2 and 5.3</a> · <a href="notes.html">All notes</a></p>
     <h1>Tool errors and recovery</h1>
     <p>Tools fail. A good error tells Claude what happened, whether to try again, and what else it can do. A bad one leaves it to guess, or hides the failure completely.</p>
-    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=9">exam guide v1.2</a> and Anthropic's docs on 25 December 2026.</p>
+    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=9">exam guide v1.2</a> and Anthropic's docs on 26 December 2026.</p>
     <div class="warn">
     <p><strong>For the exam:</strong></p>
 
@@ -294,6 +294,107 @@ could work: search by model name, or use the test reports</code></pre>
 
     <p><strong>Between them:</strong> continue with what you have, and say what is missing. "Prices: three sources agree. Winter range: only one source, because the test database was offline." The guide calls these <a href="https://cc.bruniaux.com/glossary/coverage-annotations/"><em>coverage annotations</em></a>.</p>
 
+    <h2 id="spread">When a wrong value looks like success</h2>
+
+    <p>A hidden timeout isn't the only silent failure. Here every step works, and the result is still wrong:</p>
+
+    <ol>
+      <li><strong>Read the contract:</strong> it ends on 31 December, and you must cancel 90 days before. The agent reads "30 days".</li>
+      <li><strong>Calculate the date:</strong> the last day to cancel is 1 December. The calculation is correct, but the real date was 2 October.</li>
+      <li><strong>Write to the team:</strong> "You have until 1 December." The contract renews for another year.</li>
+    </ol>
+
+    <p>No step reported an error. Each one trusted the step before it, so <strong>the best place to catch a mistake is right after the step that made it.</strong></p>
+
+    <h3 id="kinds">Three kinds, three checks</h3>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Kinds of silent failure and how to catch them">
+      <table style="--c2:&#x27;Example&#x27;;--c3:&#x27;What catches it&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">What is wrong</th>
+            <th scope="col">Example</th>
+            <th scope="col">What catches it</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">A wrong value</th>
+            <td>"30 days" instead of "90 days"</td>
+            <td>Ask for the exact quote, <a href="provenance.html#proof">check that it's in the document</a>, and compare the value with it. For numbers, <a href="structured-output.html#semantic">calculate again in code</a>.</td>
+          </tr>
+          <tr>
+            <th scope="row">An invented value</th>
+            <td>The contract has no end date, but the result has one</td>
+            <td>Allow "not found" in the prompt and <code>null</code> in the schema. Without a quote, don't use the value.</td>
+          </tr>
+          <tr>
+            <th scope="row">A missing part</th>
+            <td>8 of 10 contracts were read, and nobody says so</td>
+            <td>Let code compare what you asked for with what came back.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>A schema alone catches none of these three.</strong> It checks the shape, and "30 days" has the right shape. It can force a field to be there, but then make sure that <code>null</code> is allowed, or Claude may fill the gap with a guess. Anthropic's advice is similar: let Claude say "I don't know", and ask for quotes. This reduces invented facts, but doesn't remove them all (<a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations">docs</a>).</p>
+
+    <h3 id="status">Three clear answers</h3>
+
+    <p>Let every subagent say how its work ended. The guide doesn't give these names, but it asks for the information behind them:</p>
+
+    <div class="tw" tabindex="0" role="region" aria-label="Statuses that a subagent can return">
+      <table style="--c2:&#x27;Meaning&#x27;;--c3:&#x27;What the coordinator does&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">Status</th>
+            <th scope="col">Meaning</th>
+            <th scope="col">What the coordinator does</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><code style="white-space:nowrap">complete</code></th>
+            <td>All the work was done. "Nothing found" belongs here too.</td>
+            <td>Checks the result, then uses it</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>partial</code></th>
+            <td>Some of it is useful, and some is missing</td>
+            <td>Uses the good part, and asks for the rest or reports the gap</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>failed</code></th>
+            <td>There is nothing to use</td>
+            <td>Tries another way, or reports the gap. It never fills it with a guess.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+<pre style="white-space: pre-wrap"><code>{
+  "status": "partial",
+  "found": [
+    { "contract": "C-104", "notice": "90 days", "quote": "ninety (90) days before the end" }
+  ],
+  "missing": [
+    { "contract": "C-107", "failure": "timeout", "tried": "2 times", "could_work": "the scan" }
+  ]
+}</code></pre>
+
+    <p><strong>"Complete" is only what the agent says.</strong> An agent that misread the contract also says "complete". So the status shows <em>known</em> problems, and you still need the checks. The same is true for a <a href="human-review.html#calibrate">confidence score</a> that nobody has tested. "The second page is unreadable" helps more than <code>0.6</code>.</p>
+
+    <h3 id="gate">Check between the steps</h3>
+
+    <ol>
+      <li><strong>Check each result before the next step uses it.</strong> Anthropic calls such a check in code a <em>gate</em> (<a href="https://www.anthropic.com/engineering/building-effective-agents">article</a>).</li>
+      <li><strong>If the check fails, try again with the exact problem:</strong> "The quote says 90 days, the value says 30." See <a href="structured-output.html#retry">trying again</a>.</li>
+      <li><strong>If it still fails, put that item aside for a person.</strong> Software teams call this list a <em>dead-letter queue</em>.</li>
+      <li><strong>Continue with the other items,</strong> and say what is missing.</li>
+    </ol>
+
+    <p>So stop the step that <em>needs</em> the wrong value, not the whole job. One unclear contract shouldn't block the other nine.</p>
+
     <h2 id="check">Check yourself</h2>
 
     <details>
@@ -336,12 +437,23 @@ could work: search by model name, or use the test reports</code></pre>
       <p>No. It can try another way or continue, and must say in the report what is missing.</p>
     </details>
 
+    <details>
+      <summary>Every step says "success" and follows its schema, but the final date is wrong. What was missing?</summary>
+      <p>A check of the meaning after each step. A schema checks the shape, not if the value is true.</p>
+    </details>
+
+    <details>
+      <summary>A subagent read 8 of 10 files. Which status does it return?</summary>
+      <p>Partial, with the names of the two files and what went wrong. If it says "complete", the gap is hidden.</p>
+    </details>
+
     <h2 id="sources">Sources</h2>
 
     <ul>
-      <li>Anthropic: <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error">handling tool errors</a>, <a href="https://code.claude.com/docs/en/agent-sdk/custom-tools">custom tools in the Agent SDK</a></li>
+      <li>Anthropic: <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error">handling tool errors</a>, <a href="https://code.claude.com/docs/en/agent-sdk/custom-tools">custom tools in the Agent SDK</a>, <a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations">reducing hallucinations</a>, <a href="https://www.anthropic.com/engineering/building-effective-agents">checks between steps</a></li>
+      <li>Bruniaux: <a href="https://cc.bruniaux.com/glossary/coverage-annotations/">coverage annotations</a></li>
       <li>MCP: <a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools#error-handling">tool errors in the specification</a></li>
-      <li>Video: "Structured Error Responses" and "Failures Versus Empty Results" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
+      <li>Video: "Structured Error Responses", "Failures Versus Empty Results" and "Silent Errors" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
       <li>Next to this page: <a href="hub-and-spoke.html#errors">when a subagent fails</a></li>
     </ul>
 

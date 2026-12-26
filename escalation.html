@@ -15,7 +15,7 @@
     <h1>Escalation triggers</h1>
     <p><strong>To escalate</strong> is to pass a case to a person. An agent should do this for clear reasons that you define, not
       because a customer sounds angry or because the agent says it is unsure.</p>
-    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=21">exam guide v1.2</a> and Anthropic's docs on 25
+    <p class="dim">Checked against <a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=21">exam guide v1.2</a> and Anthropic's docs on 26
       December 2026.</p>
 
     <div class="warn">
@@ -69,6 +69,51 @@
         </tbody>
       </table>
     </div>
+
+    <p>Task 5.2 names the first three. The business limit comes from task 1.5 (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=7">p.7</a>). "Outside its job" is common sense: the agent has no right or no tool to do it.</p>
+
+    <h3 id="policy">What does the policy say?</h3>
+    <div class="tw" tabindex="0" role="region" aria-label="What the policy says and what the agent does">
+      <table style="--c2:&#x27;Example&#x27;;--c3:&#x27;What the agent does&#x27;">
+        <thead>
+          <tr>
+            <th scope="col">The policy</th>
+            <th scope="col">Example</th>
+            <th scope="col">What the agent does</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Says yes</th>
+            <td>Broken items are replaced. The photo shows the damage.</td>
+            <td>Replaces it, also when the case is long</td>
+          </tr>
+          <tr>
+            <th scope="row">Says no</th>
+            <td>Returns are possible for 30 days. It is day 45.</td>
+            <td>Explains the rule. If the customer asks for an exception, passes it on.</td>
+          </tr>
+          <tr>
+            <th scope="row">Is unclear</th>
+            <td>"Return it in good condition." The box is open.</td>
+            <td>Passes it on</td>
+          </tr>
+          <tr>
+            <th scope="row">Says nothing</th>
+            <td>The price of another shop</td>
+            <td>Passes it on</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="limit">Limits in real systems</h3>
+    <ul>
+      <li><strong>Say what happens at exactly $500.</strong> "Up to $500" and "under $500" are different rules.</li>
+      <li><strong>Count the total, not one call.</strong> Two refunds of $300 for the same order are also $600.</li>
+      <li><strong>Take the amount from your system,</strong> not from what the customer writes.</li>
+    </ul>
+    <p>These three are practical advice, not from the guide.</p>
 
     <h2 id="angry">The customer is angry</h2>
     <p>Anger tells you how the customer feels, not how hard the problem is. What matters is what they ask for.</p>
@@ -156,6 +201,15 @@ Done so far: order and delivery date checked, no refund made
 Why it needs you: the amount is over my $500 limit
 Suggestion: approve the full refund</code></pre>
 
+    <h2 id="measure">Do the rules work?</h2>
+    <p>Save the reason with each case, such as <code>asked_for_person</code>, <code>policy_gap</code>, <code>no_progress</code> or <code>over_limit</code>. A rule gives you a reason that you can check later. "The customer seemed angry" doesn't.</p>
+    <p>Then read a sample of the conversations, and count two kinds of mistake:</p>
+    <ul>
+      <li><strong>Passed on for nothing:</strong> a simple replacement goes to a person. People lose time, and the customer waits.</li>
+      <li><strong>Kept by mistake:</strong> the agent decides about an exception itself. To find these, you must also read cases that were <em>not</em> passed on.</li>
+    </ul>
+    <p>Fewer escalations alone don't mean a better agent. Anthropic's guide for support agents suggests that at least 95% of these decisions should be right (<a href="https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat">docs</a>). If you find mistakes, add them as examples to the system prompt.</p>
+
     <h2 id="check">Check yourself</h2>
     <details>
       <summary>A customer writes "I want a human". The agent can solve the problem in 10 seconds. What should it do?</summary>
@@ -174,6 +228,14 @@ Suggestion: approve the full refund</code></pre>
       <summary>Why not escalate whenever confidence is below 70%?</summary>
       <p>The model's own score is often wrong. It can be confident about a case that it doesn't understand.</p>
     </details>
+    <details>
+      <summary>The policy clearly says no, and the customer accepts it. Do you escalate?</summary>
+      <p>No. The policy has an answer. Escalate if the customer asks for an exception or for a person.</p>
+    </details>
+    <details>
+      <summary>The agent passes on fewer cases than last month. Is it better now?</summary>
+      <p>You can't know yet. Perhaps it keeps cases that need a person. Read a sample of both kinds.</p>
+    </details>
     <p>To read more, see <a
         href="https://github.com/vkorost/claude-certified-architect-guide/blob/f388d9ec4388ea4ad6bc194e3963fd82c36f0737/book/chapters/12-escalation-provenance-and-error-propagation.md">chapter 12 of the
         vkorost book</a>.</p>
@@ -185,7 +247,7 @@ Suggestion: approve the full refund</code></pre>
       <li>Anthropic: <a
           href="https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat">customer support
           agent</a>, <a href="https://code.claude.com/docs/en/agent-sdk/hooks">hooks in the Agent SDK</a></li>
-      <li>Video: "Escalation Triggers" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
+      <li>Video: "Escalation Triggers" and "Escalation Patterns" in the <a href="https://www.packtpub.com/en-us/product/claude-certified-architect-foundations-9781809311160">Packt course</a> by Karan Gupta</li>
     </ul>
 
     <nav class="pn" aria-label="Previous and next page">
