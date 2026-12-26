@@ -118,6 +118,18 @@
 
     <p>A search for <code>applyDiscount</code> misses everyone who calls <code>reducePrice</code>. So first list all exported names, then search for each one. The guide has this as a skill in task 2.5.</p>
 
+    <h3 id="tests">Which tests use this function?</h3>
+
+    <p>You want to remove <code>applyDiscount</code>, so you need its callers and their tests. One search isn't enough:</p>
+
+    <ol>
+      <li><strong>Grep for the name.</strong> It finds <code>cart.ts</code>, and the tests that call the function directly.</li>
+      <li><strong>Glob for the callers' tests:</strong> <code>**/cart.test.*</code>. This test may call only <code>checkout()</code>, so the word <code>applyDiscount</code> isn't in it.</li>
+      <li><strong>Grep for the other names,</strong> such as <code>reducePrice</code>.</li>
+    </ol>
+
+    <p><strong>Grep looks inside files, and Glob looks only at names and folders.</strong> So Glob can't find callers. It finds the related test only if your project names its tests after the files. The guide has both tools in task 2.5 (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=12">p.12</a>).</p>
+
     <h3 id="example">Example: an app doesn't start in Kubernetes</h3>
 
     <ol>
@@ -262,6 +274,11 @@
     <details>
       <summary>Edit reports that the text appears four times. What are your options?</summary>
       <p>Add more surrounding text, or replace all four if that is right. If neither works, Read and then Write the whole file.</p>
+    </details>
+
+    <details>
+      <summary>Grep finds every file that contains <code>applyDiscount</code>. Can a test that depends on it still be missing?</summary>
+      <p>Yes. The test may call it only through another function, or under another name. Look for the callers' test files with Glob, and search for the other names.</p>
     </details>
 
     <h2 id="sources">Sources</h2>

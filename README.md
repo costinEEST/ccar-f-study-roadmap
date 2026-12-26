@@ -93,6 +93,7 @@ The study material belongs to its authors. Only the one-page review is adapted f
 - Matthew Purcell: [60 practice questions](https://www.linkedin.com/posts/purcellmatthew_ccar-f-practice-exam-questions-v2-ugcPost-7491707994921938944-FhH5) and a [3-page quick reference](https://www.linkedin.com/posts/purcellmatthew_ccar-f-exam-quick-reference-ugcPost-7491711563893039104-Q1VM)
 
 - [Amey Thakur, CLAUDE-CERTIFICATIONS](https://github.com/Amey-Thakur/CLAUDE-CERTIFICATIONS): the basis of the one-page review, plus 95 practice questions, also [online](https://amey-thakur.github.io/CLAUDE-CERTIFICATIONS/). `setup.sh` downloads only the question file, for the duplicate check
+- [AI Cert Guides](https://aicertguides.com/learn): free lessons and build exercises for each task, and paid [mock exams](https://aicertguides.com/mock-exam)
 
 **Not reviewed yet**
 

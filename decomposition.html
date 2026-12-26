@@ -153,6 +153,20 @@
 
     <p>You need both. File passes can't see that <code>orders.py</code> now returns cents while <code>invoice.py</code> still expects euros.</p>
 
+    <p><strong>What does the last pass need?</strong> Not only the list of problems. In this example, each file looks fine alone, so both lists are empty. Ask each file pass for a short summary too:</p>
+
+<pre tabindex="0"><code>orders.py
+  Problems: none
+  Offers:   get_total(order_id) returns a whole number, in cents
+  Uses:     nothing
+
+invoice.py
+  Problems: none
+  Offers:   print_invoice(order_id)
+  Uses:     get_total(order_id), printed as euros</code></pre>
+
+    <p>Now the mistake is visible, and the last pass doesn't have to read all the code again. If a summary isn't clear, let it open that file.</p>
+
     <p><strong>A tempting wrong answer:</strong> run the full review three times and keep only what appears twice. This hides real bugs that one run found by luck.</p>
 
     <h2 id="coverage">Don't leave gaps</h2>

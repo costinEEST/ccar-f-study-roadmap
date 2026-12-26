@@ -319,7 +319,7 @@ def find_problems(invoice: Invoice) -&gt; list[str]:
     return [f"The lines add up to {calculated}, but the stated total is {stated}."]</code></pre>
 
     <ul>
-      <li><strong>Extract both totals:</strong> the one that is printed, and the one that you calculate.</li>
+      <li><strong>Keep both totals:</strong> the one that is printed, and the one that you calculate. The guide calls them <code>stated_total</code> and <code>calculated_total</code> (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=19">p.19</a>).</li>
       <li><strong>Never correct silently.</strong> If the paper really says 153.00, that is a finding for a person. A field such as <code>conflict_detected</code> keeps it visible.</li>
     </ul>
 
@@ -328,6 +328,49 @@ def find_problems(invoice: Invoice) -&gt; list[str]:
     </ul>
 
     <p>The function is tested with matching, different, missing and empty invoices, and with amounts such as <code>unknown</code>, <code>NaN</code> and <code>1,200.00</code>.</p>
+
+    <h3 id="pydantic">The same check with Pydantic</h3>
+
+    <p>Pydantic is a Python library that checks data. The exam guide names it for this job (<a href="https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf#page=27">p.27</a>). The types and your own rule are in one place:</p>
+
+<pre tabindex="0"><code>"""The same check with Pydantic: the types and the total in one place."""
+
+from decimal import Decimal
+
+from pydantic import BaseModel, model_validator
+
+
+class Line(BaseModel):
+    text: str
+    amount: Decimal
+
+
+class Invoice(BaseModel):
+    lines: list[Line]
+    stated_total: Decimal | None
+
+    @model_validator(mode="after")
+    def total_matches(self) -&gt; "Invoice":
+        calculated_total = sum((line.amount for line in self.lines), Decimal(0))
+        if self.stated_total is not None and calculated_total != self.stated_total:
+            raise ValueError(
+                f"The lines add up to {calculated_total}, "
+                f"but the stated total is {self.stated_total}."
+            )
+        return self</code></pre>
+
+    <p><code>Invoice.model_validate(data)</code> returns the invoice, or an error that names the problem:</p>
+
+    <ul>
+      <li><strong>Wrong type:</strong> <code>lines, 0, amount: Input should be a valid decimal</code></li>
+      <li><strong>Wrong meaning:</strong> <code>The lines add up to 135.00, but the stated total is 153.00.</code></li>
+    </ul>
+
+    <p>Send that text back in the <a href="#retry">retry</a>. <strong>A schema can't replace this check:</strong> it can say that a total is a number, but not that it must match the lines.</p>
+
+    <p>The Python SDK can also use such a class directly: <code>client.messages.parse(…, output_format=Invoice)</code> (<a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs">docs</a>).</p>
+
+    <p>The class is tested with the same kinds of invoice: matching, different, no total, <code>unknown</code>, <code>NaN</code> and <code>1,200.00</code>.</p>
 
     <h2 id="retry">Trying again</h2>
 
